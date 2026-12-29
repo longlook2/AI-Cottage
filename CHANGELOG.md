@@ -1,0 +1,117 @@
+# Changelog
+
+## v0.4.0-beta
+
+- Hover over four new workstations for animated close-ups. Badges follow residents and indicate waiting and sleep. No screen capture or extra AI calls.
+- Vary group activities and invitation wording. Keep scheduled meetings and manual choices.
+- Separate cached images by zoom level, track their area incrementally and avoid repeated setup callbacks.
+- Clarify the optional first-run settings in all seven languages. Disable weather for My city.
+- Check the installer, portable ZIP, source ZIP and checksums as a set. Test portable upgrades with sample saves.
+
+四款工作台可悬停放大，伙伴有专属徽章。减少自动聚会和邀约的重复，修复跨倍率图片缓存和反复翻页留下的监听。首次设置支持一键取消三项可选功能。打包验收增加便携覆盖升级与三个文件的一致性检查。
+
+## v0.3.6-beta
+
+- First launch opens with a six-page introduction: what the cottage is for, how to read status and quota, who lives here, what there is to do, how it helps with work, then your city and three switches. You can skip it. People with existing saves go straight to the last page.
+- Muse's tour has five steps, on the real window: the cards, the small sofa, decorating, the mini window and the guide. Clicking what she points at counts as done. More → Replay intro shows it all again.
+- You can type in your Claude quota from the official usage page, from the Claude card or the More menu. Before, this needed a command.
+- Usage reading, approval alerts, language and city now apply at once. Usage and alerts used to need a restart.
+- All seven languages cover every window. Korean, Spanish, French and German used to show English in the smaller ones. Only the chosen language is loaded.
+- About a quarter less memory with the window open, and a quicker start.
+- The London view is now simply called London. Saves with the old name are moved over, and the weather is for central London.
+- Fixes: the Muse card no longer fails when there are no records yet, long labels on the floating bar no longer cover the portraits, and the 30-day table says so when it is empty.
+- New screenshots and a new recording, made with sample numbers.
+
+## v0.3.5-beta
+
+- Residents walk side-on with an eight-frame step, start and stop gently, and take corners in a small curve. Standing and seated residents breathe, blink and look around, each at their own pace.
+- The cat walks on four legs, swings its tail, twitches its ears and breathes in its sleep.
+- The river ripples, clouds drift by day, distant windows switch on and off at night, and rain and snow show in the lounge window.
+- On battery the cottage draws fewer frames, as before. With Windows animation effects off, nobody walks and the background stays still.
+- Backups now include the encrypted quiz cards and review progress stored beside the books. Create a fresh backup after updating.
+
+## v0.3.4-beta
+
+- First launch is one short page with a single Enter button. The local model page and the Muse budget moved to setup, and usage reading comes first for people who use Claude or Codex.
+- The first page opens in the Windows display language, or English if the cottage does not have it. Languages already chosen are kept.
+- Muse shows new users around in three short steps: the seat in the lounge, decorating, and the mini window. It appears once and can be skipped. People with existing saves do not see it.
+- The tip about sitting down pointed at the big sofa, which does something else. It now names the small sofa.
+- The guides explain what to do when Windows stops the unsigned installer.
+- The first window shows the cottage icon.
+
+## v0.3.3-beta
+
+- The view follows your city. 17 cities have their own skyline, and the clock, weather and holidays follow too. New users get a suggestion from the Windows time zone and region, with nothing sent online. Saved cities are kept.
+- My city, for everywhere else: it uses this PC's clock and has no weather.
+- Daylight saving now works in European, North American and Australian cities.
+- Changing city applies at once. Lines and holidays that only fit London or the UK stay there.
+- A 中 / EN button in the big window switches language straight away.
+- With usage reading off, the cards suggest things to try and link to setup. They used to say Codex was not found.
+- Setup opened from the cottage is titled Settings and has Save and Cancel buttons.
+- In a new cottage, the first get-together starts within seconds.
+
+## v0.3.2-beta
+
+- Japanese covers every window, like Chinese and English. The smaller windows used to show English there.
+- Japanese text now uses its own quotation marks, weekday names and spacing between sentences.
+- Korean, Spanish, French and German still show English for most text in the smaller windows.
+
+Known limits are the same as v0.3.1-beta. No native speaker has reviewed the Japanese text.
+
+## v0.3.1-beta
+
+- English covers every window. Decorating, the album, books, quiz, notes, focus, theater, shared projects, backup, the guide and the weekly page used to be mostly Chinese.
+- In Japanese, Korean, Spanish, French and German the new text appears in English, one whole sentence at a time.
+- Labels that share a line with a button or another label now make room for longer text. This also fixes overlaps in the Korean, French and German windows.
+- Banners, a social preview image, release notes, and English screenshots with a recording for the English README.
+
+Known limits are the same as v0.3.0-beta. Stories, dialogue, the residents' notes and the detailed result check report are in Chinese.
+
+## v0.3.0-beta
+
+Brings the Alpha and Beta lines together as one version.
+
+- License is now MIT. Beta 0.1.0 to 0.2.0 were released under GPL-3.0-only, and copies already received keep that license.
+- One setup window for language, city, Muse budget, privacy switches and local models, in seven languages. Weather is now off by default. Usage reading and approval alerts are opt-in. People upgrading from a beta are asked again.
+- One save location for installed and source copies. Saves and models from older betas are copied on first launch, and the originals are not changed.
+- One-shot Claude revision after a failed result check, now in every UI language. The check reads length limits in all seven languages.
+- Installer with an uninstaller, plus a portable ZIP, a source ZIP and checksums from one reviewed build.
+- Restricted helper environments, and backups limited to known saves, from Alpha 0.1.1.
+- Fixed: local dialogue never started in Alpha 0.1.1, because llama-completion has no `--stdin` option. The prompt now goes through a short-lived private temporary file and still never appears on the command line.
+
+Known limits: not code-signed, five translations have no native review, dialogue and stories are in Chinese, city time zones other than the UK use fixed offsets, and command-line tools do not receive proxy variables such as HTTP_PROXY.
+
+## v0.2.0-beta
+
+- Seven UI languages and Team results in the chosen language.
+
+## v0.1.1-beta
+
+- Saves kept outside the versioned program folder.
+
+## v0.1.0-beta
+
+- English option, model download with verification, installer and portable ZIP.
+
+## v0.1.1-alpha
+
+- Use explicit environments for CLI, model, PDF, approval and launcher processes.
+- Send the Qwen3 prompt over stdin. Store output grammar only in a short-lived restricted folder. No command-line fallback.
+- Limit new backups to known saves, dated diaries and book IDs. Keep the active team handoff out of new ZIPs. Removing archived handoffs requires a separate confirmation.
+- Check individual release filenames, common credential assignments and reviewed asset hashes. Build from clean tracked files with pinned runtime inputs.
+- Test the settings entry separately for source and installed layouts. Verify the packaged interpreter against the same test suite.
+
+## v0.1.0-alpha
+
+Windows release candidate with a source ZIP and a separate per-user installer. The desktop UI is in Chinese.
+
+- Four pixel residents, activities, group scenes, relationships, memories, movie dates, room decoration and compact mode.
+- Offline first launch, separate user data and backup directories, seven city presets, opt-in weather and activity monitoring.
+- Local study tools, agenda example and optional Qwen3, PDF/OCR and Notion integrations.
+- Explicit team orders, selectable lead, optional four-person participation, usage and cache reporting, a configurable Muse spending estimate and review handback.
+- Local acceptance checks and one-shot Claude repair. Repair status is checkpointed before authentication and dispatch. Ordinary orders retain the earlier storage format.
+- Windows starter scripts, optional helper build, release checks and test workflow.
+- Bilingual GitHub introduction, an offline interactive tour and original in-app screenshots and movie-night recording.
+- Standalone Windows x64 setup with bundled Python and Tk, Start menu settings and profile-preserving uninstall.
+
+Known limitations include client-version-dependent status detection, preset time zones, estimated charges and an unsigned installer. Models, CLI clients, cloud credentials and PDF extensions are supplied separately.

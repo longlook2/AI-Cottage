@@ -1,0 +1,22 @@
+name: Windows tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.11"
+      - run: python scripts/check_release.py
+      - run: python -B launch.py --check
+      - run: python -m tests
+      - run: python windows/build.py ../release
+      - run: python windows/test_bundle.py ../release

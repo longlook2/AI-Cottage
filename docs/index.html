@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 小屋 · AI Cottage — 一眼看到 Claude 和 Codex 在忙什么</title>
+<style>
+:root{color-scheme:dark;--bg:#101222;--paper:#fff1d4;--ink:#f3f2fc;--faint:#b5b8d3;--mint:#8ce6c8;--peach:#ffaf88;--line:#343950;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--peach);outline-offset:5px}
+.wrap{width:min(1240px,91%);margin:auto}header,.brand,nav,.line,.controls,.buttons,.tabs,footer{display:flex;align-items:center}header,footer,.line{justify-content:space-between}header{height:85px;border-bottom:1px solid #ffffff1a}.brand{gap:13px;font:700 21px var(--mono);letter-spacing:-.6px}.brand svg{width:36px;height:36px}nav{gap:30px;font-size:14px;color:#d2d3e4}nav a:hover,footer a:hover{color:var(--mint)}nav .pill{border:1px solid #7cdabe88;color:var(--mint);padding:5px 15px;border-radius:6px}
+.night{position:relative;isolation:isolate;background:radial-gradient(ellipse 65% 85% at 74% 100%,#50345485,transparent),linear-gradient(#101222 12%,#1c213e 75%,#322d49);overflow:hidden}.night:before{content:"";position:absolute;inset:88px 0 0;z-index:-2;background:radial-gradient(#fff1ce8a 1px,transparent 1.4px) 10px 18px/157px 148px,radial-gradient(#90dac987 1px,transparent 1.5px) 0 0/89px 113px;opacity:.48}
+.sky{position:absolute;bottom:0;width:100%;height:112px;z-index:-1}
+.hero{display:grid;grid-template-columns:.77fr 1.23fr;align-items:center;gap:5%;padding:72px 0 104px}
+.eyebrow,.small,.tag{font:700 13px/1.5 var(--mono);letter-spacing:1.4px;color:var(--mint)}.eyebrow{display:flex;gap:12px;align-items:center}.eyebrow:before{content:"";width:8px;height:8px;background:currentColor;box-shadow:0 0 0 4px #8ce6c819}
+h1,h2,h3,p,figure{margin:0}h1{color:var(--paper);font-size:clamp(62px,6.8vw,104px);letter-spacing:-.04em;line-height:1.2;margin:20px 0 22px;font-weight:900;text-shadow:0 5px #71506b}h1 span{color:var(--mint);font-family:var(--mono);text-shadow:0 5px #376069}h2{font-size:clamp(28px,3vw,43px);line-height:1.4;letter-spacing:-1px;margin:10px 0 22px}.headline{font-size:clamp(21px,1.95vw,28px);font-weight:700;line-height:1.55;margin-bottom:15px}.intro{color:#cccee1;max-width:26em}.buttons{gap:12px;margin:29px 0 23px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:18px;color:var(--bg);background:var(--mint);border-radius:6px;padding:10px 21px;font-weight:700;box-shadow:0 4px #49877c}.btn.alt{color:var(--ink);border:1px solid #565977;background:#2b304b;box-shadow:0 4px #14172b}.btn:hover{filter:brightness(1.12);transform:translateY(-2px)}.small{font-weight:400;color:var(--faint);font-size:12px;letter-spacing:.5px}
+.window{background:#151625;border:1px solid #77768e;border-radius:13px;box-shadow:0 22px 50px #0809168c,0 0 0 5px #ffffff06;overflow:hidden}.bar{height:39px;padding:0 16px;background:#282a42;color:#eee4cf;font:13px var(--mono)}.lights{display:flex;gap:6px}.lights i{display:block;width:8px;height:8px;background:var(--peach)}.lights i:nth-child(2){background:#ffda97}.lights i:last-child{background:var(--mint)}.bar .tag{font-size:11px;letter-spacing:1px}.shot{display:block;width:100%;height:auto}.zoom{display:block;width:100%;padding:0;cursor:zoom-in}.controls{justify-content:space-between;padding:6px 14px;color:#c0c1d8;font-size:13px;border-top:1px solid var(--line)}.controls button{font-size:13px;color:var(--mint);padding:4px}
+section{padding:76px 0}#tour{display:grid;grid-template-columns:1fr 1.25fr;gap:6%;align-items:center}.tabs{display:grid;gap:9px}.tabs button{text-align:left;padding:14px 17px;display:grid;grid-template-columns:35px 1fr;gap:3px 8px;border:1px solid transparent;border-radius:8px}.tabs button span{color:#9599bf;font:15px/1.8 var(--mono)}.tabs button strong{font-size:18px}.tabs button small{font-size:14px;line-height:1.7;grid-column:2;color:var(--faint)}.tabs button[aria-pressed=true]{background:#23283c;border-color:#4a6a6c}.tabs button[aria-pressed=true] span,.tabs button[aria-pressed=true] strong{color:var(--mint)}.tabs button:hover{background:#1e2035}.gallery{display:grid;place-items:center;min-height:470px;background:radial-gradient(ellipse,#333756,#191b30);border:1px solid var(--line);border-radius:12px;padding:24px}.gallery img{max-width:100%;max-height:460px;box-shadow:0 14px 30px #08081870;border-radius:6px}
+.band{background:#1a1c30;border-block:1px solid var(--line)}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin:34px 0 26px}.grid article{border-top:3px solid var(--accent);padding:18px 0}.grid h3{font:700 24px var(--mono);color:var(--accent);margin-bottom:10px}.grid p,.step p{color:var(--faint);font-size:15px}.tip{color:var(--paper);font-size:14px;line-height:1.9}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin:34px 0}.step b{display:block;font-size:19px;margin-bottom:9px}.step b span{color:var(--mint);font:700 17px var(--mono);margin-right:12px}code{color:var(--paper);font:14px var(--mono);overflow-wrap:anywhere}footer{border-top:1px solid var(--line);padding:25px 0;color:var(--faint);font-size:13px}dialog{border:0;padding:0;background:transparent;max-width:97vw;max-height:98vh;overflow:visible}dialog::backdrop{background:#050615ee}dialog img{display:block;max-width:94vw;max-height:86vh;object-fit:contain}dialog button{display:block;margin:0 0 6px auto;color:var(--mint);background:#1e2134;padding:5px 14px;border-radius:6px}
+@media(max-width:950px){.hero,#tour{grid-template-columns:1fr;gap:38px}.hero{padding:48px 0 80px}.intro{max-width:none}.window,.hero>div{width:min(100%,730px);margin:auto}.grid{grid-template-columns:1fr 1fr}.gallery{min-height:0}.steps{grid-template-columns:1fr;gap:24px}}
+@media(max-width:600px){.wrap{width:90%}header{height:68px}.brand{font-size:17px;gap:8px}.brand svg{width:28px}nav a:not(.pill){display:none}nav .pill{font-size:13px;padding:4px 11px}h1{font-size:62px}.intro{font-size:15px}.btn{padding:9px 15px;font-size:14px}.small{font-size:11px}.controls{padding:6px 9px;font-size:11px}.bar{font-size:11px;height:31px;padding:0 10px}.bar .tag{font-size:10px}.lights{gap:3px}.lights i{width:6px;height:6px}section{padding:46px 0}.gallery{padding:9px}.tabs button{padding:10px;grid-template-columns:24px 1fr}.grid{gap:12px 20px}.grid h3{font-size:20px}.grid p{font-size:14px}.sky{height:62px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover{transform:none}}
+</style>
+</head>
+<body id="top">
+<div class="night">
+<header class="wrap">
+<a class="brand" href="#top"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffc797" d="M2 9H16V17H2Z"/><path fill="#8ce6c8" d="M0 8H2V6H4V4H6V2H8V1H10V2H12V4H14V6H16V8H18V10H0Z"/><path fill="#24243c" d="M4 11H7V14H4ZM10 11H14V17H10Z"/><path fill="#fff2ca" d="M8 5H10V7H8Z"/></svg>AI Cottage</a>
+<nav><a href="#tour">实机导览</a><a href="#team">四位伙伴</a><a class="pill" href="#start">安装指南 ↗</a></nav>
+</header>
+<main class="hero wrap">
+<div>
+<p class="eyebrow">A VIEW OF YOUR CITY &nbsp; / &nbsp; 17 个城市</p>
+<h1><span>AI</span> 小屋</h1>
+<p class="headline">AI 在忙什么，一眼看到。</p>
+<p class="intro">不用切窗口，就能看到 Claude 和 Codex 在忙、在等你，还剩多少额度。屋里住着四个像素小人，真的 Claude 在写代码，小屋里的 Claude 就在打字。闲下来，他们串门、煮咖啡、看电影。</p>
+<div class="buttons"><a class="btn" href="#tour">逛逛小屋 <span>↓</span></a><a href="#start" class="btn alt">如何安装</a></div>
+<div class="small">v0.4.0 BETA &nbsp; / &nbsp; WINDOWS x64 &nbsp; / &nbsp; MIT</div>
+</div>
+<figure class="window">
+<div class="bar line"><span class="lights"><i></i><i></i><i></i></span><span>悬停看工作台 &nbsp; · &nbsp; 20:10</span><span class="tag">DEMO</span></div>
+<button class="zoom" aria-label="放大实机画面"><img class="shot" id="film" width="1326" height="976" src="media/cottage.png" alt="Claude 写回复，Codex 写文件，鼠标停在电脑上展开像素特写"></button>
+<figcaption class="controls"><span>悬停半秒 · 模拟状态和用量</span><button id="motion">播放演示</button></figcaption>
+</figure>
+</main>
+<svg class="sky" aria-hidden="true" viewBox="0 0 1440 112" preserveAspectRatio="none" shape-rendering="crispEdges"><defs><pattern id="windows" width="42" height="27" patternUnits="userSpaceOnUse"><path fill="#686187" d="M8 4h4v5H8zM17 4h4v5h-4zM26 15h4v5h-4z"/><path fill="#d78c79" d="M8 15h4v5H8z"/></pattern><path id="city" d="M0 42h52v18h22V24h6v-9h38v9h8v55h37V49h41V32h35v52h16V64h64v24h50V37h14V25h52v12h8v51h29V68h49v11h70V54h24V42h25v12h20v36h106V73h40V50h70v30h14V49h22V39h12V13h2v26h12v10h12v29h66V20h58v52h35v14h55V58h45v18h56V35h4v-8h42v8h4v45h17V58h63V40h57v72H0Z"/></defs><use href="#city" fill="#101222"/><use href="#city" fill="url(#windows)" opacity=".32"/></svg>
+</div>
+<section class="wrap" id="tour">
+<div><div class="eyebrow">01 &nbsp; / &nbsp; INSIDE</div><h2>从客厅到桌角</h2>
+<div class="tabs">
+<button data-view="studio" aria-pressed="true"><span>01</span><strong>布置河湾客厅</strong><small>换一套配色，拖动花瓶或鱼缸。摆在窗边的物件也会改变伙伴的日常。</small></button>
+<button data-view="chat" aria-pressed="false"><span>02</span><strong>听听他们聊什么</strong><small>选择伙伴和聚会内容，查看对话、记忆和待赴的约定。自由生成可选本地 Qwen3。</small></button>
+<button data-view="mini" aria-pressed="false"><span>03</span><strong>给工作让出桌面</strong><small>四人同屏的小窗保留活动和用量状态。最小化后停止绘制，生活仍可继续。</small></button>
+</div></div>
+<figure class="gallery"><button class="zoom" aria-label="放大当前截图"><img id="view" src="media/studio.png" alt="布置河湾客厅"></button></figure>
+</section>
+<section id="team" class="band"><div class="wrap"><div class="eyebrow">02 &nbsp; / &nbsp; THE TEAM</div><h2>一张桌子，四种分工</h2>
+<div class="grid">
+<article style="--accent:#ffac84"><h3>Claude</h3><p>默认主笔，接收复核意见。单独授权后可按关键词检索文献，或只返工验收发现的问题。</p></article>
+<article style="--accent:#8ce6c8"><h3>Codex</h3><p>复核草稿、提出修改建议，也可以和 Claude 对调角色，接回自己的稿件修订。</p></article>
+<article style="--accent:#cba9ff"><h3>Muse</h3><p>拆分任务、整理汇报、记录成果。秘书卡片展示本地估算费用，月预算默认 £3。</p></article>
+<article style="--accent:#96ceff"><h3>Gemini</h3><p>按需加入，补充独立观点。在文献检索流程中负责汇总汇报，也可以指定四人参与。</p></article>
+</div>
+<p class="tip">真实协作默认关闭。每单需主动确认，可能产生套餐或 API 费用。日常聚会不会自动派单。</p>
+</div></section>
+<section id="start" class="wrap"><div class="eyebrow">03 &nbsp; / &nbsp; WINDOWS x64</div><h2>第一次入住</h2>
+<div class="steps">
+<div class="step"><b><span>01</span>打开安装包</b><p>双击 <code>AI-Cottage-v0.4.0-beta-setup.exe</code>。内含 Python 和 Tk，选择“安装并打开”。用过旧版的话，存档会自动接上。</p></div>
+<div class="step"><b><span>02</span>看完介绍就进屋</b><p>六页介绍，可以跳过。最后一页选城市和开关，无需账号即可进屋。鼠标停在电脑上半秒看特写。进屋后 Muse 带你走一圈，共五步。想再看，点“更多 → 重看引导”。</p></div>
+<div class="step"><b><span>03</span>按需接入服务</b><p>从“更多”菜单打开“语言 / Language · Setup”。模型、第三方客户端和接口密钥需要自行配置。</p></div>
+</div><p class="tip">界面支持中文、英语、日语、韩语、西班牙语、法语和德语，都覆盖所有窗口。剧情和对白是中文。后面会加：你自己的房间、好感度、互送礼物，还有睡觉、吃饭、洗澡。安装包未签名，Windows 可能会拦。请先核对下载来源和 SHA-256 校验值。系统拦截时请停止安装。</p></section>
+<footer class="wrap"><span>AI Cottage Contributors · MIT</span><a href="#top">回到屋顶 ↑</a></footer>
+<dialog><button id="close">关闭 ✕</button><img alt=""></dialog>
+<script>
+const film=document.querySelector('#film'),motion=document.querySelector('#motion'),view=document.querySelector('#view'),dialog=document.querySelector('dialog');
+function play(on){film.src=on?'media/workbench.gif':'media/cottage.png';motion.textContent=on?'查看静帧':'播放演示';motion.setAttribute('aria-pressed',on)}
+play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+motion.onclick=()=>play(motion.getAttribute('aria-pressed')!=='true');
+document.querySelectorAll('.tabs button').forEach(tab=>tab.onclick=()=>{
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b===tab));
+ view.src='media/'+tab.dataset.view+'.png';view.alt=tab.querySelector('strong').textContent;
+ if(innerWidth<951)view.scrollIntoView({block:'nearest'});
+});
+document.querySelectorAll('.zoom').forEach(button=>button.onclick=()=>{
+ const img=dialog.querySelector('img');img.src=button.firstElementChild.src;img.alt=button.firstElementChild.alt;dialog.showModal();
+});
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()};document.querySelector('#close').onclick=()=>dialog.close();
+</script>
+</body>
+</html>

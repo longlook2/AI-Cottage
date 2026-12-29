@@ -1,0 +1,84 @@
+"""Make sure the scanner also checks new filenames and provider-independent secrets."""
+from pathlib import Path
+import importlib.util
+import unittest
+
+class ReleaseGuard(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path=Path(__file__).resolve().parents[1]/"scripts"/"check_release.py"
+        spec=importlib.util.spec_from_file_location("release_check",path)
+        cls.tool=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.tool)
+
+    def test_unreviewed_sources_denied(self):
+        for name in ("local.py","private_notes.py","tests/test_private.py","unknown.pyw"):
+            with self.subTest(name=name):
+                self.assertFalse(self.tool.allowed(name))
+
+    def test_assignment_patterns(self):
+        import re
+        for field in ("api_key","API-KEY","NotionToken","GITHUB_TOKEN","database_password",
+                      "custom_access_secret","clientSecret","BearerToken","apiKey","secret"):
+            for sample in (f"{field} = 'DEMO_variable123'", f'"{field}": "DEMO_variable123"'):
+                with self.subTest(field=field, sample=sample):
+                    self.assertTrue(any(re.search(p,sample) for p in self.tool.RULES.values()))
+        sample="API_KEY"+" = 'short-value'"
+        self.assertTrue(any(re.search(p,sample) for p in self.tool.RULES.values()))
+
+
+class WindowsPackages(unittest.TestCase):
+    def test_windows_package_has_current_version(self):
+        import cottage
+        from windows import build
+        self.assertEqual(build.NAME, "AI-Cottage-v"+cottage.VERSION)
+        compiler_source = (build.ROOT/"windows"/"Setup.cs").read_text(encoding="utf-8")
+        self.assertIn('const string Folder = "AI-Cottage-'+cottage.VERSION+'";', compiler_source)
+        self.assertIn('AssemblyVersion("'+cottage.VERSION.split("-")[0]+'.0")', compiler_source)
+
+    def test_ci_checks_the_folder_it_built(self):
+        workflow = Path(__file__).resolve().parents[1]/".github/workflows/test.yml"
+        commands = [line.strip() for line in workflow.read_text(encoding="utf-8").splitlines()]
+        self.assertIn("- run: python windows/build.py ../release", commands)
+        self.assertIn("- run: python windows/test_bundle.py ../release", commands)
+
+    def test_integrity_manifest_must_cover_all_distinct_builds(self):
+        from windows import test_bundle as qa
+        from tempfile import TemporaryDirectory
+        import hashlib
+        with TemporaryDirectory() as name:
+            folder = Path(name)
+            outputs = [folder/n for n in ("setup.exe", "portable.zip", "source.zip")]
+            for path in outputs:
+                path.write_bytes(path.name.encode())
+            sums = folder/"SHA256SUMS.txt"
+            rows = [hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name+"\n" for p in outputs]
+            for invalid in (rows[:-1], rows+rows[:1], rows[:1]+rows[:1]+rows[2:]):
+                sums.write_text("".join(invalid), encoding="ascii")
+                self.assertRaises(ValueError, qa.verify_checksums, sums, outputs)
+            sums.write_text("".join(rows), encoding="ascii")
+            qa.verify_checksums(sums, outputs)
+            outputs[1].write_bytes(b"changed")
+            self.assertRaises(ValueError, qa.verify_checksums, sums, outputs)
+
+    def test_portable_copy_matches_installer_without_saves(self):
+        from windows import build, test_bundle as qa
+        import io
+        import zipfile
+
+        def archive(contents):
+            stream = io.BytesIO()
+            with zipfile.ZipFile(stream, "w") as z:
+                for path, data in contents.items():
+                    z.writestr(path, data)
+            return self.enterContext(zipfile.ZipFile(stream))
+
+        installer = archive({"app/open.pyw": b"main", "runtime/pythonw.exe": b"py", "AI Cottage.exe": b"launcher"})
+        good = {"open.pyw": b"main", "runtime/pythonw.exe": b"py", "Start.cmd": build.START, "portable.txt": build.MARK}
+        qa.verify_portable(installer, archive(good))
+        for extra in ({"SETTINGS.json": b"{}"}, {"open.pyw": b"changed"}, {"runtime/pythonw.exe": b"old"},
+                      {"portable.txt": b""}, {"Start.cmd": b"bad"}, {"team_private/last.bin": b"sample"}):
+            with self.subTest(names=list(extra)):
+                self.assertRaises(ValueError, qa.verify_portable, installer, archive(good | extra))
+        del good["portable.txt"]
+        self.assertRaises(ValueError, qa.verify_portable, installer, archive(good))

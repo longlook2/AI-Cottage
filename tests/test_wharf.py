@@ -1,0 +1,89 @@
+"""课表怎么影响小屋：全天日程不当成上课，没写下课时间的课不会一开始就消失。"""
+import json
+import os
+import tempfile
+import time
+import unittest
+from types import SimpleNamespace
+
+import social
+from tests.hut import Room, words
+from wharf import Agenda, moment
+
+
+class Schedule(unittest.TestCase):
+    def at(self, now, *items):
+        folder = tempfile.TemporaryDirectory(prefix="hut-test-")
+        self.addCleanup(folder.cleanup)
+        rows = [dict(zip(("kind", "title", "start", "end"), r), status="") for r in items]
+        with open(os.path.join(folder.name, "agenda.json"), "w", encoding="utf-8") as f:
+            json.dump({"updated": "2027-01-10T08:00:00+00:00", "coverage": "2027-02-10T00:00:00+00:00", "items": rows}, f)
+        a = Agenda(folder.name)
+        a.tick(moment(now))
+        self.assertFalse(a.error)
+        return a, moment(now)
+
+    def cue(self, a, now):
+        return a.cue(now, SimpleNamespace(current=lambda now: None))
+
+    def test_whole_day_is_not_a_lesson(self):
+        a, now = self.at("2027-01-20T10:00", ("日程", "阅读周", "2027-01-18", "2027-01-23"), ("学习", "写提纲", "2027-01-20", None))
+        self.assertEqual(self.cue(a, now), "study")
+        self.assertEqual(a.main["title"], "写提纲")  # 一连几天的事不挡住今天要做的
+        a, now = self.at("2027-01-20T10:00", ("日程", "搬家", "2027-01-20", None))
+        self.assertNotEqual(self.cue(a, now), "class")
+        self.assertEqual(a.headline(now), ("今天 · 日程", "搬家"))
+        a, now = self.at("2027-01-20T10:00", ("日程", "阅读周", "2027-01-18", "2027-01-23"))
+        self.assertEqual(a.headline(now), ("进行中 · 到1月22日", "阅读周"))
+
+    def test_whole_day_does_not_hide_the_next_lesson(self):
+        a, now = self.at("2027-01-20T12:20", ("日程", "阅读周", "2027-01-18", "2027-01-23"),
+                         ("课程", "决策分析", "2027-01-20T12:45:00+00:00", "2027-01-20T15:45:00+00:00"))
+        self.assertEqual(self.cue(a, now), "soon")
+        self.assertEqual(a.headline(now), ("25 分钟后 · 课程", "决策分析"))
+        a, now = self.at("2027-01-19T23:30", ("日程", "搬家", "2027-01-20", None))
+        self.assertNotEqual(self.cue(a, now), "soon")  # 半夜零点不是出门时间
+        self.assertEqual(a.headline(now)[0], "日程 · 明天")
+
+    def test_lesson_without_an_end_lasts_an_hour(self):
+        row = ("课程", "辅导", "2027-01-20T10:00:00+00:00", None)
+        a, now = self.at("2027-01-20T10:00", row)
+        self.assertEqual(self.cue(a, now), "class")
+        self.assertEqual(a.headline(now), ("进行中 · 10:00 开始", "辅导"))
+        self.assertEqual(a.when(a.main, now), "今天 10:00")
+        a, now = self.at("2027-01-20T10:59", row)
+        self.assertEqual(self.cue(a, now), "class")
+        a, now = self.at("2027-01-20T11:01", row)
+        self.assertEqual((a.events, self.cue(a, now)), ([], "day"))
+
+    def test_ordinary_lesson_and_deadline_stay_as_they_were(self):
+        a, now = self.at("2027-01-20T13:00", ("课程", "决策分析", "2027-01-20T12:45:00+00:00", "2027-01-20T15:45:00+00:00"),
+                         ("截止", "交作业", "2027-01-20T12:59:00+00:00", None))
+        self.assertEqual(self.cue(a, now), "class")
+        self.assertEqual(a.headline(now), ("进行中 · 15:45 结束", "决策分析"))
+        self.assertEqual([r["title"] for r in a.other], ["交作业"])  # 过点没交的去“待核对”
+        a, now = self.at("2027-01-20T10:00", ("日程", "跨年旅行", "2027-01-19T09:00:00+00:00", "2027-01-23T18:00:00+00:00"))
+        self.assertNotEqual(self.cue(a, now), "class")  # 写了钟点但一连几天，也不算一节课
+
+
+CAST = ("claude", "gpt", "muse", "gemini")
+
+
+class LongScene(Room):
+    def test_every_line_is_shown(self):
+        """一段对话最多十句，窗口里要都看得到。"""
+        hut = self.open()
+        hut.open_chat()
+        hut.chat_win.withdraw()
+        lines = [(k, f"第{i + 1}句话说完了。") for i, k in enumerate(CAST * 3)][:10]
+        s = hut.house.scene = social.Scene(hut.house, "chat", CAST, "长谈", lines, time.time())
+        s.phase, s.index = "say", 9
+        hut.draw_chat()
+        shown = "".join(words(hut.chat_win))
+        for i in range(10):
+            self.assertIn(f"第{i + 1}句话", shown)
+        self.check_layout(hut, "十句现场")
+
+
+if __name__ == "__main__":
+    unittest.main()
