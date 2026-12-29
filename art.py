@@ -20,14 +20,19 @@ ROOMS = {
     'east':dict(x=319,w=102,door=370,aisle=135,lower=True)}
 LOOK = {
     'claude':dict(room="study",desk=31, bed=10, sofa=202, wait=77, lane=119, shelf=65, hair='#5a3a35',
-                  shirt='#e07f58',shade='#b8603d',quilt=('#ac555f','#ed9081','#854754')),
+                  shirt='#d97757',shade='#ac4935',light='#ffad7e',quilt=('#ac555f','#ed9081','#854754'),
+                  walls=('#83494a','#8f6251','#994e51','#f3b181')),
     'gpt':dict(room="studio",desk=88, bed=67, sofa=224, wait=104, lane=126, shelf=91, hair='#2f3550',
-               shirt='#43a37c',shade='#2c7d5c',quilt=('#317670','#79d0ae','#2a585a')),
-    'muse':dict(room="office",desk=339, bed=324, sofa=180, wait=321, lane=120, shelf=65, hair='#45314b',
-                shirt='#b995e9',shade='#865da9',quilt=('#805d9a','#d9aaeb','#65477c')),
-    'gemini':dict(room="annex",desk=398, bed=381, sofa=246, wait=348, lane=126, shelf=91, hair='#22355f',
-                  shirt='#58b8ed',shade='#3e73bb',quilt=('#3f70aa','#80d4fc','#355184'))}
+               shirt='#10a37f',shade='#076453',light='#62d9b6',quilt=('#317670','#79d0ae','#2a585a'),
+               walls=('#32595d','#80604e','#316362','#83d6b0')),
+    'muse':dict(room="office",desk=339, bed=324, sofa=180, wait=321, lane=120, shelf=65, hair='#192f61',
+                shirt='#0866ff',shade='#1447ac',light='#56c9ff',quilt=('#2f61ab','#80bfff','#274a85'),
+                walls=('#33507f','#6a5b68','#2b5294','#8bc3f7')),
+    'gemini':dict(room="annex",desk=398, bed=381, sofa=246, wait=348, lane=126, shelf=91, hair='#372c68',
+                  shirt='#9981f5',shade='#624cbc',light='#d3b3ff',quilt=('#6b56a6','#c4aefa','#514183'),
+                  walls=('#4b4375','#64526a','#51458c','#bda8ef'))}  # walls 依次是墙面、地板、地毯和镶边
 SKIN, INK, PAPER, DARK = "#f3cdb0", "#2b1d22", "#f3e9e4", "#141022"
+UNLIT = "#18162c"  # 没开灯的书房罩着这层颜色
 
 
 def rgba(color, known={}):
@@ -67,9 +72,9 @@ class Pixels:
                     part = slice(o + i, o + n, 4)
                     self.buf[part] = self.buf[part].translate(mix(c, a))
 
-    def dim(self, a):
+    def dim(self, a, color=DARK):
         """整张压暗，用在关了灯的房间里。"""
-        for i, c in enumerate(rgba(DARK)[:3]):
+        for i, c in enumerate(rgba(color)[:3]):
             self.buf[i::4] = self.buf[i::4].translate(mix(c, a))
         return self
 
@@ -85,8 +90,85 @@ class Pixels:
 
 # ---------- 房间 ----------
 
-def paint(lit, asleep, seated, sky, term, fest, layout=decor.DEFAULT):
-    """画整间屋子。只有灯、床、座位、天色、学期阶段变了才重画一次。"""
+# 九格高的桌面摆件。主色、暗面和高光跟着住户的衣服走。
+KEEPSAKES = {
+    "claude": (  # 白耳尖小狐狸
+        "S.....S.", "SW...WS.", "SOOOOOS.", "OLLOOOO.", "W#OOO#W.", ".WW#WW.W", "..OWO..W", ".SOWOOSS", ".##SS##."),
+    "gpt": (  # 天线机器人
+        "...Y....", "...S....", ".LLLLLL.", "LOOOOOOS", "O######S", "O#W##W#S", ".SSSSSS.", "..OYYO..", ".SS..SS."),
+    "muse": (  # 画笔和铅笔
+        "....R...", ".B..R..Y", ".B..W.Y.", "..W.S.Y.", "..Y.SW..", ".LLLLLL.", ".OLOOOS.", ".OLOYOS.", "..SSSS.."),
+    "gemini": (  # 土星仪
+        "...LL...", "..LLOO..", ".LOOOOSY", ".LOOOYY.", ".OSYYYS.", "YYYSSS..", "...SS...", "...Y....", "..###..."),
+}
+
+
+# 摆件动起来的几格，只写和原样不同的行。第 0 格就是原样。
+MOVES = {
+    "claude": ({5: ".WW#WW..W"},  # 尾巴尖往外甩
+               {5: ".WW#WW..", 6: "..OWO.WW"}),  # 往里收
+    "gpt": ({5: "O######S"},),  # 眨眼
+    "muse": ({0: ".....R..", 1: "..B.R..Y", 2: ".B..W..Y"},  # 笔往右歪
+             {0: "...R....", 1: "B...R.Y.", 2: ".B..W.Y."}),  # 往左歪
+    "gemini": ({5: "WWYSSS.."},  # 亮点沿着环走，后面拖一小段暗的
+               {4: ".OSWYYS.", 5: "DDWSSS.."},
+               {4: ".OSDWWS.", 5: "YYDSSS.."},
+               {3: ".LOOOWW.", 4: ".OSYDDS."},
+               {2: ".LOOOOSW", 3: ".LOOODD."}),
+}
+
+
+def desk_keepsake(R, who, desk, frame=0):
+    look = LOOK[who]
+    colours = {"O": look["shirt"], "S": look["shade"], "L": look["light"],
+               "W": "#fff2d9", "#": "#241a33", "Y": "#ffdc71", "R": "#ee4562", "B": "#26f3d7", "D": "#b9772f"}
+    if who == "claude":  # 橙色木桌上加深狐狸的轮廓
+        colours.update(O="#f36925", S="#883023")
+    x = desk + (12 if who in ("claude", "gpt") else 10)
+    moved = MOVES[who][frame - 1] if frame else {}
+    for y, row in enumerate(KEEPSAKES[who]):
+        for i, mark in enumerate(moved.get(y, row)):
+            if mark != ".":
+                R(x+i, y+53, 1, 1, colours[mark])
+
+
+def keepsake_x(who):
+    return LOOK[who]["desk"] + 10
+
+
+def keepsake(who, frame=0, dark=False):
+    """单独一件摆件，贴在底图上。没开灯的房间里跟着暗下来。"""
+    p = Pixels(11, 9)
+    desk_keepsake(lambda x, y, w, h, c: p.rect(x, y - 53, w, h, c), who, -10, frame)
+    return p.dim(0x40, UNLIT) if dark else p
+
+
+def desk_chair(R, x, y, width, look):
+    """空座和坐下时共用椅背，坐下时收窄以露出手臂。"""
+    left = x - width // 2
+    R(x-2, y+7, 4, 3, "#241d2e")
+    R(x-4, y+9, 8, 1, "#30283c")
+    R(left, y+1, width, 6, "#241d2e")
+    R(left+1, y, width-2, 6, look["shade"])
+    R(left+1, y+1, width-2, 3, look["shirt"])
+    R(left+2, y, width-4, 1, look["light"])
+    R(left+2, y+4, width-4, 1, "#17122b55")
+
+
+def keyboard(R, x, look, active):
+    """随座位状态重画，不另开动画计时器。"""
+    R(x-9, 57, 18, 4, "#252037")
+    if active:
+        R(x-10, 56, 20, 6, look["shirt"] + "35")
+        R(x-9, 61, 18, 1, look["shirt"])
+    for dx in range(-7, 8, 2):
+        R(x+dx, 58, 1, 1, look["light"] if active else "#aa9ca6")
+        R(x+dx, 59, 1, 1, look["shirt"] if active else "#756979")
+    R(x-7, 60, 14, 1, look["light"] if active else look["shade"])
+
+
+def paint(lit, asleep, seated, sky, term, fest, layout=decor.DEFAULT, keepsakes=True):
+    """画整间屋子。只有灯、床、座位、天色、学期阶段变了才重画一次。keepsakes=False 时空出桌面摆件，留给会动的那几张小图。"""
     p = Pixels(W, H, "#4a3a3f")
     R = p.rect
     basewood,seam,mat,border,arm,back,cushion,shine,curtain=decor.THEMES[layout[0]]
@@ -129,7 +211,7 @@ def paint(lit, asleep, seated, sky, term, fest, layout=decor.DEFAULT):
     def frame(x,y,w,h,c,edge=wood):
         R(x,y,w,h,edge),R(x+1,y+1,w-2,h-2,c)
     R(0,0,W,H,wall)
-    # 玻璃中庭俯看河岸
+    # 玻璃中庭俯看金丝雀码头
     plank(120,26,194,84,basewood,seam)
     R(120,0,194,26,'#76454a')
     glass={'day':'#71bcd6','night':'#232953','dusk':'#ae6b96'}[sky]
@@ -158,11 +240,7 @@ def paint(lit, asleep, seated, sky, term, fest, layout=decor.DEFAULT):
         name=k['room']
         room=ROOMS[name]
         x,w,d=room['x'],room['w'],k['desk']
-        panel,base,carpet,edge={
-            'claude':('#83494a','#8f6251','#994e51','#f3b181'),
-            'gpt':('#32595d','#80604e','#316362','#83d6b0'),
-            'muse':('#554769','#74586b','#57477b','#dba9dd'),
-            'gemini':('#344662','#58516a','#354e76','#8ab9dc')}[who]
+        panel,base,carpet,edge=k['walls']
         R(x,0,w,31,panel)
         for i in range(0,w,6):R(x+i,1,1,29,'#1c223526')
         R(x,29,w,3,wood)
@@ -204,11 +282,11 @@ def paint(lit, asleep, seated, sky, term, fest, layout=decor.DEFAULT):
         R(d-half+1,50,2*half-2,13,'#d28b60'),R(d-half+1,50,2*half-2,2,'#f3b579')
         R(d-10,64,20,5,wood)
         R(d-2,53,4,3,wood),R(d-6,55,12,1,wood)
-        R(d-9,57,18,4,'#443a50')
-        for j in range(7):R(d-7+2*j,58,1,2,'#ae9a9c')
         if half>14:
-            R(d+half-7,54,5,6,k['shirt']),R(d+half-2,55,1,3,k['shirt'])
-            R(d-half+2,54,5,6,'#ffedc1'),R(d-half+3,56,3,1,trim)
+            R(d-15,54,4,6,k['shirt']),R(d-11,55,1,3,k['shirt'])
+            R(d-15,54,4,1,'#694130')
+            if half>18:
+                R(d-half+2,54,5,6,'#ffedc1'),R(d-half+3,56,3,1,trim)
         if term=='开课周' and half>18:  # 一叠新书，还没翻开过
             for i,(c,n) in enumerate((('#4d7fb0',9),('#e8b75c',8),('#5aa07a',9),('#d56a5f',7),('#8a6fc0',8))):
                 R(d-22,48-2*i,n,2,c),R(d-22,48-2*i,1,2,'#fff2dd'),R(d-22+n-2,48-2*i,1,2,'#ffffff55')
@@ -219,7 +297,7 @@ def paint(lit, asleep, seated, sky, term, fest, layout=decor.DEFAULT):
             R(d+half-8,47,5,6,'#fff5da'),R(d+half-8,47,5,1,'#674031'),R(d+half-3,48,1,3,'#fff5da')
             R(d+half-7,43,1,2,'#fff3d688'),R(d+half-5,44,1,2,'#fff3d688')
         if who not in seated:
-            R(d-7,81,14,10,wood),R(d-6,82,12,6,k['shade']),R(d-6,82,12,2,k['shirt'])
+            desk_chair(R, d, 81, 14, k)
         else:
             # 侧光贴着各自屏幕，夜里光落在键盘和桌边。只随底图重绘。
             sw, sh = DISPLAYS[who]
@@ -228,9 +306,12 @@ def paint(lit, asleep, seated, sky, term, fest, layout=decor.DEFAULT):
             for row in range(4):
                 span = min(half-2, sw//2+row)
                 R(d-span, 53+row*2, span*2, 2, edge+('32','24','19','10')[row])
-            R(d-9, 61, 18, 1, '#33273b88')
-            R(d+5, 59, 2, 1, edge)
-        if name not in lit:R(x,0,w,106,'#18162c40')
+        keyboard(R, d, k, who in seated)
+        if half < 19:  # 小桌右侧加一块窄托板
+            R(d+10, 61, 9, 3, wood)
+            R(d+10, 61, 9, 1, trim)
+        if keepsakes:desk_keepsake(R, who, d)
+        if name not in lit:R(x,0,w,106,UNLIT+'40')
         for a in (x,room['door']+10):
             R(a,107,(room['door']-10 if a==x else x+w)-a,4,wood)
             R(a,107,(room['door']-10 if a==x else x+w)-a,1,edge)
@@ -467,7 +548,7 @@ def monitor(kind, tick, who):
     else:
         for i in range(5):
             n = 1+int(3+3*math.sin((t+2*i)*math.pi/6))
-            r(cx-5+i*2,cy-n//2,1,n,accent if kind == "tool" else "#8ccafa")
+            r(cx-5+i*2,cy-n//2,1,n,accent if kind == "tool" else LOOK[who]["light"])
     return p
 
 
@@ -491,9 +572,9 @@ BADGES = {
         "...#...", ".#.#.#.", "..###..", "###*###", "..###..", ".#.#.#.", "...#...")),
     "gpt": ("#75edbb", (
         "..###..", ".##.##.", "#..##.#", "###.###", "#.##..#", ".##.##.", "..###..")),
-    "muse": ("#d8a3ff", (
+    "muse": ("#54ccff", (
         "....##.", "...####", "..###.#", ".###.#.", ".##..*.", ".#..***", ".#...*.")),
-    "gemini": ("#84baff", (
+    "gemini": ("#bdaaff", (
         "...#...", "...#...", "..###..", "###*###", "..+++..", "...+...", "...+...")),
 }
 
@@ -506,7 +587,7 @@ def badge(who, mode):
         p.rect(inset, y, 11-2*inset, 1, rim)
     for y, inset in enumerate((3, 2, 1, 1, 1, 1, 1, 2, 3), 1):
         p.rect(inset, y, 11-2*inset, 1, "#20192e")
-    palette = {"#": color, "*": "#ffe68b" if who == "muse" else PAPER, "+": "#ae85ff"}
+    palette = {"#": color, "*": "#ffe68b" if who == "muse" else PAPER, "+": "#ff91bd"}
     for y, row in enumerate(rows, 2):
         for x, mark in enumerate(row, 2):
             if mark != ".":
@@ -519,7 +600,7 @@ def person(who, pose, face="down", tick=0, hat=False, life=motion.CALM):
     k, p = LOOK[who], Pixels(24, 38)
     shirt, shade, beat = k["shirt"], k["shade"], tick % 8
     if pose in ("walk","carry","box","disc") and face in ("left","right"):
-        d = dict(hair=k["hair"], light=k["hair"], shirt=shirt, dark=shade, pants="#3b3550", back="#2f2a42", style=who, hat=hat)
+        d = dict(hair=k["hair"], light=k["light"], shirt=shirt, dark=shade, pants="#3b3550", back="#2f2a42", style=who, hat=hat)
         return motion.profile(p, d, face, tick, None if pose == "walk" else cargo(pose, beat))
     soft, big = motion.SOFT[beat], motion.SWING[beat]
     odd = int(soft > 0)
@@ -579,9 +660,9 @@ def person(who, pose, face="down", tick=0, hat=False, life=motion.CALM):
         hit=(0,2,0,2,1,0,0,0)[beat]
         R(14,9-hit,3,9+hit,shade);R(15,7-hit,2,3,SKIN)
     if who == "gemini":
-        # 夜蓝短发、冰蓝挑染、星形发夹和白色领巾。
+        # 蓝紫短发、冰蓝和粉色挑染、星形发夹和白色领巾。
         R(1,2,4,2,"#4072b7"), R(2,1,5,2,"#66b6e7")
-        R(10,1,4,2,"#587bd0"), R(12,3,3,2,"#4279c9")
+        R(10,1,4,2,"#ef91c4"), R(12,3,3,2,"#9064ce")
         R(12,4,5,1,"#ffe197"), R(14,2,1,5,"#fff4c7")
         if face!="up":
             R(3,3,5,2,"#315193"), R(4,5,2,1,"#72c8f6")
@@ -595,11 +676,12 @@ def person(who, pose, face="down", tick=0, hat=False, life=motion.CALM):
         if face != "up":
             R(3, 3, 3, 2, k["hair"]), R(4, 4, 1, 2, k["hair"])
             R(5, 13, 6, 1, PAPER), R(6, 14, 4, 1, PAPER), R(7, 15, 2, 2, "#f4c477")
-            R(3, 20, 10, 2, "#69437f")
+            R(3, 20, 10, 2, shade)
+    motion.uniform(R, who, k["light"], back=face == "up")
     if hat:
         R(1, 0, 14, 2, "#ffffff"), R(2, -3, 12, 3, "#c4474f"), R(5, -5, 8, 2, "#c4474f"), R(12, -5, 3, 3, "#ffffff")
     if pose in ("type", "think"):
-        p.rect(7, 26, 10, 7, "#332a33"), p.rect(7, 26, 10, 1, "#4c404c"), p.rect(10, 33, 4, 4, "#241d24")
+        desk_chair(p.rect, 12, 26, 10, k)
     if pose == "type":
         a, b = motion.KEYS[tick % 12]
         p.rect(2, 14 - a, 2, 7 + a, shirt), p.rect(2, 12 - a, 2, 2, SKIN)
@@ -727,7 +809,7 @@ def helper(pose, face="down", tick=0, who="claude"):
         else:
             motion.legs(p, tick, "#3b3550", 4, 4, 2, 18, 20, 2)
     y = 0 if up else 1
-    R(3, y + 11, 8, 7, ("#f0a987" if who == "claude" else "#62caa8")), R(9, y + 11, 2, 7, look["shirt"])
+    R(3, y + 11, 8, 7, look["light"]), R(9, y + 11, 2, 7, look["shirt"])
     R(3, y + 3, 8, 8, SKIN), R(2, y + 1, 10, 4, look["shade"])
     if face == "up":
         R(3, y + 5, 8, 5, look["hair"])
@@ -771,9 +853,17 @@ def cat(pose, face="left", tick=0):
         R(5, 15, 12, 2, "#00000044"), R(8, 8, 8, 8, fur), R(9, 14, 2, 2, "#ffffff"), R(12, 14, 2, 2, "#ffffff")
         R(16, 14 - soft // 2, 4, 2, mark), R(18 + soft // 2, 11 - soft // 2, 2, 4, mark)
         head = 5
+    if pose == "treat":
+        R(1, 14, 8, 3, "#cd6362")
+        R(2, 13, 6, 2, "#ffc55e")
+        head, dy = 2, -(soft // 2)
+    if pose == "wand":  # 跟着玩具抬爪
+        lift = (0, 1, 2, 4, 4, 2, 1, 0)[beat]
+        R(4, 9 - lift, 3, 5, fur)
+        R(3, 8 - lift, 3, 2, "#ffb1a7")
     y = -dy
     R(head, 3 + y, 9, 7, fur), R(head, 1 + y + bool(twitch), 2, 3, mark), R(head + 7, 1 + y, 2, 3, mark)
-    if shut:
+    if shut or pose in ("pet", "treat") and soft:
         R(head + 1, 7 + y, 3, 1, INK), R(head + 5, 7 + y, 3, 1, INK)
     else:
         R(head + 2, 6 + y, 1, 2, INK), R(head + 6, 6 + y, 1, 2, INK)

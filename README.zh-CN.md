@@ -5,26 +5,37 @@
 
 **不用切窗口，就能看到 Claude 和 Codex 在忙、在等你，还剩多少额度。屋里还住着四个像素小人，陪你干活。**
 
-Windows x64 · v0.4.0 Beta · [MIT](LICENSE) · [English](README.md)
+Windows x64 · v0.5.0 Beta · [MIT](LICENSE) · [English](README.md)
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/cottage.png">
-  <img width="860" src="docs/media/workbench.gif" alt="鼠标停在 Codex 的薄荷绿宽屏上，像素编辑器展开，移开后收回">
-</picture>
+<img width="860" src="docs/media/cottage.png" alt="伦敦夜景下的小屋，四张专属书桌、公共客厅和伙伴的状态卡">
 
-*悬停半秒看工作台。演示使用模拟状态和额度。* [静帧](docs/media/cottage.png) · [电影夜](docs/media/movie.gif) · [版本说明](docs/release-v0.4.0-beta.md)
+*演示里的工作状态和用量均为模拟数据。* [工作台特写](docs/media/workbench.gif) · [电影夜](docs/media/movie.gif) · [版本说明](docs/release-v0.5.0-beta.md)
 </div>
 
 **只想先逛逛？** 无需账号或模型。第一次打开，保留三个开关关闭，点「进入小屋」。点小沙发和他们聊聊，或者看四个人串门、约定下一场电影。
 
 **想看工作进度？** 在设置里开启「本机状态与用量」，小人会跟随能识别到的活动。注意头上的徽章和桌上的电脑。
 
+## 先去自己的房间
+
+在小屋主窗口按 **Ctrl+K**，输入「我的房间」并回车。点窗户看河景，点书柜看书，也能在书桌上留一句话。想和伙伴玩，搜「礼物」「好感度」或「邀请」就能直达。
+
+| [快捷入口](docs/media/quick.png) | [我的房间](docs/media/myroom.png) |
+| :---: | :---: |
+| ![按生活、学习、工具筛选入口](docs/media/quick.png) | ![窗边的书桌、台灯、书柜和床](docs/media/myroom.png) |
+
+- 点空地，主人就会走过去。按住 Shift 再点，可以走到摆件旁边。
+- 点伙伴看人物卡。聚会中会打开聊天现场，有人等你时会尝试切到对应应用。审批仍由你完成。
+- 在「更多」里安排活动或预览动作。搜索和打开团队面板都不会派单。
+
+## 认认四位伙伴
+
 | 徽章 | 工作台 | 能看到什么 |
 | --- | --- | --- |
 | 橙色太阳 · Claude | 双屏 | 写回复时逐行铺满纸页，查阅时切换文档 |
 | 绿绳结 · Codex | 宽屏 | 写文件时出现彩色编辑器，运行命令时终端滚动 |
-| 紫羽毛 · Muse | 竖屏 | 分工和汇报，等待时亮起金边 |
-| 蓝紫星 · Gemini | 小屏 | 日常只识别前台活动，参与团队任务时显示对应步骤 |
+| 冰蓝羽毛 · Muse | 竖屏 | 分工和汇报，等待时亮起金边 |
+| 紫粉星 · Gemini | 小屏 | 日常只识别前台活动，参与团队任务时显示对应步骤 |
 
 大窗或展开的小窗里，鼠标停在任一电脑上半秒就能放大，移开收回。动画只表示活动类别，画面由像素绘制。**不截屏，不展示文件和聊天正文，不为特写请求模型。** 卡片显示可用的额度和重置时间，收起后只占桌角一条。
 
@@ -45,15 +56,15 @@ Windows x64 · v0.4.0 Beta · [MIT](LICENSE) · [English](README.md)
 
 在 GitHub Releases 的 Assets 里选一个版本。大多数人选安装版就行。测试版没有数字签名，Windows 可能会拦，[下面](#windows-拦住了怎么办)写了怎么办。
 
-- **安装版**：打开 `AI-Cottage-v0.4.0-beta-setup.exe`。装到当前用户，自带 Python，会添加桌面和开始菜单快捷方式。见 [Windows 指南](windows/README.md)。
-- **便携版**：把 `AI-Cottage-v0.4.0-beta-win-x64.zip` 解压到可写的新文件夹，双击 Start.cmd。存档就在这个文件夹里。
+- **安装版**：打开 `AI-Cottage-v0.5.0-beta-setup.exe`。装到当前用户，自带 Python，会添加桌面和开始菜单快捷方式。见 [Windows 指南](windows/README.md)。
+- **便携版**：把 `AI-Cottage-v0.5.0-beta-win-x64.zip` 解压到可写的新文件夹，双击 Start.cmd。存档就在这个文件夹里。
 - **源码**：准备 64 位 Python 3.14（带 Tcl/Tk），双击 Start.cmd 或运行 `python open.pyw`。
 
 ### Windows 拦住了怎么办
 
 第一次运行时，Windows 可能显示「Windows 已保护你的电脑」。
 
-1. 先核对文件。在下载文件夹里打开 PowerShell，运行 `Get-FileHash .\AI-Cottage-v0.4.0-beta-setup.exe`，和 SHA256SUMS.txt 里那一行比对。
+1. 先核对文件。在下载文件夹里打开 PowerShell，运行 `Get-FileHash .\AI-Cottage-v0.5.0-beta-setup.exe`，和 SHA256SUMS.txt 里那一行比对。
 2. 文件没有签名，校验值相同也不能证明发布者身份。来源不明、校验不符或系统拦截时请停止安装。不要关闭系统保护。
 
 ### 第一次打开
@@ -84,27 +95,23 @@ Windows x64 · v0.4.0 Beta · [MIT](LICENSE) · [English](README.md)
 
 界面支持简体中文、English、日本語、한국어、Español、Français 和 Deutsch。团队成果用所选语言写，验收能看懂七种语言写的字数要求。
 
-- **七种语言都覆盖所有窗口**。只加载你选的那一种，多几种语言不会多占内存。
+- 新增界面的少量操作提示和动态消息，在缺少对应译文时会使用英文。
 - **始终是中文**：剧情、对白、伙伴写的便条和记忆，还有验收报告的明细。
 
 日、韩、西、法、德五种译文还没有母语者校对，欢迎指正。每种语言一个文件，例如 lang_ja.py。
 
 ### 升级
 
-先关闭小屋。
+先备份存档，再关闭小屋。回到旧版时请使用备份副本，旧程序再次保存可能丢失房间、礼物和好感度等新记录。
 
 | 现在用的 | 怎么升 |
 | --- | --- |
 | Beta 0.1.0、0.1.1、0.2.0 安装版 | 运行新安装包。第一次打开时会把旧存档和模型复制过来，旧文件夹不动。 |
-| Beta 0.3.0 到 0.3.6、Alpha 0.1.0、0.1.1 | 运行新安装包，直接用同一份存档。 |
+| Beta 0.3.0 到 0.4.1、Alpha 0.1.0、0.1.1 | 运行新安装包，直接用同一份存档。 |
 | 便携版 | 把新压缩包解压到原来的文件夹。压缩包里没有存档，不会盖掉你的记录。 |
 | 便携版换安装版 | 第一次打开前，把 .json 文件和 life_logs、team_private、engine 三个文件夹复制到 `%LOCALAPPDATA%\AI-Cottage\profile`。 |
 
 如果 Alpha 和 Beta 都用过，会用 Alpha 那份存档，Beta 的仍留在 `%LOCALAPPDATA%\AI Cottage Data`。
-
-## 后面会加
-
-你自己的房间，和伙伴的好感度，互送礼物，还有睡觉、吃饭、洗澡。
 
 ## 可选的本地模型
 

@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.5.0-beta
+
+- Move around the cottage with your own avatar. Visit your room, keep a desk note, greet friends, exchange gifts and respond to invitations.
+- Find activities, focus tools and backups with Ctrl+K. The More menu groups activities and previews separately.
+- Open a resident card, join an active conversation or bring a waiting app forward. The Windows taskbar badge tracks real waits.
+- Reduce font measurements for long labels and release Windows COM resources after updating the badge.
+- Retain previous four-desk artwork, city selection and seven interface languages. New messages may fall back to English.
+- [Upgrade notes and known limits](docs/release-v0.5.0-beta.md)
+
+## v0.4.1-beta
+
+- Four residents, four outfits: Claude in terracotta, Codex in green, Muse in blue and Gemini in violet. Rooms, beds, cards, names and screens now match the clothes.
+- Chairs and keyboard lights follow the same colours. The keyboard lights up when someone sits down.
+- Each desk has a keepsake: a fox, a robot, a pen pot and a little Saturn. They move gently on mains power and stay still on battery or in static mode.
+- Meetups look back over a week before repeating a subject. Past events and discoveries have their own titles. Crude lines are filtered out.
+
+四人换上新配色，房间、床、卡片、对白名字和电脑特写都跟上。椅子和键盘灯同色，入座亮灯。桌上多了小狐狸、机器人、彩笔筒和土星仪，插电时会轻轻动。聚会按一周的记录轮换话题，往事和奇遇有自己的标题，不雅的话会被拦下。
+
 ## v0.4.0-beta
 
 - Hover over four new workstations for animated close-ups. Badges follow residents and indicate waiting and sleep. No screen capture or extra AI calls.

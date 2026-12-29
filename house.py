@@ -48,7 +48,7 @@ SUN = ((8, 16), (7, 17), (6, 18), (6, 19), (5, 20), (5, 21), (5, 21), (6, 20), (
 LEISURE = {"brew": "冲咖啡", "sip": "喝咖啡", "pet": "陪猫玩", "water": "浇花", "feed":"喂鱼",
            "stretch": "伸懒腰", "vinyl": "听唱片", "novel": "翻书", "plan": "看日程",
            "watch": "看河景", "stars":"观星", "memo": "写便签", "sofa": "歇一会儿",
-           "board": "看便条", "company": "陪你坐坐", "study": "看书"}
+           "board": "看便条", "company": "陪你坐坐", "study": "看书", "wave": "打招呼"}
 STATIONS = {
     "brew": ("lounge", 139, 65, 4), "water": ("lounge", 295, 63, 9),
     "pet": ("lounge", 256, 104, 17), "vinyl": ("lounge", 275, 92, 16),
@@ -289,6 +289,8 @@ class Person(Walker):
             return ("carry" if self.routine == "sip" else "walk"), self.face, int(self.step) % 8
         if self.state == "idle" and now < self.cheer:
             return "cheer", "down", beat
+        if self.held == "wave":
+            return "wave", "down", beat
         if self.held == "board":
             return "stand", "up", 0
         if self.held == "company":
@@ -361,6 +363,7 @@ class Cat(Walker):
     def __init__(self):
         super().__init__(*self.spots[0], 123)
         self.at, self.next, self.awake = 0, 0, 0
+        self.play = None
 
     def wander(self, now, jump):
         if not self.next:
@@ -373,6 +376,9 @@ class Cat(Walker):
     def pose(self, now):
         if self.path:
             return "walk", "right" if self.face == "right" else "left", int(self.step) % 8
+        if self.play and now < self.play[1]:
+            kind, _, face, _ = self.play
+            return kind, face, int(now * 7) % 8
         twitch = 16 * (now % 7.3 < .16 or .32 < now % 7.3 < .45)
         if now < self.awake:
             return "sit", "left", int(now * 4) % 8 + 8 * (now % 5.1 < .18) + twitch
@@ -391,6 +397,7 @@ class House:
         self.days = ()  # 节日、周末、开课倒计时，见 days.py
         self.term = "平时"  # 开课周、截止周、假期、平时，见 days.term
         self.coffee_queue = None
+        self.calling = ()  # 真的在等主人的人，动作预览不算
         self.together = False
         self.last_round = 0
         self.moment = None
@@ -399,6 +406,9 @@ class House:
         self.care_turn=0
         self.extras = ()    # 房间里的小物件，见 nook.py
         self.spots = ()     # 小物件能点的地方
+        self.outing = None  # 接受的主人邀约，(伙伴, 动作, 位置)
+        self.visit_owner = None  # (谁, 位置)，工作、陪读、聚会优先
+        self.resident = None  # 在家散步的主人，不占客厅
         self.guest = None   # 坐进客厅的主人
         self.quiet = False  # 陪读中，大家各自看书
         self.company = ()   # 过来陪主人坐的
@@ -421,6 +431,12 @@ class House:
             if m.who == "muse" and self.errand not in (None, "muse"):  # 有人来看便条板，往桌边挪一步
                 return "study", ("office", 334, 92)
             return "study", READING[m.who]
+        if (self.outing and self.outing[0] == m.who and m.state == "idle"
+                and not (self.scene or self.reserved or self.errand or m.order)):
+            return self.outing[1:]
+        if (self.visit_owner and self.visit_owner[0] == m.who and m.state == "idle"
+                and not (self.scene or self.reserved or self.errand or m.order)):
+            return "wave", self.visit_owner[1]
         return "", None
 
     def beside(self, who):
@@ -432,9 +448,13 @@ class House:
             x = ends[spare.index(who)] if len(spare) == 2 else min(ends, key=lambda v: abs(v - x))
         return x
 
+    @property
+    def owner(self):
+        return self.guest or (None if self.resident and self.resident.inside else self.resident)
+
     def actor(self, who):
         """主人不在四个小人里，画和说话时从这里找。"""
-        return self.guest if who == "owner" else self.people[who]
+        return self.owner if who == "owner" else self.people[who]
 
     def share_coffee(self,now):
         a,b=self.people['claude'],self.people['gpt']
@@ -480,7 +500,7 @@ class House:
 
     def invite(self, want, who=None):
         choices = [m for m in self.people.values() if m.state=="idle" and (who is None or who==m.who)]
-        if not choices or want not in LEISURE:
+        if not choices or want not in LEISURE or want == 'wave':
             return
         if want in ('memo','plan'):
             choices.sort(key=lambda m:m.who!='muse')
@@ -518,7 +538,7 @@ class House:
                 first.until = now+26
                 second.order="brew"
                 self.coffee_queue = None
-        elif not self.reserved and now-self.last_round>225 and self.cue in ('cold','day') and all(
+        elif not self.outing and not self.reserved and now-self.last_round>225 and self.cue in ('cold','day') and all(
                 p.state=='idle' and not p.path and not p.order and p.routine!='brew'
                 for p in (self.people['claude'],self.people['gpt'])):
             self.share_coffee(now)
@@ -537,7 +557,7 @@ class House:
             m.decide(now, self.still or self.fresh, self)
         self.fresh = False
         self.cat.wander(now, self.still)
-        moving = [m for m in (*self.people.values(), *self.helpers, self.cat, self.guest) if m and m.path]
+        moving = [m for m in (*self.people.values(), *self.helpers, self.cat, self.owner) if m and m.path]
         for m in moving:
             m.move(dt)
             if not m.path:
@@ -553,7 +573,7 @@ class House:
         if moving:
             return 70 if self.saving else 50
         busy = self.helpers or any(m.state in ("busy", "waiting") or now < m.cheer or now < m.talk for m in self.people.values()) or (
-            self.guest and now < self.guest.talk)
+            self.owner and now < self.owner.talk)
         if self.scene or self.moment and self.moment.shown:
             return 120
         return (250 if busy else 500) if self.saving else 160  # 呼吸和眨眼要跟得上
@@ -562,7 +582,7 @@ class House:
         """底图的样子由这些决定；没变就不用重画。"""
         t = london(now)
         sleep = frozenset(w for w, m in self.people.items() if m.asleep())
-        lit = frozenset(m.room for m in (*self.people.values(), *self.helpers, self.guest)
+        lit = frozenset(m.room for m in (*self.people.values(), *self.helpers, self.owner)
                         if m and m.y < DOOR_Y and getattr(m, "who", "") not in sleep and getattr(m, "spot", "") != "rest")
         seated = frozenset(w for w, m in self.people.items() if m.spot == "desk" and not m.path and now > m.cheer)
         return lit, sleep, seated, self.sky or sky(t), self.term, festival(t)
@@ -641,7 +661,11 @@ class View:
         lit, sleep, seated, _, _, fest = sig
         beat = 0 if house.still else int(now * 4)
         shown = ["back"]
-        self.put("back", ("back", wharf.CITY, sig, house.layout), lambda: art.paint(*sig, house.layout), 0, 0)
+        self.put("back", ("back", wharf.CITY, sig, house.layout), lambda: art.paint(*sig, house.layout, keepsakes=False), 0, 0)
+        for who, k in LOOK.items():  # 用电池时摆件不动
+            step, dark = 0 if house.still or house.saving else motion.trinket(who, now), k["room"] not in lit
+            self.put("keep-" + who, ("keep", who, step, dark), lambda: art.keepsake(who, step, dark), art.keepsake_x(who), 53)
+            shown.append("keep-" + who)
         for name, key, make, x, y in ambient.scenery(now, sig, house.weather, house.still):
             self.put(name, key, make, x, y)
             shown.append(name)
@@ -701,12 +725,12 @@ class View:
                 kind, t = b[0], 0 if house.still else b[1]
                 x, y = (LOOK[who]["bed"] + 26, 142) if kind == "zzz" else (m.x, m.y - (32 if hat else 27))
                 if not self.follow and kind != "zzz":
-                    x += 14 if who in seated else 7
+                    x += 16 if who in seated else 7
                     if who in seated:
-                        y = m.y - 24
+                        y = m.y - 14  # 气泡靠肩，露出右手边的摆件
                 rise = 0 if house.still or kind == "zzz" else motion.SOFT[int(now * (7 if kind == "alert" else 3)) % 8] / 2
                 tops.append(("bubble-" + who, ("bubble", kind, t), lambda kind=kind, t=t: art.bubble(kind, t), x - 7, y - 13 - rise))
-        g = house.guest
+        g = house.owner
         if g:
             pose, face, t = g.pose(now)
             t = 0 if house.still else t
@@ -725,6 +749,11 @@ class View:
         t = 0 if house.still else t
         dark = 0 if c.y > DOOR_Y or c.room in lit else 0x66 if c.room == "bed" and sleep else 0xA0
         actors.append((c.y, "cat", ("cat", pose, face, t, dark), lambda: art.cat(pose, face, t).dim(dark), c.x - 11, c.y - 16))
+        if pose == "wand":
+            from gift_art import toy
+            chosen = c.play[3]
+            tops.append(("cat-toy", ("cat-toy", chosen), lambda: toy(chosen),
+                         c.x + (-17 if face == "left" else 3), c.y - 21 - motion.SOFT[t % 8] * 1.5))
         if now < house.heart:
             tops.append(("heart", ("heart", beat // 2 % 2), lambda: art.bubble("heart", beat // 2 % 2), c.x - 9, c.y - 28))
         self.surprise = None
@@ -847,18 +876,28 @@ class View:
         x = min(max(2, m.x * z - w / 2), W * z - w - 2)
         self.cv.moveto("say", round(x), round(max(2, (m.y - 44) * z - h)))
 
-    def name_spot(self, name):
-        """新添的东西没有名牌，鼠标停上去才写出来。"""
+    def name_spot(self, name, calling=()):
+        """新添的东西没有名牌，鼠标停上去才写出来。calling 是真的在等主人的人。"""
         if name == self.named:
             return
         self.named = name
         self.cv.delete("spot")
         spot = next((s for s in self.house.spots if s[0] == name), None)
+        if name == "owner" and self.house.resident:
+            g = self.house.resident
+            spot = (name, g.x - 10, g.y - 30, 20, 30, "小屋主人 · 点击互动")
+        if name in calling:
+            m = self.house.people[name]
+            spot = (name, m.x - 10, m.y - 30, 20, 30, NAMES[name] + " 在等你 · 点击前往")
         if spot:
             _, x, y, w, h, text = spot
+            if hasattr(self, "display_word"):
+                text = self.display_word(text)
             z, tw, th = self.zoom, self.font.measure(text) + 12, self.font.metrics("linespace") + 4
             left = min(max(2, (x + w / 2) * z - tw / 2), W * z - tw - 2)
             top = (y + h) * z + 4
+            if top + th > H * z:
+                top = y * z - th - 4
             self.cv.create_rectangle(left, top, left + tw, top + th, fill="#262238", outline="#ffd28d", tags="spot")
             self.cv.create_text(left + tw / 2, top + th / 2, text=text, fill="#ffe4b2", font=self.font, tags="spot")
 
@@ -874,7 +913,7 @@ class View:
             a,b=self.surprise
             if a+1<=x<=a+31 and b+2<=y<=b+24:
                 return "surprise"
-        g = self.house.guest
+        g = self.house.owner
         things = {**{w: (m.x, m.y, 9, 30) for w, m in self.house.people.items()}, **({"owner": (g.x, g.y, 9, 30)} if g else {}),
                   "cat": (self.house.cat.x, self.house.cat.y, 12, 16)}
         hit = next((n for n, (a, b, r, tall) in things.items() if abs(x - a) <= r and -tall <= y - b <= 4), None)

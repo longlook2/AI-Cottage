@@ -66,7 +66,7 @@ class Lounge(Sheet):
 
     def room(self):
         now, part, a = time.time(), self.part, self.a
-        self.head("坐进客厅")
+        self.head("和 " + NAMES[part.solo] + " 单聊" if part.solo else "坐进客厅")
         self.text(17, 56, self.head_line(), 13, MINT, width=214)
         self.text(self.W - 17, 56, part.absent(), 12, SOFT, anchor="e", width=274)
         self.button(self.W - 183, 14, 78, "换装", lambda: self.change(True))
@@ -76,7 +76,7 @@ class Lounge(Sheet):
         self.page = max(0, min(self.page, len(pages) - 1))
         if not pages[0]:
             self.text(self.W / 2, 240, "想说什么都行", 16, GOLD, True, anchor="center")
-            self.text(self.W / 2, 268, "叫名字就由那位来答，不叫就看谁先接话。", 13, SOFT, anchor="center")
+            self.text(self.W / 2, 268, "这次只有你们两位。关窗后可回到群聊。" if part.solo else "叫名字就由那位来答，不叫就看谁先接话。", 13, SOFT, anchor="center")
         for draw in pages[self.page]:
             draw()
         waiting = part.pending and self.page == 0
@@ -90,7 +90,7 @@ class Lounge(Sheet):
         self.text(17, 530, "一起做", 12, SOFT, width=48)
         busy = bool(a.house.scene)
         for i, (kind, name) in enumerate(THINGS):
-            self.button(70 + i * 148, 515, 140, name, lambda k=kind: self.play(k), off=busy or not part.seated, h=30)
+            self.button(70 + i * 148, 515, 140, name, lambda k=kind: self.play(k), off=busy or not part.seated or bool(part.solo), h=30)
         self.text(17, 568, "关掉窗口也算起身。说过的话会留着，下次还能翻到。", 11, SOFT, width=self.W - 34)
 
     def hint(self):
@@ -111,7 +111,8 @@ class Lounge(Sheet):
         talks = part.talks if not part.talk or any(t is part.talk for t in part.talks) else [*part.talks, part.talk]
         for t in talks[-20:]:
             if t["said"]:
-                rows.append((None, reply.when(t["at"], now)))
+                tag = " · 和 " + NAMES[t["solo"]] + " 单聊" if t.get("solo") else ""
+                rows.append((None, reply.when(t["at"], now) + tag))
                 rows += [(w, s) for w, s, _ in t["said"]]
         out, page, y = [], [], END
         for who, s in reversed(rows):

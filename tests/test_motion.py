@@ -1,4 +1,5 @@
 """小人动得顺不顺：走路、停步、呼吸眨眼、背景和省电。"""
+import colorsys
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -18,6 +19,28 @@ def shot(p):
     return bytes(p.buf)
 
 
+def hue(color):
+    return colorsys.rgb_to_hls(*(int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)))[0]
+
+
+class Palette(unittest.TestCase):
+    def test_rooms_cards_and_screens_match_the_clothes(self):
+        """衣服换了色，房间、床、卡片、对白名字和电脑特写也得跟着换，别认错人。"""
+        import app
+        import banter
+        import intro
+        import lens
+        import pocket
+        shirts = {w: hue(k["shirt"]) for w, k in art.LOOK.items()}
+        for who, look in art.LOOK.items():
+            _, _, carpet, edge = look["walls"]
+            places = dict(carpet=carpet, edge=edge, quilt=look["quilt"][0], sheet=look["quilt"][1], graph=app.COLOR[who], card=pocket.ACCENT[who],
+                          rim=pocket.EDGE[who], name=banter.COLORS[who], screen=lens.SCENERY[who][1], intro=intro.INKS[who])
+            for place, color in places.items():
+                near = min(shirts, key=lambda w: abs((hue(color) - shirts[w] + .5) % 1 - .5))
+                self.assertEqual(near, who, f"{who} 的 {place} {color}")
+
+
 class Walking(unittest.TestCase):
     def walk(self, step, room="deck", x=300, y=120):
         w = Walker("deck", 130, 150, 120)
@@ -29,6 +52,90 @@ class Walking(unittest.TestCase):
             n += 1
         self.assertEqual((w.x, w.y), (x, y))
         return spots, n * step
+
+    def test_desk_keepsakes(self):
+        # 入座、夜间侧光和截止周便签都不应盖住摆件。
+        seen = {}
+        for seats, sky, term in (((), "day", ""), (tuple(art.LOOK), "night", "截止周")):
+            room = art.paint(set(art.ROOMS), (), seats, sky, term, None)
+            for who, look in art.LOOK.items():
+                pixels = {}
+                art.desk_keepsake(lambda x, y, w, h, c: pixels.update({(x, y): c}), who, look["desk"])
+                self.assertTrue(pixels)
+                for (x, y), colour in pixels.items():
+                    self.assertGreaterEqual(x - look["desk"], 10)
+                    self.assertTrue(53 <= y <= 62)
+                    at = (y * room.w + x) * 4
+                    self.assertEqual(tuple(room.buf[at:at+4]), art.rgba(colour))
+                seen[who] = tuple(pixels.values())
+        self.assertEqual(len(set(seen.values())), 4)
+
+    def test_keepsakes_move_only_on_the_desk(self):
+        """狐狸摇尾巴、机器人眨眼、彩笔晃、土星环转。每一格都留在桌面右侧，不盖住别的东西。"""
+        for who, look in art.LOOK.items():
+            half = 22 if who in ("claude", "gpt") else 17 if who == "muse" else 14
+            frames = [motion.trinket(who, START + i / 2) for i in range(60)]
+            self.assertIn(0, frames)
+            self.assertGreater(len(set(frames)), 1)
+            looks = {}
+            for n in set(frames):
+                pixels = {}
+                art.desk_keepsake(lambda x, y, w, h, c: pixels.update({(x, y): c}), who, look["desk"], n)
+                looks[n] = tuple(sorted(pixels.items()))
+                for x, y in pixels:
+                    self.assertTrue(10 <= x - look["desk"] < max(half, 19) and 53 <= y <= 61, (who, n, x, y))
+            self.assertEqual(len(set(looks.values())), len(looks))
+            # 和河水同一拍换格，不额外多画一次。
+            for i in range(200):
+                now = START + i * .05
+                self.assertEqual(motion.trinket(who, now), motion.trinket(who, int(now * 2) / 2))
+
+    def test_moving_keepsakes_match_the_painted_room(self):
+        """摆件单独贴上去，开灯关灯、入座夜里都和画在底图里的一模一样。"""
+        for lit in (set(art.ROOMS), {"lounge"}):
+            for seats, sky, term in (((), "day", ""), (tuple(art.LOOK), "night", "截止周"), ((), "dusk", "开课周")):
+                whole = art.paint(lit, (), seats, sky, term, None)
+                bare = art.paint(lit, (), seats, sky, term, None, keepsakes=False)
+                self.assertNotEqual(shot(whole), shot(bare))
+                for who, look in art.LOOK.items():
+                    p, left = art.keepsake(who, 0, look["room"] not in lit), art.keepsake_x(who)
+                    for y in range(p.h):
+                        for x in range(p.w):
+                            a, b = (y * p.w + x) * 4, ((y + 53) * bare.w + x + left) * 4
+                            if p.buf[a + 3]:
+                                bare.buf[b:b + 4] = p.buf[a:a + 4]
+                self.assertEqual(shot(whole), shot(bare))
+
+    def test_desk_colours(self):
+        def pixel(pic, x, y):
+            at = (y * pic.w + x) * 4
+            return tuple(pic.buf[at:at+4])
+
+        for sky in ("day", "night"):
+            empty, busy = (art.paint(set(art.ROOMS), (), seats, sky, "", None)
+                           for seats in ((), tuple(art.LOOK)))
+            for who, look in art.LOOK.items():
+                with self.subTest(sky=sky, who=who):
+                    x = look["desk"]
+                    self.assertEqual(pixel(empty, x, 83), art.rgba(look["shirt"]))
+                    self.assertEqual(pixel(empty, x, 60), art.rgba(look["shade"]))
+                    self.assertEqual(pixel(busy, x, 60), art.rgba(look["light"]))
+                    for pose in ("type", "think"):
+                        self.assertEqual(pixel(art.person(who, pose), 12, 27), art.rgba(look["shirt"]))
+
+    def test_resident_colours_follow_the_sprite(self):
+        # 缩到一倍也得看得出主色，尤其是坐下被椅背挡住、侧身走路的时候。
+        colours = {"claude": "#d97757", "gpt": "#10a37f", "muse": "#0866ff", "gemini": "#9981f5"}
+        for who, colour in colours.items():
+            with self.subTest(who=who):
+                for pose, face in (("stand", "down"), ("type", "up"), ("walk", "right"), ("walk", "left")):
+                    image = art.person(who, pose, face)
+                    self.assertIn(bytes(art.rgba(colour)), shot(image), (who, pose, face))
+                self.assertIn(bytes(art.rgba(colour)), shot(art.helper("walk", "down", who=who)))
+        for pose in ("stand", "type"):
+            image = shot(art.person("gemini", pose))
+            for colour in ("#4285f4", "#ea4335", "#fbbc04", "#34a853"):
+                self.assertIn(bytes(art.rgba(colour)), image, colour)
 
     def test_eight_different_steps_from_the_side(self):
         for draw in (lambda f, t: art.person("claude", "walk", f, t), lambda f, t: art.person("muse", "carry", f, t),

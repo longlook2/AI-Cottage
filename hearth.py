@@ -128,9 +128,12 @@ def common(a,b):
 # 1.7B 偶尔冒出繁体和日文写法。
 OLD_FORM=set('這個們說話來時會過還沒麼樣見開關門問間長車東頭對錢買賣書樓燈裏裡嗎經給讓後從點電氣寫畫聽聲請謝誰認識試調貼紙線縫縦橫橫寬層幾兩雙塊聯飯麵湯鍋鹽雞鴨魚鳥貓熱涼風雲霧陽陰濕乾淨臉腳褲襯圍條隻張單雜誌報圖國園場處進遠運邊選錯鐘鈴鋪長髮發變應當歡歲為與無')
 
+RUDE=re.compile('尿|屎|粪|放屁|呕吐|鼻涕')
+
 def flaw(k,s,before,here):
     """这一句明显说错了的地方，返回原因。只放确定的错，拿不准的不管，免得好好的对白也被扔掉。"""
     if STAGE.search(s):return '把舞台提示念出来了'
+    if RUDE.search(s):return '说得不雅'
     if re.search('[12]\\d{3}年|[一二][九零〇][零〇一二三四五六七八九]{2}年',s):return '编了年份'
     if re.search('(?:爆米花|饼干|薯片).{0,8}(?:泡在水|泡进水|水里)',s):return '不合常理'
     if re.search('(?:因为|所以|但是|可是|而且|如果|比如|并且|虽然|除非|以及|打算)[。！～]$',s):return '句子没说完'
@@ -274,6 +277,7 @@ def owed(history,cast,now,recent=()):
 class Script(tuple):
     """(话题, 提示, 生成规则, 要避开的词)。draft 是草稿，模型哪句写坏了就用草稿里的那句。"""
     draft=()
+    title=''   # 往事和奇遇照实说，标题也是现成的
     banned=()  # 主人不喜欢的原句
 
 def together(e):
@@ -314,6 +318,16 @@ def ago(at,now):
     days=(london(now).date()-london(at).date()).days
     return '早些时候' if days<1 else '昨天' if days==1 else '前天' if days==2 else '前几天' if days<7 else '上回'
 
+THEN_WHAT=dict(game='那局游戏',movie='那场电影',coffee='那壶咖啡',puzzle='那盒拼图',card='那些卡片',photo='那张合照',visit='那次串门',chat='那次闲聊')
+
+def about_then(e,now):
+    """聊往事的标题，说清是哪一次。写成周几或日期，过几天再翻日志也对得上。"""
+    what=together(e)
+    if what.startswith('聊到'):return '又聊起'+what[2:]
+    day=london(e['at']).date()
+    when=f'{day.month}月{day.day}日' if (london(now).date()-day).days>6 else '周'+'一二三四五六日'[day.weekday()]
+    return when+THEN_WHAT.get(e.get('kind'),'那次聚会')
+
 def lookback(e,cast,now=None,tired=((),False)):
     """聊起一件一起做过的事，只用记下来的活动和原话。没有合适的原话就不引，最近收过尾的那套先歇着。"""
     duo=len(cast)==2
@@ -334,7 +348,8 @@ def lookback(e,cast,now=None,tired=((),False)):
 
 AS_IS={'绕口令','猜个谜语','猜灯谜','圣诞拉炮里掉出的冷笑话'}  # 改一个字就不对的，照原样说
 
-def scenario(cast,kind,cue,weather,now,mem,recent,last_event=None,avoid=(),days=(),plan=None,waiting=(),invite=None,bond='',tired=((),False),debt=None,hate=None):
+def scenario(cast,kind,cue,weather,now,mem,recent,last_event=None,avoid=(),days=(),plan=None,waiting=(),invite=None,bond='',tired=((),False),debt=None,hate=None,told=()):
+    """told 是这一周的标题，新的在前。只用来挑题目，回忆和节日照旧看最近二十段。"""
     cast=tuple(cast)
     size=len(cast)
     activity=kind
@@ -344,8 +359,8 @@ def scenario(cast,kind,cue,weather,now,mem,recent,last_event=None,avoid=(),days=
     day='清晨' if 5<=hour<9 else '白天' if 9<=hour<18 else '夜晚'
     everyone={2:'两人',3:'三人',4:'四人'}[size]
     place=PLACE[kind].format(*(NAMES[k] for k in cast),n=everyone)
-    seen=[t.rpartition('·')[2] for t in recent]
-    clue=name=about=''
+    seen=[*(t.rpartition('·')[2] for t in recent),*told]
+    clue=name=about=title=''
     draft,forced,fixed=(),{},{}  # forced 是写死的开头，fixed 是整句照搬
     past=[e for e in (mem.recall(k,cast,kind,recent,avoid) for k in cast) if e]
     if hate:days=hate.days(days)
@@ -361,7 +376,7 @@ def scenario(cast,kind,cue,weather,now,mem,recent,last_event=None,avoid=(),days=
     elif invite or kind=='chat' and size==2 and not waiting and not debt and not any(t.startswith('相约·') for t in recent[:12]) and random.random()<.32:
         activity=invite or random.choice([k for k in promises.VERBS if k!='movie'])
         topic='相约·'+promises.VERBS[activity]
-        name=random.choice(topics.spare(topics.INVITES[activity],hate.names('约'+activity) if hate else {},1))
+        name=random.choice(topics.rested(topics.spare(topics.INVITES[activity],hate.names('约'+activity) if hate else {},1),seen))
         draft=topics.propose(activity,name,cast,random)
         clue='还没开始'+promises.VERBS[activity]+'，只是商量。'
         # 邀请那句照搬，答应的几句开头写死，约定才认得出来。
@@ -387,7 +402,7 @@ def scenario(cast,kind,cue,weather,now,mem,recent,last_event=None,avoid=(),days=
             note=(me if note.startswith(('和','去')) else '')+note.replace('。我说「','。'+me+'说「')
         clue='共同回忆：'+note+'。只提这里写到的，不编别的往事。'
         if e.get('completed'):clue+='这次约定已经兑现。'
-        about,draft=note.partition('。')[0],lookback(e,cast,now,tired)
+        about,draft,title=note.partition('。')[0],lookback(e,cast,now,tired),about_then(e,now)
         # 谁说过什么，改写时最容易弄混或者添油加醋，原话和接话都照搬。
         at=next((i for i,(_,t) in enumerate(draft) if '还说，' in t),None)
         old=(1,3) if at is None else range(at,min(at+2+(size==4),len(draft)))
@@ -395,7 +410,7 @@ def scenario(cast,kind,cue,weather,now,mem,recent,last_event=None,avoid=(),days=
     elif last_event and kind=='chat' and '奇遇·'+last_event not in recent and random.random()<.4 and (tale:=event(last_event)):
         topic='奇遇·'+last_event
         clue='刚才的事：'+tale
-        about,draft='刚才的事',topics.rumour(tale,cast,random)
+        about,draft,title='刚才的事',topics.rumour(tale,cast,random),tale_name(last_event)
     else:
         topic=name=choose(kind)
         draft=topics.play(kind,name,cast,random)
@@ -445,9 +460,13 @@ br ::= " "{0,3} "\n" "\n"?
 line ::= [CHARS]{3,24} [！。？～]
 simile ::= [像CHARS]{3,24} [！。？～]''').replace('CHARS',words(no))
     out=Script((topic,prompt,grammar,ban))
-    out.draft=tuple(draft)
+    out.draft,out.title=tuple(draft),title
     if hate:out.banned=hate.lines
     return out
+
+def tale_name(key):
+    from moments import TALES
+    return TALES[key].name if key in TALES else '刚才的事'
 
 def event(key):
     from moments import TALES

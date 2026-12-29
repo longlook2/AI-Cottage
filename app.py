@@ -9,6 +9,7 @@ from translations import tr, face, language, pack, Menu, snug
 import cottage
 import wharf
 import dock
+import doorbell
 import hearth
 import keep
 import nook
@@ -30,7 +31,7 @@ from records import CACHE, DOING, HERE, NEW, OUT, REPLIES, WHO, Records, load_sa
 BG, PANEL, LINE, INK, SOFT, LOW = "#161624", "#232437", "#393953", "#fff1da", "#c0bfd6", "#f0647a"
 from banter import NAMES as NAME
 PEOPLE = tuple(NAME)
-COLOR = {"claude": "#e07f58", "gpt": "#0a7d51", "muse": "#ba93ea","gemini":"#70c6f6"}  # 这一对颜色色弱的人也分得清
+COLOR = {"claude": "#e07f58", "gpt": "#0a7d51", "muse": "#5b9dff", "gemini": "#a893f7"}  # 前两个颜色色弱的人也分得清
 TRACK = {"claude": "#4d342c", "gpt": "#1f3b30"}
 DOES = {"idle": "在休息", "waiting": "在等你回复", "offline": "睡着了"}
 TIPS = {"claude": ("点小沙发，坐进客厅聊天", "点猫，它会醒来", "点拼图，看大家一起拼"),
@@ -153,7 +154,9 @@ def wake_existing():
 
 # ---------- 窗口 ----------
 
-class App(dock.Dock, WharfUI, nook.Nook):
+class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
+    short, lasting = staticmethod(short), staticmethod(lasting)
+
     def __init__(self, home=cottage.PROFILE):
         self.pulse = pulse.Pulse()
         self.root = root = tk.Tk()
@@ -203,6 +206,8 @@ class App(dock.Dock, WharfUI, nook.Nook):
             self.tour=Tour(self)
         self.build()
         root.protocol("WM_DELETE_WINDOW", self.close)
+        root.bind("<Control-k>", self.quick_open, add="+")
+        root.bind("<Button>", self.click_away, add="+")
         root.bind("<FocusIn>", self.seen)
         for ev in ("<Enter>","<Leave>"):root.bind(ev,self.near)
         self.parked=False
@@ -251,6 +256,11 @@ class App(dock.Dock, WharfUI, nook.Nook):
     def build(self):
         """大窗和小窗共用一个窗口，切换时把里面的东西换掉。"""
         root, px, mini = self.root, self.px, self.settings["mini"]
+        if self.person_card:
+            self.person_card.close()
+        self.badge_due = 0
+        if self.quick:
+            self.quick.close()
         self.building, bar, zoom = True, mini and self.folded, getattr(self, "zoom", None)
         for old in (self.ui, self.topbar):
             if old:
@@ -290,8 +300,8 @@ class App(dock.Dock, WharfUI, nook.Nook):
                 v = View(ui,self.house,self.zoom,self.sheet,self.font(12),follow=who,size=(px(vw),px(vh)))
                 v.cv.place(x=px(left),y=px(top))
                 v.cv.configure(cursor="hand2")
-                v.cv.bind("<Button-1>",lambda e,k=who:self.open_chat() if self.house.scene and k in self.house.scene.cast else self.activity_menu(e,k))
-                v.cv.bind("<Button-3>",lambda e,k=who:self.activity_menu(e,k))
+                v.cv.bind("<Button-1>",lambda e,k=who:self.touch(e,k))
+                v.cv.bind("<Button-3>",lambda e,k=who:self.show_person(e,k))
                 self.views.append(v)
             pocket.navigation(self)
             ui.bind("<Button-1>",lambda e:pocket.pick(self,e))
@@ -318,6 +328,12 @@ class App(dock.Dock, WharfUI, nook.Nook):
                 ui.tag_bind(tag, "<Button-1>", lambda e, go=action: (ui.configure(cursor=""), go()))
                 for event, cursor in (("<Enter>", "hand2"), ("<Leave>", "")):
                     ui.tag_bind(tag, event, lambda e, c=cursor: ui.configure(cursor=c))
+            quick = self.button("快捷入口", self.quick_open)
+            quick.on = True
+            quick.configure(bg="#82e1c1", fg="#152434", activebackground="#aeffe2", activeforeground="#152434",
+                            highlightbackground="#82e1c1", font=self.font(13, True))
+            quick.place(x=x, y=px(24), anchor="ne")
+            x -= quick.winfo_reqwidth() + px(8)
             self.head = x - px(24)
             self.tabs = {}
             self.step = (w - px(48 + 332)) // 4
@@ -329,6 +345,8 @@ class App(dock.Dock, WharfUI, nook.Nook):
                 left += b.winfo_reqwidth() + px(6)
             b = self.button("明细", self.table)
             b.place(x=w - px(24 + 16), y=top, anchor="ne")
+            for ev, fn in (("<Button-1>", self.touch), ("<Button-3>", self.show_person)):
+                ui.bind(ev, lambda e, fn=fn: (who := self.card_at(e)) and fn(e, who))
             ui.bind("<Motion>", self.hover)
             ui.bind("<Leave>", lambda e: self.show_tip(None))
         root.attributes("-topmost", bool(mini and not self.covered or self.settings["top"] and not mini))
@@ -364,6 +382,7 @@ class App(dock.Dock, WharfUI, nook.Nook):
 
     def room_clicks(self, view):
         """整间小屋总是第一个画面，大窗小窗点法相同。"""
+        view.display_word = self.ui_word
         view.cv.bind("<Button-1>", self.poke)
         view.cv.bind("<Button-3>", self.click_person)
         def point(e):
@@ -371,7 +390,7 @@ class App(dock.Dock, WharfUI, nook.Nook):
             desk = lens.target(e.x/view.zoom, e.y/view.zoom)
             view.lens.move(desk)
             view.cv.configure(cursor="hand2" if who else "crosshair" if desk else "")
-            view.name_spot(who)
+            view.name_spot(who, self.house.calling)
             view.name_room(e)
         view.cv.bind("<Motion>", point)
         view.cv.bind("<Leave>", lambda e: (view.lens.move(None), view.name_spot(None), view.name_room()))
@@ -553,11 +572,28 @@ class App(dock.Dock, WharfUI, nook.Nook):
             self.wharf_key = self.journal_key = None
             self.build()
 
+    quick = None
+
+    def quick_open(self, event=None):
+        if self.person_card:
+            self.person_card.close()
+        if self.quick:
+            self.quick.top.lift()
+            self.quick.search.focus_set()
+        else:
+            from shortcuts import Quick
+            self.quick = Quick(self)
+        return "break"
+
+    def ui_word(self, name):
+        return tr(self, name)
+
     def more_menu(self):
         """顶栏放不下的都在这里。预览各种动作，20 秒后回到实际状态。"""
         look = dict(tearoff=0, font=self.font(13), bg=PANEL, fg=INK, activebackground="#524059", activeforeground=INK, selectcolor=INK)
         menu = Menu(self, self.root, **look)
         menu.add_command(label="语言 / Language · Setup", command=self.open_setup)
+        menu.add_command(label="快捷入口", accelerator="Ctrl+K", command=self.quick_open)
         self.menu_state = top, sound = tk.BooleanVar(value=self.settings["top"]), tk.BooleanVar(value=self.settings["sound"])
         menu.add_checkbutton(label="大窗置顶", variable=top, command=self.toggle_top)
         menu.add_checkbutton(label="提示音", variable=sound, command=self.toggle_sound)
@@ -571,12 +607,13 @@ class App(dock.Dock, WharfUI, nook.Nook):
         menu.add_command(label="来个随机事件",command=self.manual_moment)
         menu.add_command(label="小屋生活日志",command=self.open_life)
         menu.add_separator()
-        for key in self.actions():
-            menu.add_command(label=LEISURE[key],command=lambda a=key:self.invite(a))
-        menu.add_command(label="Claude 和 Codex 碰杯",command=self.pair)
-        menu.add_separator()
+        activities = Menu(self, menu, **look)
+        self.play_items(activities, None)
+        menu.add_cascade(label="安排活动", menu=activities)
+        previews = Menu(self, menu, **look)
+        menu.add_cascade(label="预览", menu=previews)
         for who in PEOPLE:
-            sub = Menu(self, menu, **look)
+            sub = Menu(self, previews, **look)
             acts = [("写文件", "busy", "write"), ("翻资料", "busy", "read"), ("运行命令", "busy", "run"), ("上网查资料", "busy", "web"),
                     ("思考", "busy", "think"), ("去沙发休息", "idle", ""), ("去睡觉", "offline", "")]
             acts[5:5] = [("带两个帮手", "busy", "help"), ("等你回复", "waiting", "ask")]
@@ -589,7 +626,7 @@ class App(dock.Dock, WharfUI, nook.Nook):
                         ("等你确认", "waiting", "ask"), ("整理便笺", "idle", ""), ("桌面端未运行", "offline", "")]
             for text, state, act in acts:
                 sub.add_command(label=text, command=lambda who=who, s=state, a=act: self.act_out(who, s, a))
-            menu.add_cascade(label=NAME[who]+" · 预览", menu=sub)
+            previews.add_cascade(label=NAME[who]+" · 预览", menu=sub)
         menu.add_separator()
         menu.add_command(label="跟随实际状态", command=lambda: self.act_out(None, "", ""))
         return menu
@@ -622,7 +659,9 @@ class App(dock.Dock, WharfUI, nook.Nook):
         view = self.views[0]
         who = view.hit(event)
         now = time.time()
-        if who=="dialogue" or (self.house.scene and who in self.house.scene.cast):
+        if self.house.resident and not self.house.resident.inside and (who is None or getattr(event, "state", 0) & 1):
+            self.nook["resident"].walk(view.cv.canvasx(event.x) / view.zoom, view.cv.canvasy(event.y) / view.zoom)
+        elif who=="dialogue" or (self.house.scene and who in self.house.scene.cast):
             self.open_chat()
         elif who=="surprise":
             self.open_album()
@@ -632,17 +671,16 @@ class App(dock.Dock, WharfUI, nook.Nook):
                 self.invite("pet")
         elif who=="studio":
             self.open_studio()
+        elif who == "owner" and self.house.resident:
+            self.nook_open(self.nook["resident"])
         elif part := self.nook_spot("seat" if who == "owner" else who):
             self.nook_open(part, who)
         elif who=="studio_book":
             self.invite("novel","gpt")
         elif who in LEISURE or who=="agenda":
             self.invite(who)
-        elif who and self.data:
-            d = self.data[who]
-            said = [self.doing(who), *([lasting(d["since"])] if d["since"] else []), *([f"{len(d['helpers'])} 个帮手"] if d["helpers"] else []),
-                    *([f"对话长度 {short(d['size'])} token"] if d["size"] else [])]
-            view.say(who, ("，" if language(self) == "zh" else pack(language(self)).comma).join(tr(self, s) for s in said), now + 6)
+        elif who in PEOPLE:
+            self.touch(event, who)
 
     def seen(self, event=None):
         for m in self.house.people.values():
@@ -869,6 +907,8 @@ class App(dock.Dock, WharfUI, nook.Nook):
 
     def direct(self):
         """把数据变成小人的动作。"""
+        self.house.calling = self.callers()
+        self.mark_taskbar()
         self.house.monitor_steps = {}
         for who in PEOPLE:
             state, act = self.state(who)
@@ -898,9 +938,16 @@ class App(dock.Dock, WharfUI, nook.Nook):
     def fit(self, text, font, width):
         if font.measure(text) <= width:
             return text
-        while text and font.measure(text + "…") > width:
-            text = text[:-1]
-        return text + "…"
+        if font.measure("…") > width:
+            return ""
+        lo, hi = 0, len(text)
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if font.measure(text[:mid] + "…") <= width:
+                lo = mid
+            else:
+                hi = mid - 1
+        return text[:lo] + "…"
 
     def text(self, x, y, text, size=13, color=INK, bold=False, num=False, anchor="nw", width=None):
         text = tr(self,text)
@@ -979,7 +1026,7 @@ class App(dock.Dock, WharfUI, nook.Nook):
             note += f" · Claude 额度按本机用量估算，{day_clock(lim['at'])} 核对过"
         if self.team and self.team.badge and not self.zero and not any(d[k]["state"]=="waiting" for k in PEOPLE):note="团队协作 · "+self.team.badge
         self.text(px(24), px(46), note, 13, SOFT, width=self.head - px(24))
-        y, h = px(74 + 14) + H * self.zoom + self.band, px(236)
+        y, h = self.cards_top(), px(236)
         for i, who in enumerate(PEOPLE):
             self.card(who, px(24) + i * self.step, y, self.step - px(14), h, now)
         self.usage(self.usage_x, y, px(332), h)
@@ -1000,8 +1047,8 @@ class App(dock.Dock, WharfUI, nook.Nook):
 
     def secretary_card(self, x, y, w, d, state):
         px, accent = self.px, COLOR["muse"]
-        focus = LOW if state == "waiting" else "#ddc5fb"
-        self.box(x, y + px(46), w, px(40), "#452b37" if state == "waiting" else "#3c2e47")
+        focus = LOW if state == "waiting" else "#c3dfff"
+        self.box(x, y + px(46), w, px(40), "#452b37" if state == "waiting" else "#26385a")
         self.box(x, y + px(46), px(3), px(40), focus)
         self.text(x + px(12), y + px(55), "秘书室", 15, focus, bold=True)
         self.text(x + w - px(10), y + px(57), "预览" if "muse" in self.preview else d["connection"], 13,
@@ -1031,7 +1078,7 @@ class App(dock.Dock, WharfUI, nook.Nook):
         self.text(x + w, y + px(15), label, 13, LOW if state == "waiting" else SOFT, anchor="ne", width=w - px(78))
         if who=="gemini":
             accent=COLOR[who]
-            self.box(x,y+px(46),w,px(40),"#203952")
+            self.box(x,y+px(46),w,px(40),"#372f58")
             self.box(x,y+px(46),px(3),px(40),accent)
             self.text(x+px(12),y+px(55),"辅助间",15,accent,True)
             self.text(x+w-px(10),y+px(57),"观星手记",13,SOFT,anchor="ne")
@@ -1170,7 +1217,19 @@ class App(dock.Dock, WharfUI, nook.Nook):
 
     # ----- 图表上的数字 -----
 
+    def cards_top(self):
+        return self.px(74 + 14) + H * self.zoom + self.band
+
+    def card_at(self, event):
+        """大窗下面那排卡片，点到了谁的。"""
+        if {"setup", "quota"}.intersection(self.ui.gettags("current")):
+            return
+        i, x = divmod(event.x - self.px(24), self.step)
+        if 0 <= i < len(PEOPLE) and x < self.step - self.px(14) and 0 <= event.y - self.cards_top() < self.px(236):
+            return PEOPLE[i]
+
     def hover(self, event):
+        self.ui.configure(cursor="hand2" if self.card_at(event) else "")
         bars = getattr(self, "bars", None)
         if bars and bars[0] <= event.x < bars[0] + bars[2] and bars[1] <= event.y <= bars[1] + bars[3] + self.px(18):
             i = int((event.x - bars[0]) / bars[2] * bars[4])
@@ -1229,6 +1288,12 @@ class App(dock.Dock, WharfUI, nook.Nook):
         self.dark_title(top)
 
     def close(self):
+        home = self.nook.get("resident")
+        if home and not home.save_desk():
+            home.win.page("room" if self.house.resident else "home")
+            home.win.lift()
+            home.win.say("书桌便签还没存上，请稍后再关闭小屋")
+            return
         if self.team:self.team.stop(closing=True)
         self.close_nook()
         if self.house.scene:

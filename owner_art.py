@@ -23,7 +23,7 @@ def shade(color, k=.76):
 
 
 def person(dress, pose, face="down", tick=0, life=motion.CALM):
-    """pose：walk、stand、sit、speak、study（坐着看书）、mug（坐着喝东西）。"""
+    """主人坐着、走动和互动的动作。朝左时只翻转手势，保留发型和配饰。"""
     style, hair, top, extra = dress
     hair, shirt, p, beat = HAIRS[hair], TOPS[top], Pixels(24, 38), tick % 8
     soft = motion.SOFT[beat]
@@ -34,11 +34,12 @@ def person(dress, pose, face="down", tick=0, life=motion.CALM):
     if walking and face in ("left", "right"):
         d = dict(hair=light, light=light, shirt=shirt, dark=dark, pants="#414a6b", back="#343b58", style=style, extra=extra)
         return motion.profile(p, d, face, tick)
-    y0 = 8 + dip - breath - (motion.bob(tick) if walking else 0)
+    y0 = 8 + dip - breath - (motion.bob(tick) if walking else 0) + (3 if pose == "pet" else 0)
+    seated = pose in ("sit", "speak", "study", "mug")
 
     def R(x, y, w, h, c):
         p.rect(x + 4, y + y0, w, h, c)
-    if pose in ("walk", "stand"):
+    if not seated:
         p.rect(6, 32, 12, 2, "#00000055")
         if walking:
             motion.legs(p, tick, "#414a6b")
@@ -51,7 +52,7 @@ def person(dress, pose, face="down", tick=0, life=motion.CALM):
     R(3, 13, 10, 9 + breath, shirt), R(11, 13, 2, 9 + breath, dark), R(3, 20, 10, 2 + breath, dark)
     if face != "up":
         R(6, 13, 4, 1, SKIN), R(7, 14, 2, 1, SKIN)
-    if pose in ("walk", "stand", "sit"):
+    if pose in ("walk", "stand", "sit", "watch"):
         a = (0, 1, 1, 1, 0, -1, -1, -1)[beat] if walking else 0
         R(1, 14 - a, 2, 6, shirt), R(13, 14 + a, 2, 6, dark), R(1, 19 - a, 2, 2, SKIN), R(13, 19 + a, 2, 2, SKIN)
     R(2, 2, 12, 11, SKIN)
@@ -101,12 +102,84 @@ def person(dress, pose, face="down", tick=0, life=motion.CALM):
         R(1, 0, 14, 2, "#d96f57"), R(2, -3, 12, 3, "#c4584a"), R(4, -4, 8, 1, "#c4584a"), R(7, -6, 2, 2, PAPER), R(1, 1, 14, 1, "#b04b42")
     if extra == "围巾":
         R(3, 12, 10, 3, "#d9574f"), R(3, 12, 10, 1, "#ef7d6c"), R(10, 14, 3, 6, "#d9574f"), R(10, 17, 3, 1, "#ef7d6c"), R(10, 20, 1, 1, "#ef7d6c"), R(12, 20, 1, 1, "#ef7d6c")
-    if pose not in ("walk", "stand"):
+    if seated:
         p.rect(7, 29, 4, 6, "#414a6b"), p.rect(13, 29, 4, 6, "#414a6b"), p.rect(7, 34, 4, 1, "#2a2f47"), p.rect(13, 34, 4, 1, "#2a2f47")
+    if pose in ("wave", "five", "pet", "water", "feed", "gift", "wand", "treat"):
+        def hand(x, y, w, h, color):
+            R(16 - x - w if face == "left" else x, y, w, h, color)
+        hand(1, 14, 2, 6, shirt)
+        hand(1, 19, 2, 2, SKIN)
+        if pose in ("wave", "five"):
+            reach = 2 if pose == "five" else 0
+            sway = soft - 1 if pose == "wave" else 0
+            hand(13, 13, 3 + reach, 3, dark)
+            hand(14 + reach, 8 + odd, 2, 6, dark)  # 上臂不动，小臂左右摆
+            hand(14 + reach + sway // 2, 5 + odd, 2, 4, dark)
+            hand(14 + reach + sway, 3 + odd, 3, 3, SKIN)
+            if pose == "five":
+                hand(17, 1 - odd, 1, 2, "#ffdf80")
+                hand(19, 3, 1, 1, PAPER)
+        elif pose == "gift":
+            hand(11, 14, 6, 4, shirt)
+            hand(10, 12-odd, 9, 7, "#da5e62")
+            hand(9, 11-odd, 11, 2, "#ff8a76")
+            hand(14, 9-odd, 2, 10, "#ffe08a")
+            hand(12, 8-odd, 2, 2, PAPER)
+            hand(16, 8-odd, 2, 2, PAPER)
+            hand(12, 18-odd, 4, 2, SKIN)
+        elif pose == "wand":
+            hand(13, 14, 4, 4, dark)
+            for j in range(5):
+                hand(15+j, 15-j+soft, 1, 2, "#ffe091")
+            hand(15, 15, 2, 2, SKIN)
+            hand(19, 12+soft, 1, 6, PAPER)
+        elif pose == "treat":
+            hand(13, 14, 3, 6, dark)
+            hand(15, 18+odd, 4, 2, SKIN)
+            hand(17, 17+odd, 3, 2, "#e78b50")
+        elif pose == "pet":
+            hand(13, 15, 3, 4, dark)
+            hand(15, 18, 3, 3, shirt)
+            hand(16 + soft, 20 + odd, 3, 2, SKIN)
+        elif pose == "water":
+            hand(12, 14, 4, 3, shirt)
+            hand(10, 13 + odd, 6, 5, "#47939f")
+            hand(11, 11 + odd, 4, 2, "#8ed6dc")
+            hand(16, 12 + odd, 3, 2, "#84cbd4")
+            for i in range(3):
+                hand(19 - i % 2, 15 + (beat + i * 3) % 8, 1, 2, "#96ebff")
+        else:
+            hand(3, 15, 6, 5, "#ef994b")
+            hand(4, 15, 4, 1, PAPER)
+            hand(12, 13, 4, 3, shirt)
+            hand(16, 12 + odd, 2, 2, SKIN)
+            for i in range(3):
+                hand(17 + i, 15 + (beat + i * 3) % 7, 1, 1, "#ffeaa2")
+    if pose == "sleep":
+        for x in (4, 9):
+            R(x, 6, 3, 3, SKIN)
+            R(x, 8, 3, 1, INK)
+    if pose == "eat":
+        R(1, 14, 3, 6, shirt)
+        R(1, 19, 3, 2, SKIN)
+        R(13, 14, 3, 5, dark)
+        R(12, 13+odd*3, 3, 3, SKIN)
+        R(8, 12+odd*4, 6, 1, "#ced9e5")
+        R(7, 11+odd*4, 3, 2, "#f5b86a")
+    if pose == "stars":
+        R(1, 14, 3, 6, shirt)
+        R(1, 19, 3, 2, SKIN)
+        R(13, 11, 3, 6, dark)
+        R(14, 8, 3, 4, SKIN)
+        R(12, 6, 7, 3, "#465473")
+        R(18, 5, 2, 5, "#8ad5f3")
+    if pose == "watch":
+        R(4, 13, 8, 2, "#ffc16e")
+        R(4, 15, 3, 4 + soft, "#dc7958")
     if pose == "speak":  # 朝沙发那边抬手
         R(1, 14, 2, 6, shirt), R(1, 19, 2, 2, SKIN)
         R(13, 14 - odd, 3, 4, dark), R(15, 11 - soft, 2, 4, SKIN)
-    if pose == "study":
+    if pose in ("study", "read"):
         R(0, 15, 3, 5, shirt), R(13, 15, 3, 5, dark)
         R(1, 14, 14, 8, "#7a5a8c"), R(2, 13, 6, 8, "#fff8ee"), R(8, 13, 6, 8, "#fff8ee"), R(8, 13, 1, 8, "#cfc0b2")
         for i in range(3):

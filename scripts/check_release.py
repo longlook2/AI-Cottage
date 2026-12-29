@@ -12,36 +12,42 @@ FIXED = set("""
 .gitignore .gitattributes .github/workflows/test.yml .github/ISSUE_TEMPLATE/bug_report.md ApprovalWatch.cs icon.ico
 Start.cmd Configure.cmd requirements-pdf.txt LICENSE README.md README.zh-CN.md 说明.md 更新小屋日程.md
 SECURITY.md CONTRIBUTING.md CHANGELOG.md PRIVACY.md examples/agenda.example.json
-build_helper.py scripts/check_release.py scripts/make_banner.py docs/release-v0.3.6-beta.md docs/release-v0.4.0-beta.md
+build_helper.py scripts/check_release.py scripts/make_banner.py docs/release-v0.3.6-beta.md docs/release-v0.4.0-beta.md docs/release-v0.4.1-beta.md
 docs/index.html windows/Setup.cs windows/build.py windows/README.md
 """.split())
 # Only include exact, visually reviewed captures from a temporary profile. The banners come from make_banner.py.
 CAPTURES = {
-    "docs/media/workbench-en.gif": "39d094afc2f3ce757e406bec38cf1cf6c81aa145e8ef09003468178f1a4f88c8",
-    "docs/media/workbench.gif": "df6df193f6d469a706c5adc6b22ba6ab09291b77abf0a03866742958540a6c8c",
+    "docs/media/quick-en.png": "45ad2d1ee8895fa599cb6b890d1a929b7b2dc7e9745a83a72f2c8c6eb97819cd",
+    "docs/media/quick.png": "911605b7bb346b718f11cbf05c9644564bb2cc65fa6a3db616f71ad244c160ef",
+    "docs/media/myroom-en.png": "f8a09cd57c8db63034151ee28b2b2be896162d897542c7fd17c8b3bcae306acb",
+    "docs/media/myroom.png": "7f2bc429ad5de261b3da2619d2f45489b36a479b7bc53292c6abcd2487b7f572",
+    "docs/media/workbench-en.gif": "a95c1c14049b7e7a87dc363c6d79286d481dace251e4fdcd7759ee7a80865249",
+    "docs/media/workbench.gif": "fd9f783208a37a434e498f9e76b3712b34d062d7dac0df9ead32a0f0d22a676b",
     "assets/logo.png": "512bc09ba89c122ed690117848877c92014bafdc6cf4fca98b76191e9731415e",
     "icon.ico": "4a95956fe81751be31cecc711d7aeb2240013bc9b8974cb64b2c9660430a1013",
-    "docs/media/banner.png": "c26d182dff16f04d0a1f3aa95ad48df16314f235a2d50dba1dfd5d1194366554",
-    "docs/media/banner.zh-CN.png": "3d201372cdee155d586fc4c6dab0c804433285a1aa1848bede9ddcf08c4b21b4",
-    "docs/media/social-preview.png": "22e6695c47c38304b4d8aa689f1c7b8d996d81ebf6906c71289417a752d1333b",
-    "docs/media/intro-en.png": "88c21bec1423aaec68ee01dbd3ffccb848d2d3f11b6f4541e26037423beceebf",
-    "docs/media/intro.png": "4ff67e94db289fe19c084a55e6660d83249ca7c52a8284ca338a6b2c1aa11f1a",
-    "docs/media/chat.png": "245a214b7fc45070c64ad3d5e8f4d84bdb5a31869a0a061e059826376014c19d",
+    "docs/media/banner.png": "11e8da835e55b9a08a5084a5ccbdfb75e29dc3fb0f7d15e61c6d64f5fba91648",
+    "docs/media/banner.zh-CN.png": "aa1666cf63501f4e481ba3b0ca247fba172fc2a31b9d6f7b69e54b0f8ded3d01",
+    "docs/media/social-preview.png": "3b9f9949a84f967aae3305a96aeeaedb79eb3642ab9d8b3346ea5fc2aced85f5",
+    "docs/media/intro-en.png": "608c57c88db5296ed2697ca25d4a47fdb0d332011385eceabd1ca35de100bdf2",
+    "docs/media/intro.png": "54fd2f7bca7ffe090080c1d43db0797becc87ea1fe28ec9b708c7e66a4cc77c0",
+    "docs/media/chat.png": "1bbe813544d36cb659f91510f6d71b44205a94adf80bc4f3f8b80e24496ea115",
     "docs/media/cities.png": "5119242d9007c535d1ffda2280bcdd8d347bffb42c0dc94e6fd89edf394c0035",
-    "docs/media/cottage.png": "5c2a95c4a51be30921045d8dba89e8e4d4394a0f9a870ef62c147218f7c56545",
-    "docs/media/movie.gif": "9ae1fc71b351d9e26b5f49ab25f23ecee1bcd09a3f81b863ca512d4f0e776f01",
-    "docs/media/mini.png": "4081cb53b5f126ab49eabd82c0ad204eafa0208492eb075a8dd4b43357f5d343",
-    "docs/media/studio.png": "5f8c784b4f9ba8cec0c599ec58a50d0e98245f4b82fe658523ba14da9fb0a8c6",
-    "docs/media/cottage-en.png": "44925a7f0dbb4f21c53d071b86f2fc8151631dcf7a1eb61403e12bcfb967e5af",
-    "docs/media/mini-en.png": "f460f73368109f4dc4590a3a3d0b5793da7508080e99cb9ace7312aaf3a3076d",
-    "docs/media/chat-en.png": "0b096e49880b573c8ee4b631bd6e47acb62941536dedcf93491221d7b44a4030",
-    "docs/media/movie-en.gif": "d238b656c06eb2e2469a10cc5d7d0236acd4a2c8b7b28d7f1db0e327a41d3940",
-    "docs/media/studio-en.png": "a1e649ff7f3378db2b5544ecb6e1bc8aacf20b72ab5dfe1691fcd31d622e7dbc",
+    "docs/media/cottage.png": "79bf5dab2850bc0ffb1f45f516f2b289e73d6203dbaba9bd33358d5ac9351afd",
+    "docs/media/movie.gif": "9c8aa0cc913ef4a179159cc8e33299a67c996f287d1a38a32559b3df5e9be802",
+    "docs/media/mini.png": "18364062b43a2049079de5d43e950dfdf35ef0e19569ec02eeb606c4522107c2",
+    "docs/media/studio.png": "45ff7ad9c39f9e6ef33b7164ff000068c995ef05bc3f72f1432b0ef74dde5a3f",
+    "docs/media/cottage-en.png": "84f0118b10c4618eac8208ca76f90db205a4e17e8c62d30299da91893b285b09",
+    "docs/media/mini-en.png": "2b3971b6e3f3d780333b779edd53b7c5a24e295d55501324ccb3ab779a41824c",
+    "docs/media/chat-en.png": "2671e35e03d1399dd9b7235da579e7bad5062e7cd51ce489cc55c1d9a2db3cb5",
+    "docs/media/movie-en.gif": "0a794366a237f71382823f0c52eb68a1c72623aec3a4775fcf309df99bf4e411",
+    "docs/media/studio-en.png": "f68f818fdcf45e24c32e2ce899a50e5adda0c6d69237efbaec905bd1fcbfe88e",
 }
 FIXED.update(CAPTURES)
 # A new file requires review in both .gitignore and this list.
 FIXED.update("""
 windows/runtime.sha256 windows/test_bundle.py
+home_words.py shortcuts.py tests/test_quick.py docs/release-v0.5.0-beta.md
+doorbell.py gift_art.py owner_friends.py owner_life.py person_card.py resident.py resident_ui.py room_art.py tests/test_doorbell.py tests/test_myroom.py tests/test_owner_life.py tests/test_presents.py tests/test_resident.py
 album.py ambient.py app.py approval.py art.py banter.py cards.py chat_ui.py child_env.py codex_state.py
 cottage.py crafts.py crafts_art.py crafts_ui.py days.py decor.py dock.py echoes.py focus.py
 focus_ui.py guide.py guide_ui.py hearth.py house.py keep.py keep_ui.py launch.py lens.py life.py living.py

@@ -168,7 +168,7 @@ class InTheHut(Live):
             s = hut.house.scene
             if s.topic.startswith("回忆·") and not s.job:
                 hits += 1
-                self.assertEqual((s.title, s.reason), ("记得那天", "真发生的事"))
+                self.assertEqual((s.title, s.reason), ("又聊起谁来洗碗", "真发生的事"))
                 self.assertIn("昨天", "".join(x for _, x in s.lines))
             soc.end(hut.house, self.clock, "日常", True)
         self.assertGreater(hits, 0)

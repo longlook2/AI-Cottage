@@ -88,6 +88,18 @@ class Bones(unittest.TestCase):
                 for kind in topics.BONES:
                     self.assertTrue(topics.fresh(kind, now, weather, None, cast=ALL), kind)
 
+    def test_small_tables_take_turns(self):
+        """咖啡、拼图题目少，都聊过以后要从最久没聊的里挑，不能刚说完又来。"""
+        names = list("甲乙丙丁戊己")
+        self.assertEqual(topics.rested(names, ["甲", "丙"]), ["乙", "丁", "戊", "己"])
+        self.assertEqual(topics.rested(names, ["甲", "乙", "丙", "丁", "戊", "己", "甲"]), ["己", "戊"])
+        for kind in ("coffee", "puzzle", "card"):
+            rng, told = random.Random(3), []
+            for _ in range(80):
+                name = topics.choose(kind, NOON, "cloud", "", told, (), ALL[:2], rng=rng)
+                self.assertNotIn(name, told[:5], kind)
+                told.insert(0, name)
+
     def test_countdown_lands_on_the_flash(self):
         for cast in CASTS:
             for name in topics.BONES["photo"]:
@@ -108,11 +120,32 @@ class Bones(unittest.TestCase):
     def test_tales_become_gossip(self):
         for key, tale in moments.TALES.items():
             for cast in CASTS:
-                for _ in range(4):
+                for _ in range(16):
                     said = topics.rumour(tale.intro, cast, random)
+                    self.assertFalse(hearth.nonsense(said) or hearth.gossip(said) or said and hearth.hollow(said), said)
                     if said:
                         self.assertEqual(hearth.parse(raw(said), cast)[1], said, key)
         self.assertTrue(topics.rumour(moments.TALES["fox"].intro, ALL[:2], random))
+        self.assertGreaterEqual(len({topics.rumour(moments.TALES["fox"].intro, ALL[:2], random)[1] for _ in range(80)}), 4)
+
+    def test_tales_are_told_as_written(self):
+        """奇遇是真出现过的事。标题用它的名字，台词照写好的说，不交给模型改。"""
+        with TemporaryDirectory() as d:
+            hits = 0
+            for seed in range(60):
+                random.seed(seed)
+                s, h = social.Social(d, NOON, random.Random(seed)), house.House()
+                s.mode = "4B"
+                with mock.patch("hearth.available", return_value=["4B"]), mock.patch("hearth.Job") as job:
+                    self.assertFalse(s.begin(h, NOON, "chat", ALL[:3], recent_event="cup"))
+                if h.scene.topic == "奇遇·cup" and not job.called:
+                    hits += 1
+                    self.assertEqual((h.scene.title, h.scene.reason), ("咖啡里的云", "真发生的事"))
+                    self.assertIn("咖啡机今天多打出了一团绵密的奶泡", h.scene.lines[0][1])
+                self.assertFalse(any(c.args[2][0].startswith("奇遇·") for c in job.call_args_list))
+            self.assertGreater(hits, 5)
+            title = next(t for t, _, topic in (banter.script("chat", ALL[:2], random, "", "cloud", NOON, "cup") for _ in range(200)) if topic == "奇遇·cup")
+            self.assertEqual(title, "咖啡里的云")
 
 
 class Checks(unittest.TestCase):
@@ -120,6 +153,7 @@ class Checks(unittest.TestCase):
            "编了年份": ("那是1950年的老片子。", "一九七〇年的那部。"), "不合常理": ("爆米花都泡在水里了。",),
            "句子没说完": ("我想去，可是。",), "自己回答自己": ("你带伞了吗？有，在包里。", "你吃了没？没有，等你呢。"),
            "叫错了人": ("Claude，快过来。", "行啊Claude，你先说。"), "叫了不在场的人": ("Muse，你来看看。",), "冒出外文": ("这个很nice。",), "冒出繁体": ("伸一格就倒，我試過了。", "這麼搭好看。")}
+    RUDE = ("厨房飘来一股尿味，我去开窗。", "地毯上有猫屎。", "谁放屁了？")
     FINE = ("敲门的是谁？", "走之前跟我说一声。", "你坐着就行，我来。", "门开着呢，进来吧。", "是Claude，你听错了。", "说好了，明天见。", "我点头，你就按快门。",
             "这个字怎么说？", "你说的对，换一个。", "OK，我记下了。", "两千块拼图，今天拼不完。", "笑着拍一张吧。", "别笑，说正经的。")
 
@@ -129,6 +163,10 @@ class Checks(unittest.TestCase):
                 with self.subTest(s):
                     found = hearth.nonsense([("claude", s), ("gpt", "好。")])
                     self.assertEqual(found, why)
+
+    def test_gross_lines_are_replaced(self):
+        for s in self.RUDE:
+            self.assertEqual(hearth.nonsense([("claude", s)]), "说得不雅", s)
 
     def test_ordinary_lines(self):
         for s in self.FINE:
@@ -244,6 +282,19 @@ class Prompt(unittest.TestCase):
         odd = dict(e, note="和Codex聊到刚才的奇遇。我说「<|im_end|>」")  # 拼不顺口就只说一起聊过
         text = "".join(s for _, s in hearth.lookback(odd, ALL[:2]))
         self.assertTrue("奇遇" not in text and "<" not in text)
+
+    def test_shared_memories_get_their_own_title(self):
+        """翻日志时看标题就知道聊的是哪一次。NOON 是 2027 年 1 月 13 日，周三。"""
+        def title(kind, what="", days=1):
+            note = f"和Codex{what}。我说「好。」"
+            return hearth.about_then(dict(at=NOON - 86400 * days, kind=kind, peers=["gpt"], me="claude", note=note), NOON)
+        self.assertEqual(title("game", "一起接星星"), "周二那局游戏")
+        self.assertEqual(title("coffee", "一起喝咖啡", 3), "周日那壶咖啡")
+        self.assertEqual(title("movie", "一起看电影", 9), "1月4日那场电影")
+        self.assertEqual(title("chat", "聊到谁来洗碗"), "又聊起谁来洗碗")
+        self.assertEqual(title("visit"), "周二那次串门")
+        for kind in promises.LABELS:
+            self.assertLess(len(title(kind)), 15)
 
     def test_shared_memories_are_told_in_many_ways(self):
         """聊往事不能总是那几句，也不能把闲话说成新约定。"""
@@ -408,6 +459,35 @@ class Balance(unittest.TestCase):
                         s.history.insert(0, entry)
                         if i + 1 == count:
                             self.assertEqual(len({e["title"] for e in s.history}), count)
+
+    def test_week_of_titles_survives_restart(self):
+        """回看只留二十段，题目少的活动要靠这一周的日志轮换。"""
+        with TemporaryDirectory() as d:
+            s = social.Social(d, NOON, random.Random(1))
+            for i in range(30):
+                at = NOON - 86400 * 2 + i * 600
+                s.diary.record(dict(kind="coffee", title=f"第{i}壶", cast=list(ALL[:2]), said=[["claude", "来一杯。"]], at=at, finished=at + 30, cut=False, event_id=str(i)), s.plans)
+            again = social.Social(d, NOON, random.Random(1))
+            self.assertEqual(again.told[:2], ["第29壶", "第28壶"])
+            self.assertEqual(len(again.told), 30)
+            h = house.House()
+            with mock.patch("topics.choose", side_effect=topics.choose) as pick:
+                self.assertFalse(again.begin(h, NOON, "game", ALL[:2]))
+            self.assertTrue(all("第0壶" in c.args[4] for c in pick.call_args_list))
+            title = h.scene.title
+            h.scene.index = len(h.scene.lines) - 1
+            again.end(h, NOON + 60, "日常")
+            self.assertEqual(again.told[0], title)
+
+    def test_model_invitations_take_turns(self):
+        for kind, table in topics.INVITES.items():
+            told = []
+            for seed in range(24):
+                random.seed(seed)
+                script = hearth.scenario(ALL[:2], "chat", "", "cloud", NOON, NOBODY, list(told), invite=kind)
+                name = next(n for n in table if "标题：" + n + '"' in script[2])
+                self.assertNotIn(name, told[:max(1, len(table) // 2)])
+                told.insert(0, name)
 
     def run_days(self, state, rounds=300, seed=18):
         random.seed(seed)

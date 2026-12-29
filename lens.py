@@ -7,6 +7,12 @@ import art
 WIDTH, HEIGHT = 112, 68
 DARK, PAPER, PURPLE = "#141827", "#fff2d5", "#cf9eff"
 MINT, AMBER, BLUE = "#6ae5af", "#ffbd74", "#83caff"
+SCENERY = {  # 壁纸的天色、月亮和远山，跟着衣服走
+    "claude": ("#9e5262", "#ffab72", "#5c3851"),
+    "gpt": ("#296473", "#8ae2b3", "#1b3848"),
+    "muse": ("#26559b", "#8ecbff", "#1a2f5c"),
+    "gemini": ("#4d3f8c", "#c9b0ff", "#2b2358"),
+}
 
 
 def target(x, y):
@@ -172,12 +178,7 @@ def desktop(r, who, t, kind):
         r(65, 33, 3, 1, "#8586a9")
         r(66, 32, 1, 3, "#8586a9")
         return
-    sky, clouds, ridge = {
-        "claude": ("#9e5262", "#ffab72", "#5c3851"),
-        "gpt": ("#296473", "#8ae2b3", "#1b3848"),
-        "muse": ("#634f87", "#dfb0eb", "#393053"),
-        "gemini": ("#2b3e79", "#76caf6", "#1c2755"),
-    }[who]
+    sky, clouds, ridge = SCENERY[who]
     r(3, 10, 104, 31, sky)
     for i in range(13):
         r(6+7*i, 12+(i*11)%14, 1, 1, PAPER if i%3==t%3 else clouds)

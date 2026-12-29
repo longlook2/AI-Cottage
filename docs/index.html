@@ -34,11 +34,11 @@ section{padding:76px 0}#tour{display:grid;grid-template-columns:1fr 1.25fr;gap:6
 <p class="headline">AI 在忙什么，一眼看到。</p>
 <p class="intro">不用切窗口，就能看到 Claude 和 Codex 在忙、在等你，还剩多少额度。屋里住着四个像素小人，真的 Claude 在写代码，小屋里的 Claude 就在打字。闲下来，他们串门、煮咖啡、看电影。</p>
 <div class="buttons"><a class="btn" href="#tour">逛逛小屋 <span>↓</span></a><a href="#start" class="btn alt">如何安装</a></div>
-<div class="small">v0.4.0 BETA &nbsp; / &nbsp; WINDOWS x64 &nbsp; / &nbsp; MIT</div>
+<div class="small">v0.5.0 BETA &nbsp; / &nbsp; WINDOWS x64 &nbsp; / &nbsp; MIT</div>
 </div>
 <figure class="window">
 <div class="bar line"><span class="lights"><i></i><i></i><i></i></span><span>悬停看工作台 &nbsp; · &nbsp; 20:10</span><span class="tag">DEMO</span></div>
-<button class="zoom" aria-label="放大实机画面"><img class="shot" id="film" width="1326" height="976" src="media/cottage.png" alt="Claude 写回复，Codex 写文件，鼠标停在电脑上展开像素特写"></button>
+<button class="zoom" aria-label="放大实机画面"><img class="shot" id="film" width="1326" height="976" src="media/cottage.png" alt="伦敦的 AI 小屋和四位伙伴的工作台"></button>
 <figcaption class="controls"><span>悬停半秒 · 模拟状态和用量</span><button id="motion">播放演示</button></figcaption>
 </figure>
 </main>
@@ -49,7 +49,9 @@ section{padding:76px 0}#tour{display:grid;grid-template-columns:1fr 1.25fr;gap:6
 <div class="tabs">
 <button data-view="studio" aria-pressed="true"><span>01</span><strong>布置河湾客厅</strong><small>换一套配色，拖动花瓶或鱼缸。摆在窗边的物件也会改变伙伴的日常。</small></button>
 <button data-view="chat" aria-pressed="false"><span>02</span><strong>听听他们聊什么</strong><small>选择伙伴和聚会内容，查看对话、记忆和待赴的约定。自由生成可选本地 Qwen3。</small></button>
-<button data-view="mini" aria-pressed="false"><span>03</span><strong>给工作让出桌面</strong><small>四人同屏的小窗保留活动和用量状态。最小化后停止绘制，生活仍可继续。</small></button>
+<button data-view="myroom" aria-pressed="false"><span>03</span><strong>回自己的房间</strong><small>在书桌上留句话，点亮台灯，再到窗边看看河景。</small></button>
+<button data-view="quick" aria-pressed="false"><span>04</span><strong>按 Ctrl+K 找到入口</strong><small>输入陪读、礼物或备份，按回车直达。搜索词不会保留。</small></button>
+<button data-view="mini" aria-pressed="false"><span>05</span><strong>给工作让出桌面</strong><small>四人同屏的小窗保留活动和用量状态。最小化后停止绘制，生活仍可继续。</small></button>
 </div></div>
 <figure class="gallery"><button class="zoom" aria-label="放大当前截图"><img id="view" src="media/studio.png" alt="布置河湾客厅"></button></figure>
 </section>
@@ -57,14 +59,14 @@ section{padding:76px 0}#tour{display:grid;grid-template-columns:1fr 1.25fr;gap:6
 <div class="grid">
 <article style="--accent:#ffac84"><h3>Claude</h3><p>默认主笔，接收复核意见。单独授权后可按关键词检索文献，或只返工验收发现的问题。</p></article>
 <article style="--accent:#8ce6c8"><h3>Codex</h3><p>复核草稿、提出修改建议，也可以和 Claude 对调角色，接回自己的稿件修订。</p></article>
-<article style="--accent:#cba9ff"><h3>Muse</h3><p>拆分任务、整理汇报、记录成果。秘书卡片展示本地估算费用，月预算默认 £3。</p></article>
-<article style="--accent:#96ceff"><h3>Gemini</h3><p>按需加入，补充独立观点。在文献检索流程中负责汇总汇报，也可以指定四人参与。</p></article>
+<article style="--accent:#7fbcff"><h3>Muse</h3><p>拆分任务、整理汇报、记录成果。秘书卡片展示本地估算费用，月预算默认 £3。</p></article>
+<article style="--accent:#c2aaff"><h3>Gemini</h3><p>按需加入，补充独立观点。在文献检索流程中负责汇总汇报，也可以指定四人参与。</p></article>
 </div>
 <p class="tip">真实协作默认关闭。每单需主动确认，可能产生套餐或 API 费用。日常聚会不会自动派单。</p>
 </div></section>
 <section id="start" class="wrap"><div class="eyebrow">03 &nbsp; / &nbsp; WINDOWS x64</div><h2>第一次入住</h2>
 <div class="steps">
-<div class="step"><b><span>01</span>打开安装包</b><p>双击 <code>AI-Cottage-v0.4.0-beta-setup.exe</code>。内含 Python 和 Tk，选择“安装并打开”。用过旧版的话，存档会自动接上。</p></div>
+<div class="step"><b><span>01</span>打开安装包</b><p>双击 <code>AI-Cottage-v0.5.0-beta-setup.exe</code>。内含 Python 和 Tk，选择“安装并打开”。用过旧版的话，存档会自动接上。</p></div>
 <div class="step"><b><span>02</span>看完介绍就进屋</b><p>六页介绍，可以跳过。最后一页选城市和开关，无需账号即可进屋。鼠标停在电脑上半秒看特写。进屋后 Muse 带你走一圈，共五步。想再看，点“更多 → 重看引导”。</p></div>
 <div class="step"><b><span>03</span>按需接入服务</b><p>从“更多”菜单打开“语言 / Language · Setup”。模型、第三方客户端和接口密钥需要自行配置。</p></div>
 </div><p class="tip">界面支持中文、英语、日语、韩语、西班牙语、法语和德语，都覆盖所有窗口。剧情和对白是中文。后面会加：你自己的房间、好感度、互送礼物，还有睡觉、吃饭、洗澡。安装包未签名，Windows 可能会拦。请先核对下载来源和 SHA-256 校验值。系统拦截时请停止安装。</p></section>
@@ -73,7 +75,7 @@ section{padding:76px 0}#tour{display:grid;grid-template-columns:1fr 1.25fr;gap:6
 <script>
 const film=document.querySelector('#film'),motion=document.querySelector('#motion'),view=document.querySelector('#view'),dialog=document.querySelector('dialog');
 function play(on){film.src=on?'media/workbench.gif':'media/cottage.png';motion.textContent=on?'查看静帧':'播放演示';motion.setAttribute('aria-pressed',on)}
-play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+play(false);
 motion.onclick=()=>play(motion.getAttribute('aria-pressed')!=='true');
 document.querySelectorAll('.tabs button').forEach(tab=>tab.onclick=()=>{
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b===tab));

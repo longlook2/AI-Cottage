@@ -60,6 +60,7 @@ class WharfUI(Album):
         now = time.time()
         try:
             self.heartbeat()
+            self.mark_taskbar(now)
             if self.settings.get("weather",False):
                 self.wx.tick(now)
             else:
@@ -173,6 +174,9 @@ class WharfUI(Album):
         menu=Menu(self, self.root,**look)
         if who:
             menu.add_command(label=NAMES[who]+" · "+self.doing(who),state="disabled")
+            if home := self.nook.get("resident"):
+                for kind, label in home.greetings:
+                    menu.add_command(label="主人 · " + label, command=lambda k=kind: home.act(k, who))
             menu.add_separator()
         menu.add_command(label="小屋对话与聚会",command=self.open_chat)
         menu.add_command(label="团队协作 · 按次开启",command=self.open_team)
@@ -182,17 +186,60 @@ class WharfUI(Album):
         menu.add_command(label="奇遇图鉴与频率",command=self.open_album)
         self.nook_menu(menu,look)
         menu.add_separator()
+        if who:  # 活动多，点人时收成一栏
+            sub=Menu(self, menu,**look)
+            self.play_items(sub,who)
+            menu.add_cascade(label="安排活动",menu=sub)
+        else:
+            self.play_items(menu,None)
+        menu.add_separator()
+        menu.add_command(label="码头手账  ·  天气与日程",command=self.open_journal)
+        self.pop(menu,event)
+
+    def play_items(self,menu,who):
         for a in self.actions():
             menu.add_command(label=LEISURE[a],command=lambda k=a:self.invite(k,who))
         menu.add_command(label="Claude 和 Codex 碰杯",command=self.pair)
-        menu.add_separator()
-        menu.add_command(label="码头手账  ·  天气与日程",command=self.open_journal)
+
+    def play_menu(self,event,who):
+        menu=Menu(self, self.root,tearoff=0,font=self.font(13),bg=PANEL,fg=INK,activebackground='#524059',activeforeground=INK)
+        self.play_items(menu,who)
+        self.pop(menu,event)
+
+    def pop(self,menu,event):
         try:
             menu.tk_popup(event.x_root,event.y_root)
         finally:
             menu.grab_release()
             menu.destroy()
             self.pulse.rest()
+
+    person_card,card_shut=None,("",0)
+
+    def touch(self,event,who):
+        """左键点到人：在等你的直接带你去，在聚会的看现场，其余弹小卡片。"""
+        if who in self.callers():
+            return self.visit(who)
+        if self.house.scene and who in self.house.scene.cast:
+            return self.open_chat()
+        self.show_person(event,who)
+
+    def show_person(self,event,who):
+        """小卡片。再点同一个人就收起来。"""
+        if not self.data:
+            return
+        if self.person_card:
+            self.person_card.close()
+        # 点窗口时卡片会先因为失去焦点收起，所以记下刚收的是谁，免得又弹出来。
+        if self.card_shut[0]==who and time.time()<self.card_shut[1]:
+            return
+        from person_card import Card
+        self.person_card=Card(self,who,event.x_root,event.y_root)
+
+    def click_away(self,event=None):
+        """点小屋别的地方也收起卡片。刚弹出来的那一下不算。"""
+        if self.person_card and time.time()-self.person_card.born>.25:
+            self.person_card.close()
 
     def pair(self):
         if self.house.scene:
@@ -239,7 +286,7 @@ class WharfUI(Album):
 
     def click_person(self,event):
         actor = self.views[0].hit(event)
-        self.activity_menu(event, actor if actor in NAMES else None)
+        self.show_person(event, actor) if actor in NAMES else self.activity_menu(event)
 
     def open_journal(self):
         if self.journal and self.journal.winfo_exists():

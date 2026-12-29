@@ -88,7 +88,8 @@ class Dislike(unittest.TestCase):
         for i, name in enumerate(names[:-3]):
             self.no.items.append(dict(id=name, at=NOON, when=i, kind="coffee", name=name, lines=[]))
         self.no.sort()
-        self.assertEqual(set(topics.fresh("coffee", NOON, "cloud", "", names[-3:], cast=ALL[:2], no=self.no)), set(names[-3:]))
+        left = topics.fresh("coffee", NOON, "cloud", "", names[-3:], cast=ALL[:2], no=self.no)
+        self.assertEqual(set(left), set(names[-2:]))  # names[-3] 是最近一次聊的，先歇着
 
     def test_model_cannot_say_it_again(self):
         draft = topics.play("chat", "水壶长水垢", ALL[:2], random)

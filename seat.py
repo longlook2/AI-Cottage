@@ -4,6 +4,8 @@ import time
 
 import motion
 import owner_art
+from owner_friends import Friends, Kitty
+from owner_life import ROUTINES, times
 import reply
 from banter import NAMES
 from house import Walker
@@ -36,22 +38,31 @@ def hours(now):
 def valid(t):
     try:
         said = [[w, s[:120], at] for w, s, at in t["said"] if w in ("owner", *NAMES) and isinstance(s, str) and s and reply.stamp(at)]
-        return dict(at=t["at"], end=t["end"] if reply.stamp(t.get("end")) else t["at"], quoted=t.get("quoted") is True, said=said[-LINES:]) if said and reply.stamp(t["at"]) else None
+        extra = {"solo": t["solo"]} if t.get("solo") in NAMES else {}
+        return dict(**extra, at=t["at"], end=t["end"] if reply.stamp(t.get("end")) else t["at"], quoted=t.get("quoted") is True, said=said[-LINES:]) if said and reply.stamp(t["at"]) else None
     except (KeyError, TypeError, ValueError, AttributeError):
         return None
 
 
 class Owner(Walker):
-    """主人的小人。不算四个小人里的，只在坐进客厅时出现。"""
+    """主人的小人。不算四个小人里的，平时走动，坐下才算客厅有人。"""
     who = "owner"
 
     def __init__(self, look, house):
         super().__init__(None, -10, 121, 121)
+        self.inside = False
+        self.gesture, self.until = "", 0
         self.look, self.house, self.talk, self.leaving = look, house, 0, False
 
     def pose(self, now):
         if self.path:
             return "walk", self.face, int(self.step) % 8
+        if self.house.resident is self:
+            if now < self.until:
+                return self.gesture, self.face, int(now * 7) % 8
+            if self.house.quiet:
+                return "read", "down", motion.flip(now, 6)
+            return "stand", "down", 0
         scene = self.house.scene
         if self.leaving:
             return "stand", "down", 0
@@ -75,9 +86,17 @@ class Seat(Part):
         super().__init__(app)
         self.store = reply.Store(app.home, "seat.json")
         data = self.store.load()
-        rows = data.get("talks") if isinstance(data, dict) else None
+        data = data if isinstance(data, dict) else {}
+        self.friends = Friends(data.get("friends"), data.get("display"), data.get("toy"))
+        self.kitty = Kitty(data.get("kitty"))
+        self.daily = times(data.get("daily"), ROUTINES)
+        self.invited = times(data.get("invited"), NAMES)
+        self.desk = data["desk"][:80] if isinstance(data.get("desk"), str) else ""
+        self.game = None
+        rows = data.get("talks")
         self.talks = [t for t in map(valid, rows if isinstance(rows, list) else ()) if t][-KEEP:]
         self.voice, self.rng = reply.Voice(app), random.Random()
+        self.solo = None
         self.talk = None        # 正在说的这一段
         self.company = []       # 过来坐的小人，先来的在前
         self.pending = None     # 等模型接话：{token, talk, upto, at}
@@ -97,6 +116,12 @@ class Seat(Part):
         self.watch(now)
         if self.seated:
             return
+        if h.resident:
+            home = self.a.nook["resident"]
+            if h.resident.inside:
+                home.win.page("home")
+            home.cancel()
+            h.guest, h.resident = h.resident, None
         if h.guest is None:
             h.guest = Owner(owner_art.look(self.a.settings.get("owner_look")), h)
         h.guest.leaving = False
@@ -104,10 +129,12 @@ class Seat(Part):
         self.sat = self.seen = now
         self.greeted, self.note = False, ""
         last = self.talks[-1] if self.talks else None
-        if last and now - last["end"] < 300 and len(last["said"]) < LINES:  # 刚起身又坐下，接着上一段
+        if last and not self.solo and not last.get("solo") and now - last["end"] < 300 and len(last["said"]) < LINES:  # 刚起身又坐下，接着上一段
             self.talk = last
         else:
             self.talk = dict(at=now, end=now, quoted=False, said=[])
+            if self.solo:
+                self.talk["solo"] = self.solo
         self.gather(now)
 
     def leave(self, bye=False):
@@ -118,11 +145,21 @@ class Seat(Part):
         crew = self.around()
         if bye and crew:
             self.speak(crew[0], "我就在隔壁，想说话随时叫我。" if any(map(reply.hurt, self.mine()[-6:])) else BYE[crew[0]], now)
+        self.game = None
         self.company, h.company = [], ()
-        h.guest.leaving = True
-        h.guest.go(*DOOR, h.still)
-        if h.still:
-            h.guest = None
+        if self.solo:
+            self.voice.stop()
+            if self.a.views and self.a.views[0].words and self.a.views[0].words[0] in ("owner", self.solo):
+                self.a.views[0].hush()
+        self.solo = None
+        if (home := self.a.nook.get("resident")) and home.at_home:
+            h.resident, h.guest = h.guest, None
+            home.walk(178, 103)
+        else:
+            h.guest.leaving = True
+            h.guest.go(*DOOR, h.still)
+            if h.still:
+                h.guest = None
         self.redraw()
 
     def free(self, who):
@@ -143,7 +180,7 @@ class Seat(Part):
             if not self.free(w):
                 self.company.remove(w)
                 self.note = f"{NAMES[w]} 忙去了。" if h.people[w].state != "offline" else f"{NAMES[w]} 先回去了。"
-        ready = [w for w in NAMES if w not in self.company and self.free(w) and w != h.errand and not (scene and w in scene.cast and scene.kind in ("visit", "photo"))]
+        ready = [w for w in ([self.solo] if self.solo else NAMES) if w not in self.company and self.free(w) and w != h.errand and not (scene and w in scene.cast and scene.kind in ("visit", "photo"))]
         ready.sort(key=lambda w: (not (scene and w in scene.cast), h.people[w].state != "idle", self.spoke(w)))
         self.company += ready[:max(0, 3 - len(self.company))]
         h.company = tuple(self.company)
@@ -156,6 +193,8 @@ class Seat(Part):
         """窗口里写明谁没来、为什么。"""
         if self.a.house.quiet:
             return "陪读中，大家在看书"
+        if self.solo:
+            return "一对一 · 记录留在客厅"
         away = {}
         for w, name in NAMES.items():
             state = self.a.house.people[w].state
@@ -213,7 +252,7 @@ class Seat(Part):
         if self.greeted or h.guest.path or h.scene or h.quiet:
             return
         here = [w for w in self.around() if h.people[w].held == "company" and not h.people[w].path]
-        if not here or len(here) < min(2, len(self.around())) and now - self.sat < 12:
+        if not here or len(here) < len(self.around()) and now - self.sat < 12:
             return
         self.greeted = True
         if self.talk["said"]:  # 刚才那段接着聊，或者主人已经先开口了
@@ -226,7 +265,7 @@ class Seat(Part):
 
     def remember(self, now):
         """上一段里主人的一句原话，只引原句，一段只提一次。难过的事不主动提。"""
-        last = next((t for t in reversed(self.talks) if t is not self.talk and any(w == "owner" for w, _, _ in t["said"])), None)
+        last = next((t for t in reversed(self.talks) if not t.get("solo") and t is not self.talk and any(w == "owner" for w, _, _ in t["said"])), None)
         if not last or last["quoted"] or now - last["end"] > 14 * 86400:
             return ""
         last["quoted"] = True
@@ -238,7 +277,7 @@ class Seat(Part):
 
     def quotes(self, now, days=30):
         """主人在客厅说过的原话 [(时间, 话)]，新的在前。给别的部件用，只能照原样引。难过的话不拿出来提。"""
-        return [(at, s) for t in reversed(self.talks) for w, s, at in reversed(t["said"])
+        return [(at, s) for t in reversed(self.talks) if not t.get("solo") for w, s, at in reversed(t["said"])
                 if w == "owner" and now - at < days * 86400 and not reply.hurt(s) and reply.mood(s) not in ("sad", "nervous")]
 
     def mine(self):
@@ -248,7 +287,9 @@ class Seat(Part):
     # ----- 说话 -----
 
     def save(self):
-        return self.store.save({"v": 1, "talks": self.talks})
+        return self.store.save({"v": 1, "talks": self.talks, "desk": self.desk, "friends": self.friends.rows,
+                                "display": self.friends.display, "toy": self.friends.toy, "kitty": self.kitty.row,
+                                "daily": self.daily, "invited": self.invited})
 
     def write(self, who, text, now, talk=None):
         talk = talk or self.talk
@@ -263,7 +304,7 @@ class Seat(Part):
 
     def speak(self, who, text, now, talk=None):
         self.write(who, text, now, talk)
-        if self.a.house.guest and not any(map(reply.hurt, self.mine()[-6:])):  # 说到伤害自己，只写在窗口里，不在房间里冒出来
+        if (talk is None or talk is self.talk) and self.a.house.guest and not any(map(reply.hurt, self.mine()[-6:])):  # 说到伤害自己，只写在窗口里，不在房间里冒出来
             self.voice.add(who, text, now)
 
     def say(self, text, now=None):
@@ -288,7 +329,7 @@ class Seat(Part):
             return
         crew, text = self.around(), self.talk["said"][-1][1]
         if not crew and reply.hurt(text):  # 这句话不能没人接
-            crew = ["claude"]
+            crew = [self.solo or "claude"]
         if not crew:
             return
         named = reply.called(text)
@@ -331,6 +372,7 @@ class Seat(Part):
         now, talk, who = time.time(), one["talk"], one["cast"].pop(0)
         self.note = one["miss"] or ("" if lines else f"{reply.reason(why)}，这句是写好的回答。")
         text = lines[0][1] if lines else reply.canned(who, one["text"], [s for _, s, _ in talk["said"][-12:]])
+        self.friends.add(who, "chat", now)
         self.speak(who, text, now, talk)
         one["got"].append((who, text))
         at = next((i for i, r in enumerate(talk["said"]) if r is one["upto"]), -1)
@@ -370,17 +412,28 @@ class Seat(Part):
         if why:
             return why
         self.voice.stop()
+        if kind in ("coffee", "puzzle"):
+            self.game = h.scene
         a.notice_end, a.chat_idx = 0, 0
         a.sync_chat(now, None)
         return ""
+
+    def done(self, entry, cut):
+        # 只认主人亲自发起、且一直坐到活动结束的这一场。
+        if self.game is not None and self.game is self.a.house.scene:
+            self.game = None
+            if not cut and self.seated:
+                for who in entry["cast"]:
+                    self.friends.add(who, "play", entry["finished"])
+                self.save()
 
     def dress(self, part, value):
         """换装。外观存进设置，坐着时马上换上。"""
         now = dict(zip(owner_art.PARTS, owner_art.look(self.a.settings.get("owner_look"))))
         self.a.settings["owner_look"] = {**now, part: value}
         self.a.save_settings()
-        if self.a.house.guest:
-            self.a.house.guest.look = owner_art.look(self.a.settings["owner_look"])
+        if self.a.house.owner:
+            self.a.house.owner.look = owner_art.look(self.a.settings["owner_look"])
         self.redraw()
 
     # ----- 给主人看 -----

@@ -280,6 +280,8 @@ class Social:
         self.autonomy=True
         self.plans=promises.Book(home,self.history)
         self.diary=Diary(home,self.history,self.plans)
+        # 这一周聊过的标题，新的在前。回看只留二十段，题目少的活动靠它轮换。启动时读一次日志，之后只在内存里加。
+        self.told=[e['title'] for key in self.diary.dates(now)[:7] for e in self.diary.get(key) if e.get('event')!='missed'][:400]
         self.bonds=living.Bonds(home,self.history,self.diary)
         self.background='节能'
         self.next_inference=0
@@ -421,7 +423,7 @@ class Social:
             elif echo:
                 title,lines,topic=echo[:3]
             elif kind!='movie' and (intent or plan and self.rng.random()<.6):
-                title=topics.choose(kind,now,h.weather,h.cue,[t.rpartition('·')[2] for t in seen],(),cast,tired,self.rng,no)
+                title=topics.choose(kind,now,h.weather,h.cue,[*(t.rpartition('·')[2] for t in seen),*self.told],(),cast,tired,self.rng,no)
                 lines,topic=topics.play(kind,title,cast,self.rng),('赴约·' if plan else '现场·')+kind+'·'+title
             elif plan or kind=='movie':
                 title,lines=promises.activity(kind,cast)
@@ -431,13 +433,13 @@ class Social:
                 title,lines,topic='说到做到',topics.promised(debt,cast,self.rng),f'兑现·{debt["at"]}'
             elif kind=='chat' and not pending and self.rng.random()<.12 and (past:=[e for k in cast if (e:=self.memory.recall(k,cast,kind,seen)) and hearth.together(e)]):
                 e=self.rng.choice(past)
-                title,lines,topic='记得那天',hearth.lookback(e,cast,now,tired),f'回忆·{e["at"]}'
+                title,lines,topic=hearth.about_then(e,now),hearth.lookback(e,cast,now,tired),f'回忆·{e["at"]}'
             elif kind=='chat' and len(cast)==2 and not pending and self.rng.random()<.25:
                 film=self.film(h,now,background)
                 title,lines=promises.invite(cast,self.rng,film) if self.rng.random()<.3 else self.ask_all(
                     self.rng.choice([k for k in topics.INVITES if k!='movie' or film]),cast)
             else:
-                title,lines,topic=script(kind,cast,self.rng,h.cue,h.weather,now,recent_event,seen,h.days,tired,no)
+                title,lines,topic=script(kind,cast,self.rng,h.cue,h.weather,now,recent_event,seen,h.days,tired,no,self.told)
             if show or not no.heard(lines):break
             echo=None
         h.coffee_queue=None
@@ -467,10 +469,10 @@ class Social:
                     for _ in range(8):
                         prompt=show.script(cast,plan) if show else hearth.scenario(cast,kind,h.cue,h.weather,now,self.memory,
                                             seen,recent_event,hearth.overused(self.history,kind),h.days,plan,pending,invite,
-                                            self.bonds.hint(cast),tired,debt,no)
+                                            self.bonds.hint(cast),tired,debt,no,self.told)
                         if show or not no.heard(prompt.draft):break
-                    if not show and prompt[0].startswith('回忆·'):  # 往事照实说，不让模型改
-                        h.scene.title,h.scene.lines,h.scene.topic,h.scene.reason='记得那天',prompt.draft,prompt[0],'真发生的事'
+                    if not show and prompt.title and prompt.draft:  # 往事和奇遇照实说，不让模型改
+                        h.scene.title,h.scene.lines,h.scene.topic,h.scene.reason=prompt.title,prompt.draft,prompt[0],'真发生的事'
                     else:h.scene.job=hearth.Job(self.engine,cast,prompt,mode,background=background,**extra)
                 else:h.scene.reason='未找到模型'
             except (OSError,RuntimeError) as e:h.scene.reason,h.scene.detail='模型不可用',repr(e)
@@ -487,7 +489,7 @@ class Social:
         versions = dict(promises.GROUP_INVITES.get(kind, {}).get(len(cast), ()))
         choices = topics.spare([*topics.INVITES[kind], *versions], self.dislikes.names("约"+kind), 1)
         # 先用没听过的。都听过时，随机挑较久没出现的一半，不增加存档。
-        seen = {e["title"]: i for i, e in enumerate(reversed(self.history))}
+        seen = {t: i for i, t in enumerate(reversed([*(e["title"] for e in self.history), *self.told]))}
         fresh = [t for t in choices if t not in seen]
         title = self.rng.choice(fresh or topics.spare(choices, seen, (len(choices)+1)//2))
         if title in versions:
@@ -530,6 +532,7 @@ class Social:
                 entry['memo']=hearth.excerpt(entry)
                 self.memory.remember(entry)
             self.history=[entry,*self.history[:19]]
+            self.told=[s.title,*self.told[:399]]
             try:
                 save_json(self.file,self.history)
                 self.bad_save=False
@@ -579,6 +582,8 @@ class Social:
             for plan in sorted(due,key=lambda p:bool(p.get('missed'))):
                 if plan.get('retry',0)>now:continue
                 if not self.begin(h,now,guests=guests,auto=True,plan=plan,background=background):return
+        if getattr(h, "outing", None):
+            return
         self.delay-=dt*(.65 if background else 1)*(.6 if h.term=='截止周' else 1)  # 截止前少聚几场
         if self.delay<=0:
             idea=living.intention(self.history,h,now,self.film(h,now,background)) if self.autonomy else None

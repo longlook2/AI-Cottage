@@ -12,7 +12,7 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "AI-Cottage-v0.4.0-beta"
+NAME = "AI-Cottage-v0.5.0-beta"
 START = b'@echo off\r\ncd /d "%~dp0"\r\nstart "" "%~dp0runtime\\pythonw.exe" -I -B -X utf8 "%~dp0open.pyw" %*\r\n'
 MARK = "This copy keeps saves in this folder. Keep this file.\r\n便携版的存档就在这个文件夹里。请保留此文件。\r\n".encode()
 PY = Path(sys.base_prefix)

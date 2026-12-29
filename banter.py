@@ -1,6 +1,6 @@
 """小屋原创对白。只用角色名、场景、时段和日程类别，不读取真实会话。"""
 NAMES={"claude":"Claude","gpt":"Codex","muse":"Muse","gemini":"Gemini"}
-COLORS={"claude":"#ffa879","gpt":"#81e2b7","muse":"#d7afff","gemini":"#8cd9ff"}
+COLORS={"claude":"#ffa879","gpt":"#81e2b7","muse":"#8cc6ff","gemini":"#cab4ff"}
 TITLES={"visit":"串门","chat":"沙发闲聊","game":"双人游戏","photo":"拍合照"}
 # 说话人按角色在本段里的位置编号。串门的前两句隔着门说。
 VISITS=[
@@ -62,8 +62,8 @@ TRIO_CHATS=[
  ("雨滴乐队",("听，窗户在打拍子。","我数到第三拍就断了。","第四拍是猫的呼噜声。","那我用杯子敲一下。","我来拍手，跟上了没？","轻一点，主唱睡醒就不唱了。")),
 ]
 
-def script(kind,cast,rng,cue,weather,now,last_event=None,recent=(),days=(),tired=((),False),no=None):
-    """没有模型时说的话。返回 (标题, 台词, 话题)，话题记进回看，二十段之内不重样。"""
+def script(kind,cast,rng,cue,weather,now,last_event=None,recent=(),days=(),tired=((),False),no=None,told=()):
+    """没有模型时说的话。返回 (标题, 台词, 话题)，话题记进回看，二十段之内不重样。told 是这一周的标题，新的在前。"""
     import topics
     from days import pick
     from wharf import london
@@ -91,9 +91,9 @@ def script(kind,cast,rng,cue,weather,now,last_event=None,recent=(),days=(),tired
         title,lines=rng.choice(old)
         return title,list(zip(list(cast)*2,lines)),''
     if last_event and kind=='chat' and '奇遇·'+last_event not in recent and rng.random()<.4:
-        from hearth import event
-        if said:=topics.rumour(event(last_event),cast,rng):return '刚才的事',said,'奇遇·'+last_event
-    name=topics.choose(kind,now,weather,cue,[t.rpartition('·')[2] for t in recent],(),cast,tired,rng,no)
+        from hearth import event,tale_name
+        if said:=topics.rumour(event(last_event),cast,rng):return tale_name(last_event),said,'奇遇·'+last_event
+    name=topics.choose(kind,now,weather,cue,[*(t.rpartition('·')[2] for t in recent),*told],(),cast,tired,rng,no)
     said=topics.play(kind,name,cast,rng)
     if kind=='visit':said=topics.greet(said,rng)[1]
     return name,said,name

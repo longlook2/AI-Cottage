@@ -8,7 +8,7 @@ import hearth
 from records import log
 
 # 模块、类名。顺序就是菜单里的顺序，也是同时有消息时谁先说。
-PARTS = (("guide", "Guide"), ("notes", "Notes"), ("seat", "Seat"), ("focus", "Focus"), ("shelf", "Shelf"), ("quiz", "Quiz"),
+PARTS = (("guide", "Guide"), ("notes", "Notes"), ("seat", "Seat"), ("resident", "Resident"), ("focus", "Focus"), ("shelf", "Shelf"), ("quiz", "Quiz"),
          ("theatre", "Theatre"), ("crafts", "Crafts"), ("weekly", "Weekly"), ("keep", "Keeper"))
 LATE = 90  # 排队超过这么多秒，问的那边早不等了，不再启动模型
 

@@ -84,6 +84,12 @@ class Writing(Weeks):
         self.assertTrue(all((q["who"], q["text"]) in lines for q in r["quotes"]))
         self.assertEqual(len({q["who"] for q in r["quotes"]}), 3)
 
+    def test_quotes_skip_gross_lines(self):
+        said = [["claude", "厨房飘来一股尿味，我去开窗。"], ["gpt", "我把最后一块拼图放到右下角了。"]]
+        self.logs(row("2026-12-22T10:00", said=said))
+        self.start()
+        self.assertEqual([q["text"] for q in self.at("2026-12-27T19:00")[-1]["quotes"]], ["我把最后一块拼图放到右下角了。"])
+
     def test_quotes_skip_talk_about_the_owner_and_repeats(self):
         said = [["claude", "主人昨天说要早点睡觉的。"], ["gpt", "（叹气）那就再等等看吧，好吗。"], ["claude", "嗯。"], ["gpt", "我把最后一块拼图放到右下角了。"]]
         self.logs(row("2026-12-22T10:00", said=said), row("2026-12-23T10:00", said=said))

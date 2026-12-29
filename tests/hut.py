@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import app
+import doorbell
 import muse
 
 IDLE = lambda self, once=False: None
@@ -36,7 +37,8 @@ class Room(unittest.TestCase):
         self.home = folder.name
         watch = SimpleNamespace(sample=lambda: (), close=lambda: None)
         away = {"CLAUDE_CONFIG_DIR": os.path.join(self.home, "no-claude"), "CODEX_HOME": os.path.join(self.home, "no-codex")}
-        for p in (mock.patch.dict(os.environ, away), mock.patch.object(app, "Watch", lambda: watch),
+        for p in (mock.patch.dict(os.environ, away), mock.patch.object(doorbell, "overlay"), mock.patch.object(doorbell, "launch"), mock.patch.object(doorbell, "front"),
+                  mock.patch.object(doorbell, "windows", lambda: []), mock.patch.object(app, "Watch", lambda: watch),
                   mock.patch.object(app, "Muse", lambda: muse.Muse(os.path.join(self.home, "no-muse"))), mock.patch.object(tk.Tk, "deiconify", lambda s: None),
                   *(mock.patch.object(app.App, n, IDLE) for n in ("poll", "poll_muse", "beat", "wharf_poll", "notify"))):
             p.start()

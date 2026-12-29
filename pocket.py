@@ -10,9 +10,9 @@ TEXT='#fcf7ed'
 DIM='#b9b9d1'
 MINT='#8fe6cc'
 GOLD='#ffd397'
-ACCENT={'claude':'#ffa881','gpt':'#71e2bf','muse':'#c8abff','gemini':'#88d7ff'}
-SURFACE={'claude':'#30232c','gpt':'#192c31','muse':'#2b243c','gemini':'#1c2c46'}
-EDGE={'claude':'#6c423e','gpt':'#315353','muse':'#524069','gemini':'#355577'}
+ACCENT={'claude':'#ffa881','gpt':'#71e2bf','muse':'#7fbcff','gemini':'#c2aaff'}
+SURFACE={'claude':'#30232c','gpt':'#192c31','muse':'#1c2a47','gemini':'#28233f'}
+EDGE={'claude':'#6c423e','gpt':'#315353','muse':'#34598c','gemini':'#54477c'}
 # 从上到下：小屋 176 高，字幕 28 高，再是卡片和按钮。
 WIDTH,HEIGHT=426,412
 ROOM,LINE=176,28
@@ -27,10 +27,10 @@ def target(a,event):
 
 def pick(a,event):
     key=target(a,event)
-    if key=='journal':return a.open_journal()
-    if key:
-        if a.house.scene and key in a.house.scene.cast:return a.open_chat()
-        a.activity_menu(event,key)
+    if key=='journal':
+        who=a.callers()
+        return a.visit(who[0]) if who and not a.zero else a.open_journal()  # 这一行正写着谁在等你
+    if key:a.touch(event,key)
 
 ICONS={
  'team':("01100110","11111111","01100110","00000000","01100110","11111111","11011011","10011001"),
@@ -90,7 +90,8 @@ def ticker(a,t,hint,detail,chat,story,due='',wait=''):
     s,e=a.house.scene,a.moments
     loud=True  # 悬浮条只在有要紧的事时多出这一行
     if wait:
-        badge,tint,fn,msg='待处理','#ff9c96',a.unfold,wait
+        who=a.callers()
+        badge,tint,fn,msg='待处理','#ff9c96',(lambda:a.visit(who[0])) if len(who)==1 else a.unfold,wait
     elif chat and (a.settings['captions'] or not a.folded):
         speaker,msg=s.speaking or (None,s.caption)
         badge,tint,fn=NAMES.get(speaker,'聚会'),COLORS.get(speaker,MINT),a.open_chat
@@ -218,12 +219,12 @@ def cards(a,now,short):
     hint=a.fit(tr(a,hint),font,px(150))
     left=56+font.measure(hint)/a.scale+8
     txt(56,y+28,hint,11,'#ffb08f' if warn else tint,True)
-    txt(left,y+28,detail,11,TEXT,width=362-left)
-    txt(410,y+28,'手账 ›',11,tint,True,align='e')
+    txt(left,y+28,detail,11,TEXT,width=(340 if pending and not a.zero else 362)-left)
+    txt(410,y+28,'去处理 ›' if pending and not a.zero else '手账 ›',11,'#ffb08f' if pending and not a.zero else tint,True,align='e')
     # 辅助席保留实时镜头、真实状态及活动菜单。
     x,y,w,h=CARDS['gemini']
     word,color,speaking=status('gemini')
-    panel(x,y,w,h,'#1e2639')
+    panel(x,y,w,h,SURFACE['gemini'])
     frame('gemini',speaking)
     txt(56,y+14,'Gemini',13,ACCENT['gemini'],True)
     txt(110,y+14,'辅助',11,DIM,width=32)

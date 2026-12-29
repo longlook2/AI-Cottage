@@ -25,7 +25,7 @@ from translations import LANGUAGES
 SOFT, RED, LINE = "#c0bfd6", "#ff9d8c", "#3a3d59"
 W, H, BAND, EDGE = 760, 612, 234, 36  # 100% 缩放时的窗口、上面那幅画和左右留白
 GAP, PANE = 12, (W - 2 * EDGE - 3 * 12) / 4  # 四位并排时一格多宽
-INKS = {"claude": "#ffab7d", "gpt": "#6fdcb4", "muse": "#d2b3ff", "gemini": "#7fd0ff"}
+INKS = {"claude": "#ffab7d", "gpt": "#6fdcb4", "muse": "#7fbcff", "gemini": "#c2aaff"}
 HOME = [  # 特点
     (("动作跟着真实状态", "They act out what is really going on"),
      ("启用状态后，小人会跟着工作。鼠标停在电脑上半秒，看像素动画特写。",

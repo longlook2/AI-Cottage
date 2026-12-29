@@ -539,6 +539,7 @@ class Records:
                     "id": str(s.get("sessionId") or ""),
                     "name": s.get("name") or os.path.basename(s.get("cwd") or "") or "未命名会话",
                     "state": {"busy": "busy", "idle": "idle"}.get(raw, "waiting"),
+                    "pid": int(s["pid"]), "desktop": s.get("entrypoint", "claude-desktop") == "claude-desktop",
                     "since": since / 1000,
                 })
             except (KeyError, TypeError, ValueError):

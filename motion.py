@@ -33,6 +33,20 @@ def life(now, seed, pose, face="down", landed=0.0):
     return (0 if dip else breath), blink, glance, dip
 
 
+# 桌面摆件每半秒走一格，0 是原样。四件长短不一，不会一起动。
+TRINKETS = {
+    "claude": (1, 0, 2, 0, 1, 0, 2) + (0,) * 10,   # 小狐狸摇几下尾巴，歇一会儿
+    "gpt": (1,) + (0,) * 8 + (1, 0, 1) + (0,) * 7,  # 机器人眨眼，有时连眨两下
+    "muse": (1, 1, 0, 2, 2, 0, 1, 0) + (0,) * 13,   # 彩笔轻轻晃
+    "gemini": (1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0, 0)}  # 土星环一直慢慢转
+
+
+def trinket(who, now):
+    """这一刻摆件停在哪一格。和河水同一拍，不额外多画。"""
+    steps = TRINKETS[who]
+    return steps[int(now * 2) % len(steps)]
+
+
 def flip(dt, period):
     """翻书：大半时间不动，翻的时候页角从右划到左。"""
     at = dt % period
@@ -81,6 +95,42 @@ def mirror(p):
     return p
 
 
+def uniform(R, who, light, *, side=False, back=False):
+    """头发高光和肩线跟着身体移动。椅背挡住下半身时仍能辨认。"""
+    if who == "claude":
+        R(3, 1, 5, 1, "#ef9562")
+        R(2, 2, 3, 1, "#b95b3a")
+        R(5 if side else 3, 13, 7 if side else 10, 1, light)
+        R(8 if side else 6, 13, 4, 1, "#fff1d9")
+        if not back:
+            R(9 if side else 7, 14, 2, 1, "#fff1d9")
+    elif who == "gpt":
+        R(3, 2, 4, 1, "#38887e")
+        R(7, 1, 2, 1, "#62c4ab")
+        x = 8 if side else 5
+        R(x - 1, 13, 5 if side else 8, 1, "#192e36")
+        R(x, 14, 3 if side else 6, 1, light)
+        if not back:
+            R(x + 1, 15, 1, 3, "#eafff6")
+            if not side:
+                R(x + 4, 15, 1, 3, "#eafff6")
+    elif who == "muse":
+        R(3, 2, 6, 1, "#357bdf")
+        R(3, 2, 3, 1, light)
+        R(5 if side else 3, 13, 3 if side else 2, 2, light)
+        if not side:
+            R(11, 13, 2, 2, light)
+        if back:
+            R(5, 13, 6, 1, "#bceaff")
+    elif who == "gemini":
+        # 四色织带放在领巾之下，背面上移两格，避开椅背。
+        y = 15 if back else 17
+        if back:
+            R(4, y - 1, 8, 1, light)
+        for i, colour in enumerate(("#4285f4", "#ea4335", "#fbbc04", "#34a853")):
+            R(4 + 2 * i, y, 2, 2, colour)
+
+
 def profile(p, d, face, step, load=None):
     """侧身走路，24×38，脚底中心在 (12,33)。先按朝右画，朝左再翻过来。
 
@@ -113,9 +163,9 @@ def profile(p, d, face, step, load=None):
     if style == "muse":
         if not hat:
             R(2, -3 + drag, 5, 4, hair), R(3, -4 + drag, 3, 1, hair), R(5, 0, 3, 1, "#f1c884")
-        R(1, 3, 3, 10, hair), R(9, 13, 3, 2, "#f3e9e4"), R(10, 15, 2, 2, "#f4c477"), R(4, 20, 8, 2, "#69437f")
+        R(1, 3, 3, 10, hair), R(9, 13, 3, 2, "#f3e9e4"), R(10, 15, 2, 2, "#f4c477"), R(4, 20, 8, 2, d["dark"])
     elif style == "gemini":
-        R(3, 1, 5, 2, "#66b6e7"), R(9, 1, 4, 2, "#587bd0"), R(9, 4, 4, 1, "#315193")
+        R(3, 1, 5, 2, "#66b6e7"), R(9, 1, 4, 2, "#ef91c4"), R(9, 4, 4, 1, "#315193")
         R(3, 5, 5, 1, "#ffe197"), R(5, 3, 1, 5, "#fff4c7")
         R(5, 13, 8, 1, "#d1f5ff"), R(9, 14, 3, 1, "#f3e9e4"), R(10, 15, 2, 2, "#ffdb86")
     elif style == "丸子头" and not hat:
@@ -123,6 +173,7 @@ def profile(p, d, face, step, load=None):
     elif style == "卷发":
         for x, y in ((0, 1), (3, -1), (7, -1), (10, 0), (0, 5), (1, 8)):
             R(x, y, 3, 3, hair)
+    uniform(R, style, light, side=True)
     if extra == "眼镜":
         rim = "#8d4a4e"
         R(10, 5, 4, 1, rim), R(10, 9, 4, 1, rim), R(9, 6, 1, 3, rim), R(7, 6, 2, 1, rim)

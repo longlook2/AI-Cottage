@@ -152,7 +152,7 @@ class Sheet:
         bg = MINT if on and not off else BUTTON
         b.configure(text=s, command=fn, font=snug(self.a, s, None if own else px(w - 6), lambda n: self.a.font(n, True), 12), bg=bg, fg=BG if on else TEXT, highlightbackground=bg,
                     highlightcolor="#fffaf0" if on else GOLD,  # 用 Tab 走到哪个按钮，哪个就有一圈边
-                    state="disabled" if off else "normal", cursor="" if off else "hand2")
+                    disabledforeground="#b8aec5", state="disabled" if off else "normal", cursor="" if off else "hand2")
         b.place(x=px(x), y=px(y), width=px(w), height=px(h))
         return b
 

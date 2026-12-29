@@ -215,7 +215,7 @@ class Dock:
         """在窗口里的小控件之间移动也会触发离开，所以过一会儿再看鼠标到底在哪。"""
         self.fold_timer = None
         menu = user32.FindWindowW('#32768', None)
-        if self.inside() or self.drag or menu and user32.IsWindowVisible(menu):
+        if self.inside() or self.drag or self.person_card or self.quick or menu and user32.IsWindowVisible(menu):
             self.fold_timer = self.root.after(400, self.look_away)
             return
         self.hovered = False
@@ -292,7 +292,7 @@ class Dock:
             v = View(ui, self.house, self.zoom, self.sheet, self.font(12), follow=who, size=(px(w), px(h)))
             v.cv.place(x=px(x), y=px(y))
             v.cv.configure(cursor='hand2')
-            self.grip(v.cv, self.unfold)
+            self.grip(v.cv, lambda e, k=who: self.visit(k) if k in self.callers() else self.unfold())
             v.cv.bind('<Button-3>', self.dock_menu)
             self.views.append(v)
         self.grip(self.canvas, self.banner_click)

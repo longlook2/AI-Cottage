@@ -27,6 +27,25 @@ class Source(unittest.TestCase):
 
 
 class Hut(Room):
+    def test_desk_keepsakes_rest_on_battery(self):
+        """四件摆件插电时会动。用电池或关掉系统动画就停在原样。"""
+        hut = self.open(mini=False)
+        view, start = hut.views[0], 1798300000.0
+        def frames():
+            seen = set()
+            for i in range(32):
+                view.draw(start + i / 2)
+                seen |= {(w, view.items["keep-" + w][1][2]) for w in hut.house.people}
+            return seen
+        hut.house.still = hut.house.saving = False
+        moving = frames()
+        for w in hut.house.people:
+            self.assertGreater(sum(who == w for who, _ in moving), 1, w)
+        for name in ("saving", "still"):
+            hut.house.still = hut.house.saving = False
+            setattr(hut.house, name, True)
+            self.assertEqual(frames(), {(w, 0) for w in hut.house.people}, name)
+
     def test_workbench_hover_and_cancel(self):
         import lens
         hut = self.open(mini=False)
@@ -125,6 +144,7 @@ class Hut(Room):
             self.assertEqual(item[4].width(), 11 * view.zoom)
             self.assertGreaterEqual(item[3], 53 * view.zoom)
             self.assertLess(item[2] + item[4].width(), view.items["bubble-" + w][2])
+            self.assertGreaterEqual(view.items["bubble-" + w][3], 63 * view.zoom)
         m = h.people["gpt"]
         m.state, m.spot = "waiting", "wait"
         view.draw(now)
@@ -359,13 +379,22 @@ class Hut(Room):
         hut.update()
         row = [b for b in hut.ui.winfo_children() if isinstance(b, tk.Button) and int(b.place_info()["y"]) == hut.px(24)]
         row.sort(key=lambda b: int(b.place_info()["x"]))
-        self.assertEqual([b["text"] for b in row], ["中 / EN", "小屋对话", "码头手账", "团队", "河湾生活", "更多", "小窗"])
+        self.assertEqual([b["text"] for b in row], ["快捷入口", "中 / EN", "小屋对话", "码头手账", "团队", "河湾生活", "更多", "小窗"])
         left = int(row[0].place_info()["x"]) - row[0].winfo_reqwidth()
         for i in hut.ui.find_withtag("live"):  # 标题再长也不能伸到按钮下面
             if hut.ui.type(i) == "text" and hut.ui.bbox(i)[1] < hut.px(60):
                 self.assertLess(hut.ui.bbox(i)[2], left)
         menu = hut.more_menu()
-        names = [menu.entrycget(i, "label") for i in range(menu.index("end") + 1) if menu.type(i) != "separator"]
+        def items(m):
+            for i in range(m.index("end") + 1):
+                if m.type(i) != "separator":
+                    yield m.entrycget(i, "label")
+                if m.type(i) == "cascade":
+                    yield from items(m.nametowidget(m.entrycget(i, "menu")))
+        self.assertLess(menu.index("end"), 23)
+        names = list(items(menu))
+        self.assertIn("安排活动", names)
+        self.assertIn("预览", names)
         for name in ("大窗置顶", "提示音", "奇遇图鉴", "来个随机事件", "小屋生活日志", "Claude 和 Codex 碰杯", "跟随实际状态",
                      *(app.LEISURE[a] for a in hut.actions()), *(n + " · 预览" for n in hearth.NAMES.values())):
             self.assertIn(name, names)

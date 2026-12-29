@@ -5,6 +5,7 @@ import tkinter as tk
 from functools import lru_cache
 
 import windows_en
+import home_words
 
 EN = {}
 for row in """
@@ -596,6 +597,8 @@ class Pack:
         """先认整句，再认句式，最后按分隔符拆开。认不出的原样留下：剧情、台词和你自己写的标题都不改。"""
         if text in self.words or not CJK.search(text):
             return self.words.get(text, text)
+        if extra := home_words.dynamic(text, self.words):
+            return extra
         for rules, cuts in ((WHOLE, PARTS), (RULES, ())):
             for pattern, template in rules:
                 if m := pattern.fullmatch(text):
@@ -631,9 +634,11 @@ def pack(code):
     if code in ("zh", "en"):
         own = Pack()
         own.speech = "中文" if code == "zh" else own.speech
+        if code == "en":
+            own.words = {**home_words.labels(code), **EN}
         return own
     own = importlib.import_module("lang_" + code).Pack()
-    own.words, own.acts = {**EN, **own.words}, {**ACTS, **own.acts}
+    own.words, own.acts = {**home_words.labels(code), **EN, **own.words}, {**ACTS, **own.acts}
     return own
 
 

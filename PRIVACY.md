@@ -34,3 +34,13 @@ Keys, team records and books are encrypted for your Windows account with DPAPI. 
 Command-line tools, PDF reading, approval detection and the local model each get only the environment variables they need. Online services can see your IP address. Deleting local files does not delete records kept by a service. Do not share save folders, backups or raw logs.
 
 命令行工具、PDF、审批检测和本地模型只拿到各自需要的环境变量。联网服务能看到你的 IP。删除本地文件不会删除服务商的记录。请勿分享存档文件夹、备份或原始日志。
+
+## Avatar, quick find and app switching · 主人、快捷入口和应用切换
+
+Room notes, friendships and gifts are local save data. Treat your profile and backups as private, including seat.json and lounge conversations. Quick find filters a list of commands on this PC and does not save your search terms.
+
+房间便签、好感度和礼物保存在本机。存档和备份含私人内容，包括 seat.json 和客厅对话。快捷入口在本机筛选功能列表，不保存搜索词。
+
+Clicking a waiting resident or choosing to switch apps uses local process names, identifiers and window handles to locate the target. Where supported it can open a known application using its Start menu entry. It cannot answer an approval prompt. Activity monitoring and approval alerts remain separate opt-ins.
+
+点等待中的伙伴或主动选择切换应用时，小屋会用本机进程名、编号和窗口句柄定位目标，必要时尝试通过已知的开始菜单入口打开应用。小屋不会代点审批。活动监测和审批提醒仍需分别开启。
