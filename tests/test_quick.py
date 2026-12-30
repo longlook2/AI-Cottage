@@ -73,3 +73,35 @@ class Interface(Room):
             a.house.people["claude"].state = state
             w.page("home")
             self.assertFalse([s for s in words(w.top) if CJK.search(s)], state)
+
+    def test_owner_pages_keep_existing_chat(self):
+        import json
+        from pathlib import Path
+        import time
+        now = int(time.time()) - 100
+        row = dict(at=now, end=now+1, quoted=False,
+                   said=[["owner", "A test", now], ["claude", "示例答复", now+1]])
+        for code in ("en", "zh", "ja", "ko", "es", "fr", "de"):
+            self.doCleanups()  # 图片缓存属于创建它的 Tk 窗口
+            self.setUp()
+            path = Path(self.home, "seat.json")
+            with self.subTest(language=code):
+                path.write_text(json.dumps({"talks": [row]}), encoding="utf-8")
+                a = self.open(mini=False, language=code, setup_complete=True, monitor=False)
+                a.update()
+                a.quick_open()
+                a.quick.query.set("room")
+                a.quick.choose()
+                w = a.nook["resident"].win
+                self.assertEqual(w.tab, "room")
+                w.fields["memo"].insert(0, "桌上草稿")
+                for tab in ("home", "friends", "room", "cat", "gifts", "invites"):
+                    w.page(tab)
+                    w.top.update_idletasks()
+                    self.check_layout(a, tab, w.cv)
+                    self.check_fit(w.top, tab)
+                w.close()
+                saved = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(saved["desk"], "桌上草稿")
+                self.assertEqual(saved["talks"], [row])
+                self.assertIsNone(a.team)

@@ -212,8 +212,8 @@ class Panel(Sheet):
         self.rect(17, 96, 494, 82, CARD)
         self.image(22, 97, owner_art.person(look, "gift", "right"), 2)
         self.image(73, 97, art.person(who, "wave", "left", 0), 2)
-        self.text(137, 120, NAMES[who] + "  ·  " + f.stage(who) + "  " + str(f.score(who)), 14, MINT, True)
-        self.text(137, 151, "每人每天一次  ·  好感 +2", 12, SOFT)
+        self.text(137, 120, NAMES[who] + "  ·  " + f.stage(who) + "  " + str(f.score(who)), 14, MINT, True, width=190)
+        self.text(137, 151, "每人每天一次  ·  好感 +2", 12, SOFT, width=190)
         ready = home.available(who) and bool(h.resident)
         label = ("今天已送" if not f.can_give(who, time.time()) else "正在送礼" if home.request and home.request[:2] == ("gift", who)
                  else "先回到屋里" if not h.resident else "伙伴正忙" if not ready else "")
@@ -228,8 +228,8 @@ class Panel(Sheet):
             locked = f.score(who) < level
             self.rect(17, y, 494, 66, CARD)
             self.image(30, y+9, keepsake(look, who, level), 2)
-            self.text(110, y+22, name, 13, SOFT if locked else GOLD, True)
-            self.text(110, y+45, f"{level} 分解锁" if locked else "已收藏" if opened else "有一份新礼物", 12, SOFT)
+            self.text(110, y+22, name, 13, SOFT if locked else GOLD, True, width=213)
+            self.text(110, y+45, f"{level} 分解锁" if locked else "已收藏" if opened else "有一份新礼物", 12, SOFT, width=213)
             action = "收起来" if placed else "摆进房间" if opened else "拆开" if not locked else f"还差 {level-f.score(who)} 分"
             self.button(364, y+18, 128, action, self.put_away if placed else lambda n=level: self.unwrap(n),
                         on=not locked and not opened, off=locked)
