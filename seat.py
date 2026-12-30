@@ -356,13 +356,13 @@ class Seat(Part):
         one.update(token=token, at=now)
         rows = said[:next(i for i, r in enumerate(said) if r is one["upto"])]
         before, others = [s for w, s, _ in rows[-6:] if w == "owner"], [s for w, s, _ in rows if w != "owner"][-8:]
-        ready = reply.written(who, text, before, [*others, *(s for _, s in got)], not got, self.look(now))
+        ready = reply.written(who, text, before, [*others, *(s for _, s in got)], not got, self.look(now), reply.language(self.a))
         if ready:
             return self.heard(token, [(who, ready)], "")
         last = max((i for i, r in enumerate(rows) if r[0] == "owner"), default=0)  # 小人的话只带最近一轮，带多了会围着一碗粥转
         talk = [(w, s) for i, (w, s, _) in enumerate(rows) if i >= len(rows) - 6 and (w == "owner" or i > last)]
-        read = reply.reader(text, [*others[-3:], *(s for _, s in got)], " ".join([*before, text]), others)
-        self.a.ask((who,), reply.script(who, text, now, self.a.house.weather, talk, got, reply.doing(self.a, who, now)), read, reply.MAX, lambda lines, why: self.heard(token, lines, why))
+        ask, read = reply.request(self.a, who, text, now, talk, got, [*others[-3:], *(s for _, s in got)], " ".join([*before, text]), others)
+        self.a.ask((who,), ask, read, reply.MAX, lambda lines, why: self.heard(token, lines, why))
 
     def heard(self, token, lines, why):
         """模型回来了。没写成就用写好的话，并说明原因。起身后才回来的也记下，只是不再冒泡。"""

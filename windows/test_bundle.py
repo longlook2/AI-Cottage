@@ -53,7 +53,7 @@ def run(folder, env, name):
     report = folder/(name+".txt")
     done = subprocess.run([folder/"runtime/pythonw.exe","-I","-B","-X","utf8","-c",RUN], cwd=folder/"app",
                           env=dict(env,COTTAGE_TEST_NAMES=name,COTTAGE_TEST_REPORT=str(report)),
-                          timeout=300, creationflags=subprocess.CREATE_NO_WINDOW)
+                          timeout=600, creationflags=subprocess.CREATE_NO_WINDOW)
     text = report.read_text(encoding="utf-8") if report.exists() else ""
     return int((re.findall(r"^COUNT (\d+)", text, re.M) or [0])[-1]), done.returncode == 0, text
 

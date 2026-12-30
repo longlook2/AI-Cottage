@@ -7,7 +7,7 @@ from banter import COLORS, NAMES
 from crafts import DRY, NEED, STAGES, group, units
 from house import festival, sky
 from nook_ui import CARD, GOLD, MINT, SOFT, TEXT, WARN, Sheet
-from translations import date, language, tr
+from translations import date, language, quoted, tr
 from wharf import london
 
 TABS = (("puzzle", "拼图"), ("mint", "薄荷"), ("photos", "相册"))
@@ -152,9 +152,9 @@ class Works(Sheet):
             self.rect(x, y, 242, 220, "#fff6e6")
             self.image(x + 121, y + 10, pics.photo(r["cast"], r["sky"], r["weather"], int(r["at"]) % 97, festival(t) == "xmas" and t.day in (24, 25, 26)), 2, anchor="n")
             ink, faded = "#3b2a33", "#806873"
-            self.text(x + 13, y + 158, r["title"], 14, ink, True, width=140, own=True)
+            self.text(x + 13, y + 158, r["title"], 14, ink, True, width=140)
             self.text(x + 229, y + 158, day(self.a, r["at"], now), 11, faded, anchor="e")
-            said = f"{NAMES[r['quote'][0]]}：{r['quote'][1]}"
+            said = quoted(self.a, r["quote"])
             two = len(self.lines(said, 216, 12)) > 1  # 长的话折成两行，不截断
             self.wrap(x + 13, y + (176 if two else 180), said, 216, 12, ink, limit=2, gap=4, own=True)
             self.text(x + 13, y + (209 if two else 201), group(r["cast"]), 11, faded, width=216)

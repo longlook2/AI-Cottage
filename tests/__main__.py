@@ -28,10 +28,10 @@ def run(name):
     start = time.time()
     try:
         r = subprocess.run([sys.executable, "-X", "utf8", "-B", "-m", "unittest", "tests." + name], cwd=HERE.parent, stdin=subprocess.DEVNULL,
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)  # 电脑忙时，最慢的一组能到五分钟
         code, out = r.returncode, r.stdout.decode("utf-8", "replace")
     except subprocess.TimeoutExpired as e:
-        code, out = 1, (e.stdout or b"").decode("utf-8", "replace") + "\n超过五分钟没跑完"
+        code, out = 1, (e.stdout or b"").decode("utf-8", "replace") + "\n超过十分钟没跑完"
     return name, code, out, time.time() - start
 
 

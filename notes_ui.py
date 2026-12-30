@@ -45,13 +45,13 @@ class Board(Sheet):
         self.part.tear(n)
 
     def words(self, n):
-        """早报和拼图、薄荷的消息是小屋按句式拼的，跟着界面语言走。别的便条原样。"""
-        return tr(self.a, n["text"]) if n["kind"] in ("morning", "crafts") else n["text"]
+        """小人贴的跟着界面语言走，主人写的原样。"""
+        return n["text"] if n["by"] == "owner" else tr(self.a, n["text"])
 
     def height(self, n, now):
         rows = len(self.lines(self.words(n), self.W - 130, 14)) * 21 + 34
         for who, s, _ in n["replies"]:
-            rows += len(self.lines(s, self.W - 150, 13)) * 20 + 4
+            rows += len(self.lines(tr(self.a, s), self.W - 150, 13)) * 20 + 4
         return rows + (22 if self.part.status(n, now) else 0) + 8
 
     def pages(self, now):
@@ -105,7 +105,7 @@ class Board(Sheet):
         at = self.wrap(32, y + 42, self.words(n), self.W - 130, 14, TEXT, own=True) + 2
         for w, s, _ in n["replies"]:
             self.text(32, at, NAMES[w], 12, COLORS[w], True)
-            at = self.wrap(88, at, s, self.W - 150, 13, TEXT, own=True) + 4
+            at = self.wrap(88, at, s, self.W - 150, 13, TEXT) + 4
         status = self.part.status(n, now)
         if status:
             self.text(32, at, status, 12, MINT, width=self.W - 90)

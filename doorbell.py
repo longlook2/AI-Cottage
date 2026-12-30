@@ -12,11 +12,12 @@ from art import Pixels
 from banter import NAMES
 from records import ProcessEntry
 
-EXES = {"claude": ("claude.exe",), "gpt": ("chatgpt.exe", "codex.exe"), "muse": ("muse.root.exe",), "gemini": ("gemini.exe",)}
+EXES = {"claude": ("claude.exe",), "gpt": ("chatgpt.exe", "codex.exe"), "muse": ("muse.root.exe",), "gemini": ("antigravity.exe", "antigravity ide.exe", "gemini.exe")}
 # 窗口关了或程序没开时，照开始菜单里的图标打开它。
 MENU = {"claude": "Claude_pzs8sxrjxfjjc!Claude", "gpt": "OpenAI.Codex_2p2nqsd0c76g0!App",
-        "muse": "Facebook.Muse_8xx8rvfyw5nnt!App", "gemini": "com.google.gemini.windows"}
-ORDER = ("muse", "gpt", "claude")  # 几个人同时在等，和悬浮条、秘书栏用同一个先后
+        "muse": "Facebook.Muse_8xx8rvfyw5nnt!App", "gemini": "com.google.antigravity"}
+SPARE = {"gemini": "com.google.gemini.windows"}  # 没装反重力版就开桌面版
+ORDER = ("muse", "gpt", "claude", "gemini")  # 几个人同时在等，和悬浮条、秘书栏用同一个先后
 AGAIN = 30  # 角标挂着时隔这么多秒再挂一次，资源管理器重启后也能回来
 
 user32, kernel32 = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
@@ -107,7 +108,12 @@ def front(hwnd):
 
 
 def launch(who):
-    os.startfile("shell:AppsFolder\\" + MENU[who])
+    try:
+        os.startfile("shell:AppsFolder\\" + MENU[who])
+    except OSError:
+        if who not in SPARE:
+            raise
+        os.startfile("shell:AppsFolder\\" + SPARE[who])
 
 
 # ---------- 任务栏角标 ----------
@@ -182,9 +188,13 @@ class Doorbell:
         """真的在等主人的人。动作预览不算。"""
         return tuple(k for k in ORDER if self.data and self.data[k]["state"] == "waiting")
 
+    def calling(self):
+        """要标出来的人：真的在等的，加上引导演习时假装在等的。"""
+        return self.callers() or (("gpt",) if self.tour and self.tour.acting else ())
+
     def mark_taskbar(self, now=None):
         """有人等就挂角标，处理完自己摘掉。没有变化就不去动它。"""
-        now, who = now or time.time(), self.callers()
+        now, who = now or time.time(), self.calling()
         state = int(self.root.wm_frame(), 16), who
         if state == self.badged and not (who and now >= self.badge_due) or not who and not self.badged[1]:
             return

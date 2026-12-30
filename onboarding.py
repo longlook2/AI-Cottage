@@ -31,12 +31,13 @@ class Setup:
         self.lang = tk.StringVar(w, code)
         opts = cottage.preferences(settings)
         self.helper = (cottage.ROOT / "ApprovalWatch.exe").is_file()
+        self.making = self.unmade = False
         self.weather, self.monitor, self.approval = (tk.BooleanVar(w, opts[k]) for k in ("weather", "monitor", "approval"))
         self.approval.set(opts["approval"] and self.helper)
         self.city, self.cap = opts["city"], opts["monthly_gbp"]
         if not cottage.city_of(settings):
             self.city = cottage.guess_city()  # 新用户：按电脑的时区先选好，不对再改
-        self.local = tk.BooleanVar(w, settings.get("local_chat", "关闭") != "关闭")
+        self.local = tk.BooleanVar(w, settings["local_chat"] != "关闭" if "local_chat" in settings else self.stocked())  # 没选过的，模型放好了就开着
         self.model = tk.StringVar(w, "4B")
         self.status = tk.StringVar(w)
         self.step, self.busy = 0, False
@@ -66,17 +67,46 @@ class Setup:
     def switches(self):
         """三个开关：[(说明, 变量, 能不能点)…]。"""
         tr = self.tr
-        return ((tr("本机状态与用量：读取 Claude、Codex、Muse 在本机的记录。团队派单需要此项","Activity and usage: reads Claude, Codex and Muse records on this PC. Team tasks need it"),self.monitor,True),
+        return ((tr("本机状态与用量：读取 Claude、Codex、Muse 在本机的记录，也看 Gemini 开没开。团队派单需要此项","Activity and usage: reads Claude, Codex and Muse records on this PC and checks if Gemini is open. Team tasks need it"),self.monitor,True),
                 (tr("待审批提醒：只读检查桌面审批窗口","Approval alerts: reads desktop approval windows, never clicks") if self.helper else
-                 tr("待审批提醒：需先编译辅助程序 ApprovalWatch","Approval alerts: build the ApprovalWatch helper first"),self.approval,self.helper),
+                 tr("没生成成功，请用安装版或便携版","Build failed. Use the installer or the portable version.") if self.unmade else
+                 tr("待审批提醒：这份源码版缺少检查程序","Approval alerts: this source copy lacks the checker"),self.approval,self.helper),
                 (tr("实时天气：向 Open-Meteo 发送所选城市的固定坐标","Live weather: sends the fixed coordinates of your city to Open-Meteo"),self.weather,True))
 
+    def make(self):
+        """源码版没带审批检查程序，用 Windows 自带的工具在本机生成。"""
+        import build_helper
+        self.making, done = True, []
+        self.draw()
+        threading.Thread(target=lambda: done.append(build_helper.build(cottage.ROOT)), daemon=True).start()
+
+        def wait():
+            if not self.win.winfo_exists():
+                return
+            if not done:
+                self.win.after(100, wait)
+                return
+            self.making, self.helper = False, done[0]
+            self.unmade = not self.helper
+            self.draw()
+        self.win.after(100, wait)
+
     def check(self, page, s, var, on=True, width=490, pad=4):
+        lacking = var is self.approval and not on and not self.unmade
+        if lacking:
+            row = tk.Frame(page, bg=BG)
+            row.pack(anchor="w", fill="x")
+            page, width = row, width - 110
         checkbox = tk.Checkbutton(page, text=s, variable=var, bg=BG, fg=FG, selectcolor=CARD, wraplength=self.px(width), justify="left",
                        state="normal" if on else "disabled", disabledforeground="#9297b5",
                        activebackground=BG, activeforeground=MINT, bd=0, highlightthickness=0,
                        font=(self.family(),-self.px(14)))
-        checkbox.pack(anchor="w",pady=self.px(pad))
+        checkbox.pack(anchor="w",pady=self.px(pad),side="left" if lacking else "top")
+        if lacking:
+            tk.Button(page, text=self.tr("正在生成…","Building…") if self.making else self.tr("一键生成","Build it"), command=self.make,
+                      state="disabled" if self.making else "normal", relief="flat", cursor="hand2", bd=0, bg=MINT, fg=BG, disabledforeground=BG,
+                      activebackground=GOLD, activeforeground=BG, font=(self.family(),-self.px(12),"bold"),
+                      padx=self.px(10), pady=self.px(1)).pack(side="left", padx=(self.px(12),0))
         if var is self.weather:
             self.weather_box = checkbox
             self.weather_city()
@@ -119,7 +149,7 @@ class Setup:
                 if i%4==0:row=bar()
                 btn(row,title,lambda c=code:self.switch(c),self.lang.get()==code)
             line(tr("四位伙伴使用内置对白，无需账号。界面可切换语言，故事和对白是中文。",
-                    "Start with built-in dialogue, no account required. Stories and dialogue are in Chinese."),15,GOLD)
+                    "Start with built-in dialogue, no account required. Stories and dialogue follow your language."),15,GOLD)
             line(tr("下面三项默认关闭，想用再勾。存档保存在此设备。团队协作每单确认后才会发送所选内容。",
                     "These three start off. Tick what you want. Saves stay on this device. Team tasks send selected content only after you confirm each job."))
             for s, var, on in self.switches():
@@ -177,6 +207,13 @@ class Setup:
     def switch(self, code):
         self.lang.set(code)
         self.draw()
+
+    def stocked(self):
+        """运行库和模型是不是已经放好了。"""
+        if not self.engine.is_dir():
+            return False
+        import hearth
+        return bool(hearth.available(self.engine))
 
     def back(self):
         self.step=0

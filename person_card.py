@@ -120,7 +120,7 @@ class Card:
         self.facts = facts
         cv, back, tint = self.cv, CALL_BACK if calling else SURFACE[who], ACCENT[who]
         word, color = ("预览", GOLD) if who in a.preview else WORD[state]
-        if who == "gemini" and who not in a.preview:  # 只知道它在不在前台，不说它在工作
+        if who == "gemini" and who not in a.preview and not d["work"]:  # 只知道它在不在前台时，不说它在工作
             word = {"busy": "前台", "idle": "后台"}.get(state, word)
         self.top.configure(bg=CALL if calling else EDGE[who])
         cv.configure(bg=back)

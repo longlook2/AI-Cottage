@@ -73,7 +73,7 @@ class Walking(unittest.TestCase):
     def test_keepsakes_move_only_on_the_desk(self):
         """狐狸摇尾巴、机器人眨眼、彩笔晃、土星环转。每一格都留在桌面右侧，不盖住别的东西。"""
         for who, look in art.LOOK.items():
-            half = 22 if who in ("claude", "gpt") else 17 if who == "muse" else 14
+            half = 17 if who == "muse" else 22
             frames = [motion.trinket(who, START + i / 2) for i in range(60)]
             self.assertIn(0, frames)
             self.assertGreater(len(set(frames)), 1)

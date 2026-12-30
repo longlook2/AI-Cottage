@@ -9,7 +9,7 @@ from tkinter import filedialog
 import team_usage as usage
 from chat_ui import CARD, GOLD, MINT, SOFT, TEXT
 from nook_ui import WARN, Sheet
-from shelf import KIND, acceptance, finished, markdown, read_text, steps
+from shelf import KIND, acceptance, finished, markdown, read_text, reminder, steps
 from team_bridge import Stopped
 from translations import date, language, tr
 from wharf import london
@@ -177,13 +177,13 @@ class ShelfSheet(Sheet):
             self.button(262 + 96 * i, 110, 90, s, lambda i=i: self.show(i), on=self.tab == i)
         y = 147
         if not self.tab and b.get("check"):
-            y = self.wrap(262, y + 9, "提醒：" + "；".join(b["check"]) + "。", 421, 12, WARN, limit=3) - 7
+            y = self.wrap(262, y + 9, self.reminders(b["check"]), 421, 12, WARN, limit=3) - 7
         key = b["id"], self.tab, len(b.get("check", ()))
         if self.drawn[0] == key:  # 长书只在换页时排一次，搜索打字才不卡
             self.box("body", 262, y, 421, 526 - y, self.drawn[1], readonly=True)
         else:
             say = lambda s: tr(self.a, s)
-            self.content = (lambda b: finished(b, say), lambda b: steps(b, say), lambda b: "\n".join(map(say, usage.details(b["usage"]).split("\n"))), acceptance)[self.tab](b)
+            self.content = (lambda b: finished(b, say), lambda b: steps(b, say), lambda b: "\n".join(map(say, usage.details(b["usage"]).split("\n"))), lambda b: acceptance(b, language(self.a)))[self.tab](b)
             self.fill_body(key, y)
         self.button(262, 545, 62, "复制", self.copied)
         self.button(332, 545, 84, "导出 .md", self.export)
@@ -227,6 +227,10 @@ class ShelfSheet(Sheet):
 
     # ----- 看书 -----
 
+    def reminders(self, rows):
+        code = language(self.a)
+        return "提醒：" + "；".join(rows) + "。" if code == "zh" else reminder(code, "\n".join(rows)).replace("\n", " / ")
+
     def search(self):
         self.page = 0
         self.draw()
@@ -258,7 +262,7 @@ class ShelfSheet(Sheet):
             return self.say("没有导出。")
         try:
             say = lambda s: tr(self.a, s)
-            text = f"# {say('成果验收')}\n\n" + acceptance(b) if self.tab == 3 else markdown(b, self.tab == 1, say)
+            text = f"# {say('成果验收')}\n\n" + acceptance(b, language(self.a)) if self.tab == 3 else markdown(b, self.tab == 1, say, language(self.a))
             Path(path).write_text(text, encoding="utf-8")
         except OSError:
             return self.say("写不进那个位置，换个文件夹再试。")

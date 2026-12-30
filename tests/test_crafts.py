@@ -274,7 +274,7 @@ class Window(Live):
         for p in hut.house.people.values():
             p.x, p.y = 160, 160
         hut.house.cat.x = 160
-        for part, x, y, want in ((c, 199, 81, "幅"), (c, 267, 19, "小枝"), (c, 308, 8, "合照"), (c, 308, 19, "合照"), (w, 363, 60, "小屋周报")):
+        for part, x, y, want in ((c, 199, 81, "幅"), (c, 267, 19, "小枝"), (c, 301, 8, "合照"), (c, 301, 19, "合照"), (w, 356, 60, "小屋周报")):
             hut.poke(self.fake_event(x, y, view))
             part.win.top.withdraw()
             self.assertIn(want, self.words_on(part))

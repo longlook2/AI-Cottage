@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.5.1-beta
+
+- Gemini is online while Antigravity or the Gemini desktop app is open, and has a room, card and portrait the same size as Claude and Codex.
+- New window, **More → Gemini activity and quota**, with two switches that start off. One shows what Antigravity is doing, step by step, through its official hooks. The other shows the Gemini quota left, using Google's own `agy` tool. No chats, file names, prompts or sign-in details are read.
+- The floating bar now has two rows with four equal portraits. It shows quota for Claude, Codex and Gemini, and the month's budget for Muse.
+- Stories and dialogue now come in all seven languages. Speech bubbles, episodes, moments, plans, notes and memories follow the interface language, and saves switch back and forth without loss. Talk to a resident in any of the seven and they answer in the one you chose.
+- Replies in other languages were tried with the real local model and rebuilt around what it got wrong. In English the 4B model also rewords scenes between residents.
+- The detailed result check report now follows the interface language on screen, when copied and in exports.
+- Quick find lists the four residents, activities and common switches. Anyone waiting for you comes first. The mini window has a Quick find button in its title bar.
+- Muse's tour now covers every button at the top of the window. In the first five you do something real: search for coffee and watch who makes it, start a chat and find it in their memories, look through sample classes and deadlines, plan a sample task without sending it, and drag an ornament to a new spot. Samples clear themselves. The tour then tries pinning and folding the mini window, and ends with a rehearsal of someone waiting for you and the small sofa.
+- Planner shows how to bring in a Notion schedule in three steps: copy a prompt for your AI, choose the file it makes, and see it at once. The file is checked first and the old schedule is kept.
+- During the tour everything except the button to click is greyed out. Back returns to the previous step, and the guide card no longer slips behind the cottage window.
+- Choices in the More, Language and right-click menus work again. The menu was removed before Windows reported which item was chosen, so nothing happened.
+- New windows keep clear of the buttons at the top, and text fields light up when you can type in them.
+- Claude quota checks itself when the Claude desktop app is installed. The cottage reads the percentages the app keeps on your PC, works out the 5-hour reset and estimates in between. Add the weekly reset time once.
+- The Language button works again. It has failed to open since v0.3.3. It now sits next to More.
+- Source copies can build the approval checker with one click.
+- A local model that is already in place is used from the first visit. The first-run pages used to switch it off without saying so.
+- The cottage opens with the room already drawn. A new save used to show an empty window while it read all your old usage records. Reading now continues in the background, with progress on the cards.
+- The introduction now covers Gemini too: a third example card, a clearer label on the usage switch, and a line in Muse's tour showing where its two switches are.
+- [Upgrade notes](docs/release-v0.5.1-beta.md)
+
+开着反重力版（Antigravity）或 Gemini 桌面版，Gemini 就在线，书房、卡片和头像与 Claude、Codex 一样大。「更多 → Gemini 状态与额度」里有两个默认关闭的开关：一个通过官方钩子显示反重力版每一步在做什么，一个通过官方工具 `agy` 显示剩余额度。不读对话、文件名、提示词和登录信息。悬浮条改成两行，四个头像一样大。
+
+新手引导也讲到 Gemini 了：多了一张示例卡，用量开关写明也管它，带路时会说两个开关在哪。
+
+点「进入小屋」后不再黑屏。以前要等旧的用量记录全部读完才画屋子，现在屋子先出来，记录在后台读，卡片上看得到进度。
+
+剧情和对白有了七种语言。气泡、连载、奇遇、约定、便条和记忆都跟着界面语言换，存档不受影响。你用哪种语言说话，伙伴都能接上，用你选的语言回答。外文回话拿真的本地模型逐句试过再改，英文界面里伙伴之间的聚会也会换说法。验收报告的明细跟着界面语言走。装了 Claude 桌面版，Claude 额度会自动核对，每周重置时间填一次就行。快捷入口能找到四位伙伴、活动和常用开关，在等你的人排最前。小窗顶栏加了入口。引导会带着把顶栏每个按钮点一遍，前五个真的用一次：搜咖啡看谁去冲，听四个人聊一段再到记忆里找到它，看示例课表，排一次不派单的示例任务，拖一件摆设。示例练完自动清掉。接着试小窗的固定和收起，最后演习一次有人在等你。码头手账能照三步导入 Notion 日程。引导时周围压成灰色，只亮着要点的按钮，能退回上一步。「更多」、换语言和右键菜单以前选了没反应，已修好。「切换语言」从 v0.3.3 起一直点不开，也修好了，并挪到「更多」前面。新窗口不再压着顶上那排按钮。源码版能一键生成审批检查程序。本地模型已经放好的，第一次进屋就会用上，以前会被悄悄关掉。
+
 ## v0.5.0-beta
 
 - Move around the cottage with your own avatar. Visit your room, keep a desk note, greet friends, exchange gifts and respond to invitations.

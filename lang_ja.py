@@ -22,7 +22,7 @@ Claude 书房|Claude;Codex 书房|Codex;河湾客厅|リビング;秘书室|秘�
 检查接口|確認;打开登录|ログイン;申请密钥|キー取得;保存|保存;移除|削除;待检查|未確認;未配置 API 密钥|キーなし;复制全部|すべてコピー;复制本次汇报|報告をコピー;打开书架|本棚;上一步|戻る;确认续接|再開;停止派单|停止;复制修订要求|修正点をコピー;仅选资料|選択範囲
 聚会设置|設定;等待故事开始|物語を待っています;上一段|前へ;下一段|次へ;看现场|現在;生活日志|ログ;角色记忆|記憶;返回对话|戻る;自动聚会|集い;离线客串|ゲスト;对白模型|会話モデル;最小化后|最小化時;改动立刻生效|変更はすぐ反映;热闹|多め;日常|普通;偶尔|少なめ;开|オン;关|オフ;智能|自動;节能|省電力;轻量|軽量;暂停|一時停止;现场|現在;闲聊|会話;串门|訪問;打游戏|ゲーム;看电影|映画;拍合照|写真;都行|何でも;小屋约定|約束;现在去|今すぐ;取消|取消;清空本页|クリア
 贴上去|貼る;大家|全員;写给|宛先;撕掉|はがす;换装|着替え;好了|完了;起身|立つ;发型|髪型;发色|髪色;上衣|上着;配饰|小物;短发|ショート;长发|ロング;丸子头|お団子;卷发|巻き髪;无|なし;眼镜|眼鏡;围巾|マフラー;帽子|帽子;发言|送信;拼图|パズル;薄荷|ミント;相册|アルバム;放一本书|本を追加;搜全文|全文検索;复制|コピー;正文|本文;导出 .md|書き出し;改名|名前変更;删除|削除;拿去抽问|クイズへ;存进书架|本棚に保存;提前结束|早めに終了;选多久|時間;看什么|科目;这次看|今回;本周|今週;看答案（空格）|答えを見る（Space）;先到这里|ここまで;立即备份|今すぐ保存;打开文件夹|フォルダー;保存并应用|適用;撤销|元に戻す;恢复默认|初期化;伙伴关系|仲間の絆;布置小屋|模様替え;活动|活動;返回|戻る;关窗|閉じる
-周|週;秘书|秘書;辅助|別室;河湾小屋|AI Cottage;Codex 权限审批|Codex の承認;自动审核已结束|自動レビュー完了;离线|オフライン;前台|使用中;后台|背景;前台使用中|使用中;后台运行|背景で動作;暂无额度|枠データなし;暂无额度数据|利用枠データなし;暂无记录|なし;待处理|対応待ち;待命|待機;在待命|待機中;待核实|未確認;状态待核实|未確認;自动审核|自動レビュー;自动审核中|自動レビュー;时间未定|時刻未定;待更新|更新中;手账 ›|予定 ›;日程手账|予定帳;现在没有会话|セッションなし;刚刚|たった今;剩余额度|残り;Codex 周额度用完|Codex の週の枠を使い切りました;本次启动暂无记录|起動後の記録なし;云端状态未知|クラウド状態不明;更新|更新;小屋|小屋;本地聊天|ローカル会話;动态|お知らせ;约定|約束;聚会|集い;交接|停止中;AI 小屋|AI Cottage;伦敦时间|ロンドン時間
+周|週;秘书|秘書;辅助|別室;河湾小屋|AI Cottage;Codex 权限审批|Codex の承認;自动审核已结束|自動レビュー完了;离线|オフライン;前台|使用中;后台|背景;前台使用中|使用中;后台运行|背景で動作;暂无额度|枠データなし;正在读取用量记录|利用記録を読み込み中;暂无额度数据|利用枠データなし;暂无记录|なし;待处理|対応待ち;待命|待機;在待命|待機中;待核实|未確認;状态待核实|未確認;自动审核|自動レビュー;自动审核中|自動レビュー;时间未定|時刻未定;待更新|更新中;手账 ›|予定 ›;日程手账|予定帳;现在没有会话|セッションなし;刚刚|たった今;剩余额度|残り;Codex 周额度用完|Codex の週の枠を使い切りました;本次启动暂无记录|起動後の記録なし;云端状态未知|クラウド状態不明;更新|更新;小屋|小屋;本地聊天|ローカル会話;动态|お知らせ;约定|約束;聚会|集い;交接|停止中;AI 小屋|AI Cottage;伦敦时间|ロンドン時間
 已连接|接続済み;连接中|接続中;已断开|切断;未登录|未ログイン;连接未知|不明;心跳过期|応答なし;正在处理|処理中;正在回复|返信中;等你处理|対応が必要;任务完成|完了;回复结束|返信済み;任务失败|失敗;任务取消|取消;确认已结束|承認済み;在等你确认|承認待ち;在等你回复|返信待ち;等你回答|回答待ち
 晴|晴れ;少云|おおむね晴れ;多云|曇りがち;阴|曇り;有雾|霧;有雪|雪;雷雨|雷雨;毛毛雨|霧雨;阵雨|にわか雨;有雨|雨;天气未知|天気不明;缓存|保存分;更新中…|更新しています…;开课周|学期開始;截止周|締切の週;假期|休暇;平时|学期中
 课程|授業;日程|予定;学习|勉強;截止|締切;复习|復習;明天|明日;后天|明後日;昨天|昨日;未定日期|日付未定;已隐藏标题|題名は非表示;尚未读取日程|予定を未読込;未导入|未取り込み;快照|スナップショット;读取失败|読込失敗;进行中|進行中;马上开始|まもなく開始;点开看看   ›|見てみる   ›
@@ -41,7 +41,7 @@ Claude 书房|Claude;Codex 书房|Codex;河湾客厅|リビング;秘书室|秘�
 """) | lines("""
 Claude 额度|Claude の利用枠
 只存在这台电脑上|この PC の中だけ
-Claude 不在电脑上留额度记录，要照官方页面填一次。打开 Claude 的「设置 → 用量」，或在 Claude Code 里输入 /usage。|Claude は利用枠の記録を PC に残さないので、一度だけ入力します。Claude の「設定 → 使用量」を開くか、Claude Code で /usage と打ってください。
+装了 Claude 桌面版会自动核对，一般只缺每周重置时间。没装就照官方页面填：打开 Claude 的「设置 → 用量」，或在 Claude Code 里输入 /usage。|Claude デスクトップ版があれば自動で確認します。足りないのは週のリセット時刻だけです。ない場合は Claude の「設定 → 使用量」か、Claude Code の /usage の数字を入力してください。
 已用|使用
 几点重置|時刻
 周几重置|リセットの曜日
@@ -86,18 +86,11 @@ Claude 不在电脑上留额度记录，要照官方页面填一次。打开 Cla
 去设置打开 →|設定でオンにする →
 这里没有天气|ここの天気はありません
 点小沙发，坐进客厅聊天|小さいソファで一緒に座れます
-我是 Muse，这里的秘书，带你走一圈。这两张卡片写着 Claude 和 Codex 的状态、剩余额度和重置时间。点一下卡片。|秘書の Muse です。中をご案内します。この2枚のカードには、Claude と Codex の状態、残りの利用枠、リセットの時刻が出ます。カードを押してみてください。
-我是 Muse，这里的秘书，带你走一圈。在用 Claude 或 Codex 的话，点「去设置打开」，卡片上就会写状态和额度。不用就按「下一步」。|秘書の Muse です。中をご案内します。Claude か Codex を使っているなら「設定でオンにする」を押すと、カードに状態と利用枠が出ます。使っていなければ「次へ」を押してください。
 点这张小沙发，坐进客厅。可以和大家说话，也能叫他们一起喝咖啡、拼图。|この小さいソファを押すと、リビングに座れます。みんなと話したり、コーヒーやパズルに誘ったりできます。
-点「河湾生活」，给小屋换配色和摆设，也能看他们四个的关系。|「暮らし」を押すと、部屋の色と家具を変えられます。4人の仲も見られます。
-干活时点「小窗」，小屋会收成一条，放在屏幕角上。|作業中は「ミニ」を押してください。小屋が細いバーになり、画面の隅に収まります。
-其他能玩的都在「更多」里。先看「小屋导览」，每样东西在哪、能干什么，都写在上面。|ほかの楽しみは「その他」にあります。まず「ガイド」を見てください。どこに何があり、何ができるかを書いています。
-哪边在等你，状态会变红，小人头上冒感叹号，任务栏也会闪。额度剩不到两成，横条变红。|どちらかが返事を待つと、状態が赤くなり、頭の上に感嘆符が出て、タスクバーも光ります。残りが2割を切ると、バーが赤くなります。
-以后想改，点「更多 → 语言 / Language · Setup」。|あとで変えるときは「その他 → 言語 / Language · Setup」を押してください。
+就是这样。真有人等你时，点一下就打开他的程序，要不要批准由你决定。任务栏图标上的数字，是有几个人在等。|これで大丈夫です。本当に待っているときは、押すとそのアプリが開きます。許可するかどうかは、あなたが決めます。タスクバーの数字は、待っている人数です。
+就是这样。真有人等你时，点一下就打开他的程序。想用的话，先在「更多 → 语言 / Language · Setup」里打开状态读取和审批提醒。|これで大丈夫です。本当に待っているときは、押すとそのアプリが開きます。使うには、先に「その他 → 言語 / Language · Setup」で状態の読み取りと承認の通知をオンにしてください。
 你坐下了。在刚打开的窗口里写一句，他们会回你。关掉窗口就是起身。|座りました。開いたウィンドウにひとこと書くと、返事が来ます。ウィンドウを閉じると立ち上がります。
-点一种配色看效果，拖绿框能换摆设的位置。满意了点「保存并应用」。|配色を押すと見た目を試せます。緑の枠を動かすと、家具の場所が替わります。決まったら「適用」を押してください。
 收好了。点一下这一条就展开，鼠标离开再收回。点「大窗」回来，我接着带你看。|小さくなりました。バーを押すと開き、マウスが離れるとまた閉じます。「全体」で戻ると、続きをご案内します。
-图上的数字对着下面的清单，点一下就能打开。带路到这里，想再看就点「更多 → 重看引导」。|絵の番号は下の一覧と同じで、押すと開きます。ご案内はここまでです。もう一度見るときは「その他 → 案内をもう一度」を押してください。
 跳过引导|案内を省略
 回大窗|全体に戻る
 打开导览|ガイドを開く
@@ -269,7 +262,6 @@ Muse 贴了今天的早报|Muse が今日の朝報を貼りました
 课间留点空，喝杯咖啡，陪猫玩一会儿。|ひと息ついて、コーヒーを飲み、猫と遊びましょう。
 天气每 15 分钟更新|天気は15分ごとに更新
 获取失败，5 分钟后重试|取得に失敗、5分後に再試行
-导入方法见《更新小屋日程》|取り込み方は 更新小屋日程.md を参照
 房间里的家具和墙上的东西都能点，右键小人有更多。工作和待确认优先。|家具や壁のものをクリックできます。住人は右クリックで操作が増えます。仕事が優先です。
 打开小屋对话   ›|会話を開く   ›
 选好人，点活动就开始。三人及以上还可以预约。|人を選んで活動を選ぶと始まります。三人以上なら約束もできます。
@@ -529,6 +521,7 @@ Gemini 和 Muse 按量收费，这里按 1 美元 = £0.80 估算。Gemini 有�
 有程序在全屏|全画面のアプリがあります
 内存不够|メモリ不足
 显卡正忙|GPU が使用中
+这种语言要用 4B 模型|この言語には 4B モデルが必要
 这句没写好|うまく書けませんでした
 小屋最小化了|小屋は最小化中
 本地模型没回应|ローカルモデルの応答なし
@@ -912,6 +905,7 @@ RULES = {
     "until {d1}": "{d1}まで",
     "Out ~{r1}": "{r1}頃に終了",
     "Resets {r1}": "{r1}に復活",
+    "Resets ~{r1}": "約{r1}に復活",
     "{t1}, {t2}": "{t1}、{t2}",
     "{n1:cost|costs} unclear": "{1}回分の費用が不明",
     "up to {1} more held": "さらに最大 {1} を確保",
@@ -1126,7 +1120,7 @@ PHRASES = {
     "Quota": "利用枠",
     "One bar for 5 hours, one for the week: what is left, when it resets, and whether it will last.": "5時間と週のバーが1本ずつ。残り、リセットの時刻、それまで足りるかがわかります。",
     "Alerts": "お知らせ",
-    "The taskbar flashes when one is waiting for you. For a sound, look in More.": "返事を待っているときはタスクバーが光ります。音も鳴らすなら「その他」でオンにします。",
+    "When one is waiting, the taskbar icon shows a number. Click the resident to go to that app.": "返事を待っていると、タスクバーのアイコンに数字が出ます。本人を押すと、そのアプリに移ります。",
     "Writer": "執筆",
     "Careful and kind. While you use Claude, this one is busy in the study.": "細やかでやさしい性格。Claude を使っている間は、書斎で忙しくしています。",
     "Reviewer": "確認",
@@ -1134,7 +1128,7 @@ PHRASES = {
     "Secretary": "秘書",
     "Looks after the calendar, the work plan and the reports. Draws, and hands out nicknames.": "予定、分担、報告を受け持ちます。絵を描くのと、あだ名をつけるのが好きです。",
     "On request": "必要なとき",
-    "Loves the stars and has the smallest room. Looks things up only when you ask.": "星を見るのが好きで、部屋はいちばん小さめ。頼まれたときだけ調べものをします。",
+    "Curious, loves the stars. While you use Gemini, this one is thinking in the study.": "好奇心旺盛で、星が好き。Gemini を使う間は、書斎で考えごとをします。",
     "Sit in the lounge": "リビングに座る",
     "Click the small sofa and say something. They answer. You can change your hair and clothes too.": "小さいソファを押して話しかけると、返事が来ます。髪型や服も変えられます。",
     "Watch a series": "連続ドラマを見る",
@@ -1161,12 +1155,14 @@ PHRASES = {
     "Saves are packed up every day, and you can back up any time.": "データは毎日自動でまとめます。いつでも手動で保存できます。",
     "Things to do together": "いっしょに楽しむこと",
     "Help while you work": "作業中の手助け",
-    "See at a glance whether Claude and Codex are busy, waiting for you or free, and how much quota is left. Four pixel residents live here and keep you company.": "Claude と Codex が作業中か、返事を待っているか、空いているか、利用枠がどれだけ残っているかが、ひと目でわかります。ドット絵の住人が4人いて、そばで過ごしてくれます。",
-    "Claude keeps no quota record on your PC. Copy the numbers from its usage page once and the cottage estimates from there.": "Claude は利用枠の記録を PC に残しません。公式の利用量ページの数字を一度入力すると、そこから見積もります。",
+    "See at a glance whether Claude, Codex and Gemini are busy, waiting for you or free, and how much quota is left. Four pixel residents live here and keep you company.": "Claude、Codex、Gemini が作業中か、返事を待っているか、空いているか、利用枠がどれだけ残っているかが、ひと目でわかります。ドット絵の住人が4人いて、そばで過ごしてくれます。",
+    "With the Claude desktop app, quota is checked for you. Without it, copy the numbers from its usage page once. The cottage estimates in between.": "Claude デスクトップ版があれば、利用枠を自動で確認します。ない場合は公式の利用量ページの数字を一度入力してください。その間は見積もりです。",
+    "Turn on its activity and quota in More": "動作と利用枠は「その他」で別にオンにします",
     "Example": "例",
+    "Gold labels show the default roles for team tasks. Team mode is off by default. Each task needs your approval and may cost money.": "金色の文字はチーム作業での標準の役割です。初期設定はオフです。依頼ごとに確認が必要で、料金がかかる場合があります。",
     "Meet the four residents": "4人の住人",
-    "They are made-up characters and normally speak built-in lines, in Chinese, at no cost. With an NVIDIA graphics card you can add a local model so they think up their own.": "4人は架空のキャラクターで、ふだんは用意された中国語のせりふを話します。費用はかかりません。NVIDIA のグラフィックボードがあれば、ローカルモデルを入れて自由に話させることもできます。",
-    "Coming later: a room of your own, friendship levels, gifts, and sleeping, eating and bathing.": "これから追加する予定：あなたの部屋、好感度、贈り物、眠る・食べる・お風呂に入る。",
+    "They are made-up characters and normally speak built-in lines, at no cost. With an NVIDIA graphics card you can add a local model so they answer you in their own words.": "4人は架空のキャラクターで、ふだんは用意されたせりふを話します。費用はかかりません。NVIDIA のグラフィックボードがあれば、ローカルモデルを入れて、自分の言葉で返事をさせることもできます。",
+    "You live here too: a room of your own, friendship levels, gifts, and sleeping, eating and bathing.": "あなたもここで暮らせます。自分の部屋、好感度、贈り物、眠る・食べる・お風呂もあります。",
     "Team tasks use your own accounts and quota and may cost money. You see what is sent before you confirm. Everything else is free.": "チーム作業はあなたのアカウントと利用枠を使い、費用がかかる場合があります。送る内容は確認の前に表示します。ほかの機能は無料です。",
     "Choose, then step inside": "選んだら中へ",
     "No account needed. You can leave all three off and change them later.": "アカウント不要。3 項目はすべてオフのままでも、後で変更できます。",
@@ -1182,9 +1178,12 @@ PHRASES = {
     " and ": " と ",
     "These three start off. Tick what you want. Saves stay on this device. Team tasks send selected content only after you confirm each job.": "次の三つは最初はオフです。使うものだけ選んでください。データはこの端末に残ります。チームのタスクは、毎回確認した後に選んだ内容だけを送ります。",
     "Live weather: sends the fixed coordinates of your city to Open-Meteo": "実際の天気：選んだ都市の固定座標を Open-Meteo に送ります",
-    "Activity and usage: reads Claude, Codex and Muse records on this PC. Team tasks need it": "活動と利用量：このPCの Claude、Codex、Muse の記録を読みます。チームのタスクに必要です",
+    "Activity and usage: reads Claude, Codex and Muse records on this PC and checks if Gemini is open. Team tasks need it": "活動と利用量：このPCの Claude、Codex、Muse の記録を読み、Gemini が開いているかも確認します。チームのタスクに必要です",
     "Approval alerts: reads desktop approval windows, never clicks": "承認の通知：画面の承認ウィンドウを読むだけで、操作はしません",
-    "Approval alerts: build the ApprovalWatch helper first": "承認の通知：先に補助プログラム ApprovalWatch の作成が必要です",
+    "Approval alerts: this source copy lacks the checker": "承認の通知：このソース版には確認プログラムがありません",
+    "Build it": "作成する",
+    "Building\u2026": "作成中…",
+    "Build failed. Use the installer or the portable version.": "作成できませんでした。インストール版かポータブル版をお使いください。",
     "City and time zone": "都市と時間帯",
     "Muse monthly budget £": "Muse の月予算 £",
     "Ask Claude for 1 revision to fix {n} issue(s).": "Claude に修正を 1 回だけ頼み、{n} 件の要修正を直します。",
@@ -1202,7 +1201,7 @@ PHRASES = {
     "Low RAM": "メモリ不足",
     "Now   ": "現在   ",
     "Welcome to AI Cottage": "AI Cottage へようこそ",
-    "Start with built-in dialogue, no account required. Stories and dialogue are in Chinese.": "用意された会話ですぐ始められます。アカウントは不要です。物語と会話は中国語です。",
+    "Start with built-in dialogue, no account required. Stories and dialogue follow your language.": "用意された会話ですぐ始められます。アカウントは不要です。物語と会話も選んだ言語になります。",
     "The view, clock and holidays follow your city. Change it any time.": "景色、時刻、祝日は選んだ都市に合わせて変わります。いつでも変更できます。",
     "Enter the cottage": "小屋に入る",
     "Change these later in More → Language · Setup. Local dialogue and the Muse budget are there too.": "あとから「その他 → 言語 / Language · Setup」で変更できます。ローカル会話と Muse の予算もそこにあります。",

@@ -12,9 +12,9 @@ DOOR_Y = 110
 ROOMS = {
     'study':dict(x=5,w=53,door=31,aisle=101),
     'studio':dict(x=62,w=53,door=88,aisle=101),
-    'lounge':dict(x=120,w=194,door=213,aisle=104),
-    'office':dict(x=319,w=52,door=345,aisle=101),
-    'annex':dict(x=375,w=46,door=398,aisle=101),
+    'lounge':dict(x=120,w=187,door=213,aisle=104),
+    'office':dict(x=312,w=52,door=338,aisle=101),
+    'annex':dict(x=368,w=53,door=394,aisle=101),
     'bed':dict(x=5,w=102,door=56,aisle=135,lower=True),
     'deck':dict(x=112,w=202,door=213,aisle=139,lower=True),
     'east':dict(x=319,w=102,door=370,aisle=135,lower=True)}
@@ -25,10 +25,10 @@ LOOK = {
     'gpt':dict(room="studio",desk=88, bed=67, sofa=224, wait=104, lane=126, shelf=91, hair='#2f3550',
                shirt='#10a37f',shade='#076453',light='#62d9b6',quilt=('#317670','#79d0ae','#2a585a'),
                walls=('#32595d','#80604e','#316362','#83d6b0')),
-    'muse':dict(room="office",desk=339, bed=324, sofa=180, wait=321, lane=120, shelf=65, hair='#192f61',
+    'muse':dict(room="office",desk=332, bed=324, sofa=180, wait=314, lane=120, shelf=65, hair='#192f61',
                 shirt='#0866ff',shade='#1447ac',light='#56c9ff',quilt=('#2f61ab','#80bfff','#274a85'),
                 walls=('#33507f','#6a5b68','#2b5294','#8bc3f7')),
-    'gemini':dict(room="annex",desk=398, bed=381, sofa=246, wait=348, lane=126, shelf=91, hair='#372c68',
+    'gemini':dict(room="annex",desk=394, bed=381, sofa=246, wait=367, lane=126, shelf=91, hair='#372c68',
                   shirt='#9981f5',shade='#624cbc',light='#d3b3ff',quilt=('#6b56a6','#c4aefa','#514183'),
                   walls=('#4b4375','#64526a','#51458c','#bda8ef'))}  # walls 依次是墙面、地板、地毯和镶边
 SKIN, INK, PAPER, DARK = "#f3cdb0", "#2b1d22", "#f3e9e4", "#141022"
@@ -124,7 +124,7 @@ def desk_keepsake(R, who, desk, frame=0):
                "W": "#fff2d9", "#": "#241a33", "Y": "#ffdc71", "R": "#ee4562", "B": "#26f3d7", "D": "#b9772f"}
     if who == "claude":  # 橙色木桌上加深狐狸的轮廓
         colours.update(O="#f36925", S="#883023")
-    x = desk + (12 if who in ("claude", "gpt") else 10)
+    x = desk + (10 if who == "muse" else 12)
     moved = MOVES[who][frame - 1] if frame else {}
     for y, row in enumerate(KEEPSAKES[who]):
         for i, mark in enumerate(moved.get(y, row)):
@@ -212,8 +212,8 @@ def paint(lit, asleep, seated, sky, term, fest, layout=decor.DEFAULT, keepsakes=
         R(x,y,w,h,edge),R(x+1,y+1,w-2,h-2,c)
     R(0,0,W,H,wall)
     # 玻璃中庭俯看金丝雀码头
-    plank(120,26,194,84,basewood,seam)
-    R(120,0,194,26,'#76454a')
+    plank(120,26,187,84,basewood,seam)
+    R(120,0,187,26,'#76454a')
     glass={'day':'#71bcd6','night':'#232953','dusk':'#ae6b96'}[sky]
     frame(137,1,152,25,glass)
     for x in range(140,284,7):
@@ -235,7 +235,7 @@ def paint(lit, asleep, seated, sky, term, fest, layout=decor.DEFAULT, keepsakes=
             y=2+round(4*(1-((i%17-8)/8.5)**2))
             R(x,y,2,1,'#4a2f3f')
             if i%4==2:R(x-1,y+1,3,3,('#ffe08a','#ff9c8a','#9fe6c4','#9fd4ff')[i//4%4]+'55'),R(x,y+1,1,2,('#ffe08a','#ff8f7d','#8fe0b8','#8fcbff')[i//4%4])
-    # 两间等大的主书房，秘书室与小型辅助间。
+    # 三间等大的书房和秘书室。
     for who,k in LOOK.items():
         name=k['room']
         room=ROOMS[name]
@@ -255,28 +255,34 @@ def paint(lit, asleep, seated, sky, term, fest, layout=decor.DEFAULT, keepsakes=
             R(x+20,27,31,2,trim)
             lamp(x+17,15)
         elif who=='muse':
-            frame(322,12,19,16,'#fff1cb')
-            R(323,13,17,3,'#ed8571')
+            frame(315,12,19,16,'#fff1cb')
+            R(316,13,17,3,'#ed8571')
             for j in range(3):
-                for i in range(5):R(325+i*3,18+j*3,2,2,carpet if i!=4 else '#d96c56')
+                for i in range(5):R(318+i*3,18+j*3,2,2,carpet if i!=4 else '#d96c56')
             if term=='开课周':  # 月历上圈出这一周的第一天
-                R(327,20,4,4,'#d8333f'),R(328,21,2,2,'#fff1cb')
-            frame(344,12,23,16,'#ae6e56')
+                R(320,20,4,4,'#d8333f'),R(321,21,2,2,'#fff1cb')
+            frame(337,12,23,16,'#ae6e56')
             for i,c in enumerate([amber,'#92deca','#f7c3cc']):
-                R(346+i*6,15+i%2,5,7,c),R(348+i*6,14+i%2,1,2,wood)
+                R(339+i*6,15+i%2,5,7,c),R(341+i*6,14+i%2,1,2,wood)
             if term=='截止周':
-                R(346,14,7,8,'#5c2a3c'),R(345,13,7,8,'#e8404a'),R(346,15,5,1,'#ffd9cf'),R(346,17,4,1,'#ffd9cf'),R(348,12,2,2,'#fff4cf')
-            frame(357,40,12,36,wood)
+                R(339,14,7,8,'#5c2a3c'),R(338,13,7,8,'#e8404a'),R(339,15,5,1,'#ffd9cf'),R(339,17,4,1,'#ffd9cf'),R(341,12,2,2,'#fff4cf')
+            frame(350,40,12,36,wood)
             for j in range(3):
-                R(358,42+j*11,10,9,'#95615b'),R(361,45+j*11,4,2,amber)
-            R(358,37,10,3,'#fff4cf')
-            R(359,35,8,2,'#4a3143')
+                R(351,42+j*11,10,9,'#95615b'),R(354,45+j*11,4,2,amber)
+            R(351,37,10,3,'#fff4cf')
+            R(352,35,8,2,'#4a3143')
         else:
-            frame(382,12,32,16,'#232647')
-            for i in range(14):R(384+i*13%27,14+i*7%12,1,1,'#758bd7')
-            for i in range(21):R(388+i,17+min(i,20-i)//2,1,1,'#7c92cd')
-            for a,b in [(388,17),(398,22),(408,17)]:star(a,b,'#ffe5a0')
-        half=22 if who in ('claude','gpt') else 17 if who=='muse' else 14
+            frame(x+21,12,29,16,'#232647')
+            for i in range(14):R(x+23+i*13%25,14+i*7%12,1,1,'#758bd7')
+            for i in range(19):R(x+26+i,17+min(i,18-i)//2,1,1,'#7c92cd')
+            for a,b in [(x+26,17),(x+35,22),(x+44,17)]:star(a,b,'#ffe5a0')
+            # 架子上一台星球仪，和两边书房的盆栽对着摆
+            R(x+3,28,13,2,wood),R(x+7,26,5,2,trim),R(x+9,24,1,2,amber)
+            R(x+4,16,9,7,'#7d8ff0'),R(x+5,15,7,9,'#7d8ff0'),R(x+5,16,4,3,'#c3ceff'),R(x+6,22,6,2,'#5461b8')
+            for a,b in ((1,21),(4,20),(7,19),(10,18),(13,17)):R(x+a,b,3,1,'#ffe5a0')
+            R(x+20,28,31,1,trim)
+            lamp(x+17,15)
+        half=17 if who=='muse' else 22
         R(d-half,56,2*half,18,'#231a3359')
         frame(d-half,49,2*half,20,'#905443')
         R(d-half+1,50,2*half-2,13,'#d28b60'),R(d-half+1,50,2*half-2,2,'#f3b579')
@@ -330,23 +336,23 @@ def paint(lit, asleep, seated, sky, term, fest, layout=decor.DEFAULT, keepsakes=
     R(194,79,11,5,PAPER),R(199,79,1,5,trim)
     R(218,78,10,7,'#644347'),R(219,79,8,5,'#80a0ab')
     for x in (209,229):R(x,79,4,4,'#ffe6bf'),R(x+1,79,2,1,wood)
-    lamp(133,9),lamp(298,9)
+    lamp(133,9),lamp(291,9)
     # 左侧咖啡站，右侧黑胶柜与窗边绿植
     frame(124,40,31,16,'#a45e47'),R(123,40,33,3,'#ffbb73')
     frame(127,25,22,15,'#39263a'),R(127,25,22,5,'#bc5752')
     for x in (130,141):
         R(x,27,3,2,amber),R(x,31,5,2,'#a29ba7'),R(x,36,5,4,PAPER),R(x+5,37,1,2,PAPER)
     R(128,45,23,1,wood),R(137,50,5,1,amber)
-    frame(279,72,30,20,'#7d4544')
-    R(280,73,28,11,'#c18562'),R(285,74,13,9,'#231c33'),R(283,76,17,5,'#231c33')
-    R(290,77,4,3,'#f08c77'),R(303,75,1,6,PAPER)
-    for x in range(282,307,3):R(x,85,1,5,amber)
+    frame(275,72,30,20,'#7d4544')
+    R(276,73,28,11,'#c18562'),R(281,74,13,9,'#231c33'),R(279,76,17,5,'#231c33')
+    R(286,77,4,3,'#f08c77'),R(299,75,1,6,PAPER)
+    for x in range(278,303,3):R(x,85,1,5,amber)
     ornament(2),ornament(3)
     if term=='假期':  # 收拾好的行李箱
-        R(293,106,17,2,'#20163244')
-        R(298,91,1,5,wood),R(304,91,1,5,wood),R(298,91,7,1,wood)
-        frame(293,95,17,12,'#d98a4e'),R(294,96,15,1,'#f6bb7c'),R(297,96,1,10,'#8a4f41'),R(305,96,1,10,'#8a4f41')
-        R(300,99,4,4,'#8fd0d6'),R(301,100,2,2,'#fff2dd')
+        R(287,106,17,2,'#20163244')
+        R(292,91,1,5,wood),R(298,91,1,5,wood),R(292,91,7,1,wood)
+        frame(287,95,17,12,'#d98a4e'),R(288,96,15,1,'#f6bb7c'),R(291,96,1,10,'#8a4f41'),R(299,96,1,10,'#8a4f41')
+        R(294,99,4,4,'#8fd0d6'),R(295,100,2,2,'#fff2dd')
     if fest=='xmas':
         R(133,99,5,9,wood)
         for y,w in ((71,6),(74,10),(77,14),(81,10),(84,14),(87,18),(91,14),(94,18),(97,22)):
@@ -354,7 +360,7 @@ def paint(lit, asleep, seated, sky, term, fest, layout=decor.DEFAULT, keepsakes=
         star(135,69,amber)
         for x in (124,139):R(x,102,8,6,'#d46761'),R(x+3,102,2,6,amber)
     else:plant(126,86)
-    if 'lounge' not in lit:R(120,26,194,84,'#16132d3e')
+    if 'lounge' not in lit:R(120,26,187,84,'#16132d3e')
     plank(5,110,416,21,basewood,seam)
     R(5,112,416,1,'#d28b63'),R(5,128,416,1,'#d28b63')
     for x in range(11,420,12):R(x,120,2,2,'#b27860')
@@ -367,7 +373,7 @@ def paint(lit, asleep, seated, sky, term, fest, layout=decor.DEFAULT, keepsakes=
         star(x+51,154,amber)
     for x in (107,314):
         R(x,130,5,46,wall),R(x,132,1,39,trim)
-    for x,w in ((58,4),(115,5),(314,5),(371,4)):
+    for x,w in ((58,4),(115,5),(307,5),(364,4)):
         R(x,0,w,111,wall),R(x,5,1,102,trim)
         if fest=='cny':frame(x-2,104,9,10,'#e75545')
     for who,k in LOOK.items():
@@ -407,7 +413,7 @@ def paint(lit, asleep, seated, sky, term, fest, layout=decor.DEFAULT, keepsakes=
     return p
 
 
-DISPLAYS = {"claude": (34, 19), "gpt": (34, 19), "muse": (18, 23), "gemini": (20, 16)}
+DISPLAYS = {"claude": (34, 19), "gpt": (34, 19), "muse": (18, 23), "gemini": (34, 19)}
 
 
 def monitor(kind, tick, who):
@@ -461,7 +467,7 @@ def monitor(kind, tick, who):
                 r(x+2+i%3*4,y+6+i//3*3,2,2,edge if i != t else "#dd664b")
         else:
             for i in range(6):
-                a,b = x+1+i*7%14, y+1+i*3%10
+                a,b = x+2+i*11%26, y+1+i*5%12
                 r(a,b,1,1,PAPER)
                 if t//2 == i:
                     r(a-1,b,3,1,accent)

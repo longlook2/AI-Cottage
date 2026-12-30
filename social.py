@@ -8,6 +8,7 @@ from records import load_save,log,save_json
 from art import ROOMS,LOOK
 from pathlib import Path
 import time
+import abroad
 import hearth
 import promises
 import living
@@ -259,6 +260,8 @@ class Social:
         self.engine=Path(home)/'engine'
         self.memory=hearth.Memory(home)
         self.mode='关闭'
+        self.speech=lambda:'zh'  # 界面语言的代码
+        self.tell=str  # 换成界面语言，见 translations.tr。中文界面原样返回
         self.file=os.path.join(home,'social.json')
         self.last=now
         self.delay=self.rng.randint(18,35)
@@ -342,8 +345,8 @@ class Social:
         w=(1,2.5,4)[n]*self.bonds.weight(duo,kind)*rare[duo[0]]*rare[duo[1]]
         if self.history and set(self.history[0]['cast'])==set(duo):w*=.25
         if len(met)==10 and not any(met):w*=1.5
-        # Claude 和 Codex 平时总有一个在干活，难得都闲着，多凑一起。
-        return w*1.6 if set(duo)=={'claude','gpt'} and n==2 else w
+        # Claude、Codex 和 Gemini 平时总有人在干活，难得两个都闲着，多凑一起。
+        return w*1.6 if 'muse' not in duo and n==2 else w
 
     def begin(self,h,now,kind=None,pair=None,guests=True,recent_event=None,auto=False,plan=None,invite=None,background=False,intent=''):
         if h.scene or any(p.state=="waiting" for p in h.people.values()):
@@ -415,6 +418,9 @@ class Social:
         debt=None if plan or invite or intent or pending or kind!='chat' else hearth.owed(self.history,cast,now,no.marks)
         theatre=getattr(h,'theatre',None)
         show=theatre.pick(now,background) if theatre and kind=='movie' else None
+        code=self.speech()
+        foreign=code!='zh'  # 别的语言用写好的台词，英文可以让模型换个说法
+        if debt and foreign and self.tell(debt['quote'])==debt['quote']:debt=None  # 以前模型写的话没有译文，不引
         echo=None if plan or invite or intent or pending or debt or background or kind!='chat' or self.rng.random()>.15 else self.echoes.pick(cast,now,self.history,self.plans.items)
         for _ in range(8):  # 抽到主人不喜欢的原句就换一段
             topic=''
@@ -440,7 +446,7 @@ class Social:
                     self.rng.choice([k for k in topics.INVITES if k!='movie' or film]),cast)
             else:
                 title,lines,topic=script(kind,cast,self.rng,h.cue,h.weather,now,recent_event,seen,h.days,tired,no,self.told)
-            if show or not no.heard(lines):break
+            if show or not no.heard(lines) and not (foreign and any(self.tell(s)==s for _,s in lines)):break
             echo=None
         h.coffee_queue=None
         h.together=False
@@ -454,6 +460,7 @@ class Social:
         mode=self.mode
         if show and not show.replay:mode,h.scene.reason='关闭','首映'  # 头一遍用写好的台词，重温才让模型现编
         if echo:mode,h.scene.reason='关闭','真发生的事'  # 照实说，不让模型改
+        if foreign and (code not in abroad.WRITES or show or title in hearth.AS_IS or topic.startswith('回忆') or any(self.tell(s)==s for _,s in lines)):mode='关闭'
         if background and mode!='关闭':
             if self.background!='节能' or now<self.next_inference:
                 mode='关闭'
@@ -464,7 +471,12 @@ class Social:
             try:
                 models=hearth.available(self.engine)
                 extra={}
-                if models:
+                if models and foreign:
+                    prompt,rules,read=abroad.scene(code,title,lines)
+                    ask=hearth.Script((topic,prompt,rules,()))
+                    ask.least,ask.heat='4B',.4  # 1.7B 改写不好，会把名字写进话里
+                    h.scene.job=hearth.Job(self.engine,cast,ask,mode,background=background,reader=read,limit=460)
+                elif models:
                     if show:extra=dict(reader=show.read)
                     for _ in range(8):
                         prompt=show.script(cast,plan) if show else hearth.scenario(cast,kind,h.cue,h.weather,now,self.memory,

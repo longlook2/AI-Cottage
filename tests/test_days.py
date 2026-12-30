@@ -37,7 +37,7 @@ class Crowd(Live):
         self.until(lambda: codex.held == "board" and not codex.path, 40)
         self.run_for(2)
         self.assertGreater(abs(muse.x - codex.x), 14)
-        self.until(lambda: hut.house.errand is None and not muse.path and muse.x == 360, 120)
+        self.until(lambda: hut.house.errand is None and not muse.path and muse.x == 353, 120)
 
 
     def test_reader_steps_aside_when_claude_goes_to_the_shelf(self):

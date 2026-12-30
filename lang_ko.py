@@ -22,7 +22,7 @@ Claude 书房|Claude;Codex 书房|Codex;河湾客厅|거실;秘书室|비서실;
 检查接口|확인;打开登录|로그인;申请密钥|키 받기;保存|저장;移除|삭제;待检查|미확인;未配置 API 密钥|키 없음;复制全部|모두 복사;复制本次汇报|보고 복사;打开书架|책장;上一步|뒤로;确认续接|재개;停止派单|중지;复制修订要求|수정 사항 복사;仅选资料|선택 자료
 聚会设置|설정;等待故事开始|이야기를 기다리는 중;上一段|이전;下一段|다음;看现场|현재;生活日志|기록;角色记忆|기억;返回对话|뒤로;自动聚会|모임;离线客串|손님;对白模型|대화 모델;最小化后|최소화 시;改动立刻生效|바로 적용됨;热闹|자주;日常|보통;偶尔|가끔;开|켜짐;关|꺼짐;智能|자동;节能|절전;轻量|가볍게;暂停|멈춤;现场|현재;闲聊|대화;串门|방문;打游戏|게임;看电影|영화;拍合照|사진;都行|아무거나;小屋约定|약속;现在去|지금 시작;取消|취소;清空本页|비우기
 贴上去|붙이기;大家|모두;写给|받는 이;撕掉|떼기;换装|옷차림;好了|완료;起身|일어나기;发型|머리;发色|머리색;上衣|상의;配饰|소품;短发|짧은 머리;长发|긴 머리;丸子头|올림머리;卷发|곱슬;无|없음;眼镜|안경;围巾|목도리;帽子|모자;发言|보내기;拼图|퍼즐;薄荷|민트;相册|앨범;放一本书|책 추가;搜全文|전체 검색;复制|복사;正文|본문;导出 .md|내보내기;改名|이름 변경;删除|삭제;拿去抽问|퀴즈로;存进书架|책장에 저장;提前结束|일찍 끝내기;选多久|시간;看什么|과목;这次看|이번 공부;本周|이번 주;看答案（空格）|답 보기 (Space);先到这里|여기까지;立即备份|지금 백업;打开文件夹|폴더;保存并应用|적용;撤销|되돌리기;恢复默认|초기화;伙伴关系|관계;布置小屋|꾸미기;活动|활동;返回|뒤로;关窗|닫기
-周|주;秘书|비서;辅助|별실;河湾小屋|AI Cottage;Codex 权限审批|Codex 승인;自动审核已结束|자동 검토 완료;离线|오프라인;前台|사용 중;后台|백그라운드;前台使用中|사용 중;后台运行|백그라운드;暂无额度|한도 없음;暂无额度数据|한도 정보 없음;暂无记录|없음;待处理|대기 중;待命|준비;在待命|준비됨;待核实|미확인;状态待核实|미확인;自动审核|자동 검토;自动审核中|자동 검토;时间未定|시간 미정;待更新|갱신 중;手账 ›|일정 ›;日程手账|일정;现在没有会话|세션 없음;刚刚|방금;剩余额度|남은 한도;Codex 周额度用完|Codex 주간 한도 소진;本次启动暂无记录|시작 후 기록 없음;云端状态未知|클라우드 상태 알 수 없음;更新|갱신;小屋|오두막;本地聊天|로컬 대화;动态|소식;约定|약속;聚会|모임;交接|멈춤;AI 小屋|AI Cottage;伦敦时间|런던 시간
+周|주;秘书|비서;辅助|별실;河湾小屋|AI Cottage;Codex 权限审批|Codex 승인;自动审核已结束|자동 검토 완료;离线|오프라인;前台|사용 중;后台|백그라운드;前台使用中|사용 중;后台运行|백그라운드;暂无额度|한도 없음;正在读取用量记录|사용 기록 읽는 중;暂无额度数据|한도 정보 없음;暂无记录|없음;待处理|대기 중;待命|준비;在待命|준비됨;待核实|미확인;状态待核实|미확인;自动审核|자동 검토;自动审核中|자동 검토;时间未定|시간 미정;待更新|갱신 중;手账 ›|일정 ›;日程手账|일정;现在没有会话|세션 없음;刚刚|방금;剩余额度|남은 한도;Codex 周额度用完|Codex 주간 한도 소진;本次启动暂无记录|시작 후 기록 없음;云端状态未知|클라우드 상태 알 수 없음;更新|갱신;小屋|오두막;本地聊天|로컬 대화;动态|소식;约定|약속;聚会|모임;交接|멈춤;AI 小屋|AI Cottage;伦敦时间|런던 시간
 已连接|연결됨;连接中|연결 중;已断开|끊김;未登录|로그아웃됨;连接未知|알 수 없음;心跳过期|신호 없음;正在处理|처리 중;正在回复|답변 중;等你处理|처리 필요;任务完成|완료;回复结束|답변 완료;任务失败|실패;任务取消|취소됨;确认已结束|승인됨;在等你确认|승인 필요;在等你回复|답변 대기;等你回答|답 필요
 晴|맑음;少云|대체로 맑음;多云|구름 조금;阴|흐림;有雾|안개;有雪|눈;雷雨|뇌우;毛毛雨|이슬비;阵雨|소나기;有雨|비;天气未知|날씨 알 수 없음;缓存|저장본;更新中…|갱신 중…;开课周|개강;截止周|마감 주간;假期|방학;平时|학기 중
 课程|수업;日程|일정;学习|공부;截止|마감;复习|복습;明天|내일;后天|모레;昨天|어제;未定日期|날짜 미정;已隐藏标题|제목 숨김;尚未读取日程|일정 읽기 전;未导入|가져오지 않음;快照|스냅숏;读取失败|읽기 실패;进行中|진행 중;马上开始|곧 시작;点开看看   ›|구경하기   ›
@@ -72,18 +72,11 @@ Claude 书房|Claude;Codex 书房|Codex;河湾客厅|거실;秘书室|비서실;
 去设置打开 →|설정에서 켜기 →
 这里没有天气|여기는 날씨 정보 없음
 点小沙发，坐进客厅聊天|작은 소파를 눌러 함께 앉기
-我是 Muse，这里的秘书，带你走一圈。这两张卡片写着 Claude 和 Codex 的状态、剩余额度和重置时间。点一下卡片。|저는 비서 Muse입니다. 안을 안내해 드릴게요. 이 두 카드에는 Claude와 Codex의 상태, 남은 한도, 초기화 시각이 나옵니다. 카드를 눌러 보세요.
-我是 Muse，这里的秘书，带你走一圈。在用 Claude 或 Codex 的话，点「去设置打开」，卡片上就会写状态和额度。不用就按「下一步」。|저는 비서 Muse입니다. 안을 안내해 드릴게요. Claude나 Codex를 쓰신다면 '설정에서 켜기'를 누르세요. 카드에 상태와 한도가 나옵니다. 쓰지 않으면 '다음'을 누르세요.
 点这张小沙发，坐进客厅。可以和大家说话，也能叫他们一起喝咖啡、拼图。|이 작은 소파를 누르면 거실에 앉습니다. 모두와 이야기하거나 커피와 퍼즐을 함께 할 수 있습니다.
-点「河湾生活」，给小屋换配色和摆设，也能看他们四个的关系。|'생활'을 누르면 방의 색과 소품을 바꾸고, 네 친구의 사이도 볼 수 있습니다.
-干活时点「小窗」，小屋会收成一条，放在屏幕角上。|일할 때는 '미니'를 누르세요. 오두막이 얇은 바로 줄어 화면 구석에 놓입니다.
-其他能玩的都在「更多」里。先看「小屋导览」，每样东西在哪、能干什么，都写在上面。|다른 즐길 거리는 모두 '더보기'에 있습니다. 먼저 '안내'를 보세요. 무엇이 어디에 있고 무엇을 할 수 있는지 적혀 있습니다.
-哪边在等你，状态会变红，小人头上冒感叹号，任务栏也会闪。额度剩不到两成，横条变红。|한쪽이 답을 기다리면 상태가 빨갛게 바뀌고, 머리 위에 느낌표가 뜨고, 작업 표시줄도 깜빡입니다. 한도가 20%보다 적게 남으면 막대가 빨개집니다.
-以后想改，点「更多 → 语言 / Language · Setup」。|나중에 바꾸려면 '더보기 → 언어 / Language · Setup'을 누르세요.
+就是这样。真有人等你时，点一下就打开他的程序，要不要批准由你决定。任务栏图标上的数字，是有几个人在等。|잘하셨습니다. 정말로 기다릴 때도 누르면 해당 앱이 열립니다. 승인할지는 직접 정하시면 됩니다. 작업 표시줄 아이콘의 숫자는 기다리는 인원입니다.
+就是这样。真有人等你时，点一下就打开他的程序。想用的话，先在「更多 → 语言 / Language · Setup」里打开状态读取和审批提醒。|잘하셨습니다. 정말로 기다릴 때도 누르면 해당 앱이 열립니다. 쓰시려면 먼저 '더보기 → 언어 / Language · Setup'에서 상태 읽기와 승인 알림을 켜세요.
 你坐下了。在刚打开的窗口里写一句，他们会回你。关掉窗口就是起身。|자리에 앉았습니다. 방금 열린 창에 한마디 쓰면 답해 줍니다. 창을 닫으면 일어납니다.
-点一种配色看效果，拖绿框能换摆设的位置。满意了点「保存并应用」。|색을 누르면 미리 볼 수 있고, 초록 틀을 끌면 소품 자리가 바뀝니다. 마음에 들면 '적용'을 누르세요.
 收好了。点一下这一条就展开，鼠标离开再收回。点「大窗」回来，我接着带你看。|접었습니다. 바를 누르면 펼쳐지고, 마우스가 떠나면 다시 접힙니다. '전체'로 돌아오면 이어서 안내하겠습니다.
-图上的数字对着下面的清单，点一下就能打开。带路到这里，想再看就点「更多 → 重看引导」。|그림의 번호는 아래 목록과 같고, 누르면 열립니다. 안내는 여기까지입니다. 다시 보려면 '더보기 → 안내 다시 보기'를 누르세요.
 跳过引导|안내 건너뛰기
 回大窗|전체로 돌아가기
 打开导览|안내 열기
@@ -255,7 +248,6 @@ Muse 贴了今天的早报|Muse가 오늘의 아침 소식을 붙였어요
 课间留点空，喝杯咖啡，陪猫玩一会儿。|잠깐 쉬며 커피를 마시고 고양이와 놀아요.
 天气每 15 分钟更新|날씨는 15분마다 갱신
 获取失败，5 分钟后重试|갱신 실패, 5분 뒤 재시도
-导入方法见《更新小屋日程》|가져오는 법은 更新小屋日程.md 참고
 房间里的家具和墙上的东西都能点，右键小人有更多。工作和待确认优先。|가구와 벽의 물건을 눌러 보세요. 주민을 오른쪽 클릭하면 더 많은 기능이 있어요. 일이 우선입니다.
 打开小屋对话   ›|대화 열기   ›
 选好人，点活动就开始。三人及以上还可以预约。|사람을 고르고 활동을 누르면 시작합니다. 세 명 이상은 약속도 할 수 있어요.
@@ -514,6 +506,7 @@ Gemini 和 Muse 按量收费，这里按 1 美元 = £0.80 估算。Gemini 有�
 有程序在全屏|전체 화면 프로그램이 있음
 内存不够|메모리 부족
 显卡正忙|GPU가 바쁨
+这种语言要用 4B 模型|이 언어에는 4B 모델이 필요해요
 这句没写好|문장이 잘 안 나왔음
 小屋最小化了|오두막이 최소화됨
 本地模型没回应|로컬 모델이 답하지 않음
@@ -795,7 +788,7 @@ Codex 每周额度用完了，等重置后再聚。|Codex 주간 한도를 다 �
 大家已约好啦，点「约定」就能查看或提前赴约。|약속했어요. '약속'에서 보거나 일찍 시작할 수 있습니다.
 Claude 额度|Claude 한도
 只存在这台电脑上|이 PC에만 저장
-Claude 不在电脑上留额度记录，要照官方页面填一次。打开 Claude 的「设置 → 用量」，或在 Claude Code 里输入 /usage。|Claude는 한도를 PC에 남기지 않아 한 번 옮겨 적어야 합니다. Claude의 '설정 → 사용량'을 열거나 Claude Code에 /usage를 입력하세요.
+装了 Claude 桌面版会自动核对，一般只缺每周重置时间。没装就照官方页面填：打开 Claude 的「设置 → 用量」，或在 Claude Code 里输入 /usage。|Claude 데스크톱 앱이 있으면 자동으로 확인하고, 주간 초기화 시각만 비어 있습니다. 없으면 Claude의 '설정 → 사용량'이나 Claude Code의 /usage 숫자를 옮겨 적으세요.
 已用|사용
 几点重置|초기화 시각
 周几重置|초기화 요일
@@ -913,6 +906,7 @@ RULES = {
     "until {d1}": "{d1}까지",
     "Out ~{r1}": "{r1}쯤 소진",
     "Resets {r1}": "{r1} 초기화",
+    "Resets ~{r1}": "약 {r1} 초기화",
     "{n1:cost|costs} unclear": "비용 {1}건 불명",
     "up to {1} more held": "최대 {1} 추가 확보",
     "up to {1} held": "최대 {1} 확보",
@@ -1122,7 +1116,7 @@ PHRASES = {
     "Quota": "한도",
     "One bar for 5 hours, one for the week: what is left, when it resets, and whether it will last.": "5시간과 주간 막대가 하나씩 있습니다. 남은 양, 초기화 시각, 그때까지 충분한지 알 수 있습니다.",
     "Alerts": "알림",
-    "The taskbar flashes when one is waiting for you. For a sound, look in More.": "답을 기다리면 작업 표시줄이 깜빡입니다. 소리도 원하면 '더보기'에서 켜세요.",
+    "When one is waiting, the taskbar icon shows a number. Click the resident to go to that app.": "답을 기다리면 작업 표시줄 아이콘에 숫자가 나옵니다. 캐릭터를 누르면 해당 앱으로 갑니다.",
     "Writer": "집필",
     "Careful and kind. While you use Claude, this one is busy in the study.": "세심하고 다정합니다. Claude를 쓰는 동안 서재에서 바쁘게 일합니다.",
     "Reviewer": "검토",
@@ -1130,7 +1124,7 @@ PHRASES = {
     "Secretary": "비서",
     "Looks after the calendar, the work plan and the reports. Draws, and hands out nicknames.": "일정, 업무 분담, 보고를 맡습니다. 그림을 그리고 별명 붙이기를 좋아합니다.",
     "On request": "필요할 때",
-    "Loves the stars and has the smallest room. Looks things up only when you ask.": "별 보기를 좋아하고 방이 가장 작습니다. 부탁할 때만 자료를 찾아 줍니다.",
+    "Curious, loves the stars. While you use Gemini, this one is thinking in the study.": "호기심이 많고 별을 좋아합니다. Gemini를 쓰는 동안 서재에서 골똘히 생각합니다.",
     "Sit in the lounge": "거실에 앉기",
     "Click the small sofa and say something. They answer. You can change your hair and clothes too.": "작은 소파를 누르고 말을 걸면 답해 줍니다. 머리와 옷도 바꿀 수 있습니다.",
     "Watch a series": "연속극 보기",
@@ -1157,12 +1151,14 @@ PHRASES = {
     "Saves are packed up every day, and you can back up any time.": "데이터를 매일 자동으로 묶어 두고, 언제든 직접 백업할 수 있습니다.",
     "Things to do together": "함께 즐길 거리",
     "Help while you work": "일할 때의 도움",
-    "See at a glance whether Claude and Codex are busy, waiting for you or free, and how much quota is left. Four pixel residents live here and keep you company.": "Claude와 Codex가 일하는 중인지, 답을 기다리는지, 쉬는지, 한도가 얼마나 남았는지 한눈에 볼 수 있습니다. 픽셀 친구 네 명이 살며 곁에 있어 줍니다.",
-    "Claude keeps no quota record on your PC. Copy the numbers from its usage page once and the cottage estimates from there.": "Claude는 한도 기록을 PC에 남기지 않습니다. 공식 사용량 페이지의 숫자를 한 번 입력하면 그때부터 추정합니다.",
+    "See at a glance whether Claude, Codex and Gemini are busy, waiting for you or free, and how much quota is left. Four pixel residents live here and keep you company.": "Claude, Codex, Gemini가 일하는 중인지, 답을 기다리는지, 쉬는지, 한도가 얼마나 남았는지 한눈에 볼 수 있습니다. 픽셀 친구 네 명이 살며 곁에 있어 줍니다.",
+    "With the Claude desktop app, quota is checked for you. Without it, copy the numbers from its usage page once. The cottage estimates in between.": "Claude 데스크톱 앱이 있으면 한도를 자동으로 확인합니다. 없으면 공식 사용량 페이지의 숫자를 한 번 입력하세요. 그 사이는 추정합니다.",
+    "Turn on its activity and quota in More": "활동과 한도는 ‘더보기’에서 따로 켭니다",
     "Example": "예시",
+    "Gold labels show the default roles for team tasks. Team mode is off by default. Each task needs your approval and may cost money.": "금색 글씨는 팀 협업의 기본 역할입니다. 기본 설정은 꺼짐이며, 작업마다 승인이 필요하고 비용이 들 수 있습니다.",
     "Meet the four residents": "네 명의 친구",
-    "They are made-up characters and normally speak built-in lines, in Chinese, at no cost. With an NVIDIA graphics card you can add a local model so they think up their own.": "네 명은 가상의 인물이며 평소에는 준비된 중국어 대사를 말합니다. 비용은 없습니다. NVIDIA 그래픽 카드가 있으면 로컬 모델을 넣어 스스로 말하게 할 수 있습니다.",
-    "Coming later: a room of your own, friendship levels, gifts, and sleeping, eating and bathing.": "앞으로 추가할 것: 내 방, 호감도, 선물, 잠자기, 식사, 목욕.",
+    "They are made-up characters and normally speak built-in lines, at no cost. With an NVIDIA graphics card you can add a local model so they answer you in their own words.": "네 명은 가상의 인물이며 평소에는 준비된 대사를 말합니다. 비용은 없습니다. NVIDIA 그래픽 카드가 있으면 로컬 모델을 넣어 자기 말로 대답하게 할 수 있습니다.",
+    "You live here too: a room of your own, friendship levels, gifts, and sleeping, eating and bathing.": "당신도 여기 삽니다. 내 방, 호감도, 선물이 있고 잠자기, 식사, 목욕도 할 수 있어요.",
     "Team tasks use your own accounts and quota and may cost money. You see what is sent before you confirm. Everything else is free.": "팀 작업은 내 계정과 한도를 쓰며 비용이 들 수 있습니다. 확인하기 전에 보낼 내용을 보여 줍니다. 다른 기능은 무료입니다.",
     "Choose, then step inside": "고르고 들어가기",
     "No account needed. You can leave all three off and change them later.": "계정 없이 모두 끈 채로 시작해도 됩니다. 나중에 바꿀 수 있어요.",
@@ -1178,9 +1174,12 @@ PHRASES = {
     " and ": "와 ",
     "These three start off. Tick what you want. Saves stay on this device. Team tasks send selected content only after you confirm each job.": "아래 세 가지는 처음에 꺼져 있습니다. 원하는 것만 켜세요. 데이터는 이 기기에 남습니다. 팀 작업은 매번 확인한 뒤 선택한 내용만 보냅니다.",
     "Live weather: sends the fixed coordinates of your city to Open-Meteo": "실시간 날씨: 선택한 도시의 고정 좌표를 Open-Meteo에 보냅니다",
-    "Activity and usage: reads Claude, Codex and Muse records on this PC. Team tasks need it": "활동과 사용량: 이 PC의 Claude, Codex, Muse 기록을 읽습니다. 팀 작업에 필요합니다",
+    "Activity and usage: reads Claude, Codex and Muse records on this PC and checks if Gemini is open. Team tasks need it": "활동과 사용량: 이 PC의 Claude, Codex, Muse 기록을 읽고 Gemini가 열려 있는지도 봅니다. 팀 작업에 필요합니다",
     "Approval alerts: reads desktop approval windows, never clicks": "승인 알림: 화면의 승인 창을 읽기만 하고 누르지 않습니다",
-    "Approval alerts: build the ApprovalWatch helper first": "승인 알림: 먼저 ApprovalWatch 도우미를 만들어야 합니다",
+    "Approval alerts: this source copy lacks the checker": "승인 알림: 이 소스 버전에는 확인 프로그램이 없습니다",
+    "Build it": "만들기",
+    "Building\u2026": "만드는 중…",
+    "Build failed. Use the installer or the portable version.": "만들지 못했습니다. 설치 버전이나 포터블 버전을 사용하세요.",
     "City and time zone": "도시와 시간대",
     "Muse monthly budget £": "Muse 월 예산 £",
     "Ask Claude for 1 revision to fix {n} issue(s).": "Claude에게 수정 1회를 맡겨 고칠 점 {n}개를 처리합니다.",
@@ -1198,7 +1197,7 @@ PHRASES = {
     "Low RAM": "메모리 부족",
     "Now   ": "현재   ",
     "Welcome to AI Cottage": "AI Cottage에 오신 것을 환영합니다",
-    "Start with built-in dialogue, no account required. Stories and dialogue are in Chinese.": "준비된 대화로 바로 시작합니다. 계정은 필요 없습니다. 이야기와 대화는 중국어입니다.",
+    "Start with built-in dialogue, no account required. Stories and dialogue follow your language.": "준비된 대화로 바로 시작합니다. 계정은 필요 없습니다. 이야기와 대화도 고른 언어로 나옵니다.",
     "The view, clock and holidays follow your city. Change it any time.": "풍경, 시각, 명절은 선택한 도시를 따릅니다. 언제든 바꿀 수 있습니다.",
     "Enter the cottage": "오두막에 들어가기",
     "Change these later in More → Language · Setup. Local dialogue and the Muse budget are there too.": "나중에 더보기 → 언어 / Language · Setup에서 바꿀 수 있습니다. 로컬 대화와 Muse 예산도 그곳에 있습니다.",

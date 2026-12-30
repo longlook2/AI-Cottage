@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import app
 import cottage
 import days
 import hearth
@@ -161,8 +162,14 @@ class Moving(Room):
 
     def test_language_button(self):
         hut = self.open(monitor=False)
-        self.assertEqual(hut.language_button["text"], "中 / EN")
+        self.assertEqual(hut.language_button["text"], "切换语言")
+        with patch.object(app.Menu, "tk_popup", autospec=True) as popup:  # 真的点得开，七种都在，点了就换
+            popup.side_effect = lambda menu, *at: (self.assertEqual(menu.index("end"), 6), menu.invoke(1))
+            hut.language_button.invoke()
+        popup.assert_called_once()
+        self.assertEqual(hut.settings["language"], "en")
         hut.speak("ja")
+        self.assertEqual(hut.language_button["text"], "言語")
         self.assertEqual(hut.settings["language"], "ja")
         self.assertIn(tr(hut, "小屋对话"), list(words(hut.root)))
         self.assertNotIn("小屋对话", list(words(hut.root)))

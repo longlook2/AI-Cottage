@@ -6,6 +6,7 @@ from translations import language, snug, tr
 from chat_ui import BG, CARD, GOLD, MINT, SOFT, TEXT
 
 BUTTON, WARN = "#44364c", "#ffad9a"
+EDGE = dict(highlightthickness=1, highlightbackground="#4d3f57", highlightcolor=MINT)  # 能打字的地方有条边，点进去变亮
 # 折行时不拆开的词：英文、带重音的字母、韩文和数字
 WORD = re.compile(r"[A-Za-z0-9\u00c0-\u024f\uac00-\ud7a3][A-Za-z0-9\u00c0-\u024f\uac00-\ud7a3.:%/'’-]*|.")
 
@@ -172,7 +173,7 @@ class Sheet:
         if e is None:
             check = self.top.register(lambda new, piece, at: self.fits(name, limit, new, piece, int(at)))
             e = self.fields[name] = tk.Entry(self.cv, font=self.a.font(14), bg=CARD, fg=TEXT, insertbackground=TEXT, relief="flat", bd=0,
-                                             selectbackground="#5a4a68", disabledbackground=BG, validate="key", validatecommand=(check, "%P", "%S", "%i"))
+                                             selectbackground="#5a4a68", disabledbackground=BG, validate="key", validatecommand=(check, "%P", "%S", "%i"), **EDGE)
             e.insert(0, first[:limit])
             if enter:
                 e.bind("<Return>", lambda _: enter())
@@ -201,7 +202,8 @@ class Sheet:
         if holder is None:
             holder = self.fields[name] = tk.Frame(self.cv, bg=CARD)
             t = holder.body = tk.Text(holder, font=self.a.font(size), bg=CARD, fg=TEXT, insertbackground=TEXT, relief="flat", bd=0, wrap="char",
-                                      padx=px(10), pady=px(8), spacing1=px(2), spacing2=px(3), spacing3=px(3), selectbackground="#5a4a68", undo=not readonly)
+                                      padx=px(10), pady=px(8), spacing1=px(2), spacing2=px(3), spacing3=px(3), selectbackground="#5a4a68", undo=not readonly,
+                                      **({"highlightthickness": 0} if readonly else EDGE))
             self.a.scrollbar(holder, t)
             t.pack(fill="both", expand=True)
             holder.content = None

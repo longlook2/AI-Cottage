@@ -2,7 +2,8 @@
 import os
 import time
 import tkinter as tk
-from translations import tr, Menu, snug
+from tkinter import filedialog, messagebox
+from translations import tr, Menu, language, snug
 import dock
 import pocket
 
@@ -152,7 +153,8 @@ class WharfUI(Album):
             label(x,h*.23,"NOTION" if hint=="Notion" else "NOTION    /    "+hint if self.notice_end<=now and not self.zero and not self.ai_alert and not news else hint,
                   12,MINT if not self.zero and not self.ai_alert else '#ffad9a',True,width=maxw,anchor='e')
             label(x,h*.50,who,15,INK,True,width=maxw,anchor='e')
-            label(x,h*.77,"打开小屋对话   ›" if self.ai_alert else "点开看看   ›" if news else "查看课表与任务   ›",12,SOFT,anchor='e')
+            empty = not (self.agenda.updated or self.agenda.error)
+            label(x,h*.77,"打开小屋对话   ›" if self.ai_alert else "点开看看   ›" if news else "看看怎么导入   ›" if empty else "查看课表与任务   ›",12,SOFT,anchor='e')
             if news:
                 self.banner_targets.append((x-maxw,0,w,h,news[2]))
             if self.ai_alert:
@@ -207,17 +209,15 @@ class WharfUI(Album):
         self.pop(menu,event)
 
     def pop(self,menu,event):
-        try:
-            menu.tk_popup(event.x_root,event.y_root)
-        finally:
-            menu.grab_release()
-            menu.destroy()
-            self.pulse.rest()
+        menu.pop(event.x_root,event.y_root)
+        self.pulse.rest()
 
     person_card,card_shut=None,("",0)
 
     def touch(self,event,who):
         """左键点到人：在等你的直接带你去，在聚会的看现场，其余弹小卡片。"""
+        if self.tour and self.tour.answer(who):
+            return
         if who in self.callers():
             return self.visit(who)
         if self.house.scene and who in self.house.scene.cast:
@@ -291,7 +291,8 @@ class WharfUI(Album):
     def open_journal(self):
         if self.journal and self.journal.winfo_exists():
             self.journal.lift()
-            return
+            return self.toured("journal")
+        self.importing,self.import_note = not self.agenda.updated,""  # 还没导入过，打开就教怎么导入
         top = self.journal = tk.Toplevel(self.root,bg=BG)
         top.title(tr(self,"码头手账 · "+wharf.CITY))
         top.transient(self.root)
@@ -305,18 +306,77 @@ class WharfUI(Album):
         x = max(0,min(self.root.winfo_rootx()+(self.root.winfo_width()-top.winfo_reqwidth())//2,
                     top.winfo_screenwidth()-top.winfo_reqwidth()-20))
         y = max(0,min(self.root.winfo_rooty()+30,top.winfo_screenheight()-top.winfo_reqheight()-90))
-        top.geometry(f"+{x}+{y}")
+        top.geometry(f"+{x}+{self.below(x,y,top.winfo_reqwidth(),top.winfo_reqheight())}")
         self.dark_title(top)
+        self.toured("journal")
+
+    importing,import_note = False,""
+    sample = None  # 引导里练手用的示例日程，练完就没了
+
+    def import_guide(self,cv):
+        """三步把 Notion 的日程放进来：复制说明、选文件、看结果。不联网，也不要密钥。"""
+        px=self.px
+        left,wide=px(20),int(cv["width"])-px(40)
+        def text(x,y,s,size,c,bold=False,width=None):
+            return cv.create_text(x,y,text=tr(self,s),font=self.font(size,bold),fill=c,anchor="nw",width=width or 0)
+        text(left,px(178),"把 Notion 的日程放进来",16,GOLD,True)
+        steps=(("请 AI 整理","把说明发给连好 Notion 的 Claude 或 Codex，它会做出一个 agenda.json 文件。",
+                "已复制" if self.import_note=="copied" else "复制说明",self.copy_recipe),
+               ("选它做好的文件","小屋先检查，没问题才放进来。原来的日程会留一份备份。","选择文件",self.pick_agenda),
+               ("马上就能看到","顶上的横幅和手账一起更新。内容变了，再做一次就好。",None,None))
+        for i,(title,about,word,go) in enumerate(steps):
+            y=px(208+i*70)
+            cv.create_rectangle(left,y,left+wide,y+px(62),fill=PANEL,width=0)
+            cv.create_rectangle(left,y,left+px(3),y+px(62),fill=MINT,width=0)
+            cv.create_rectangle(left+px(15),y+px(17),left+px(43),y+px(45),fill=GOLD,width=0)
+            cv.create_text(left+px(29),y+px(31),text=str(i+1),font=self.font(16,True),fill=BG)
+            room=wide-px(60)
+            if word:
+                b=tk.Button(cv,text=tr(self,word),command=go,bg=MINT,fg=BG,activebackground=GOLD,activeforeground=BG,font=self.font(13,True),
+                            relief="flat",bd=0,highlightthickness=0,padx=px(12),pady=px(5),cursor="hand2")
+                b.place(x=left+wide-px(12)-b.winfo_reqwidth(),y=y+px(31)-b.winfo_reqheight()//2)
+                room-=b.winfo_reqwidth()+px(20)
+            text(left+px(58),y+px(7),title,14,INK,True)
+            text(left+px(58),y+px(27),about,12,SOFT,width=room)
+        failed=self.import_note not in ("","copied")
+        text(left,px(422),self.import_note if failed else "小屋不连接 Notion，也不要密钥，只读你选的这个文件。",12,"#ffad9a" if failed else MINT,width=wide)
+
+    def show_import(self,on=True,note=""):
+        self.importing,self.import_note,self.journal_key=on,note,None
+        self.draw_journal(time.time())
+
+    def copy_recipe(self):
+        self.root.clipboard_clear()
+        self.root.clipboard_append(wharf.recipe(language(self)))
+        self.show_import(note="copied")
+
+    def pick_agenda(self):
+        path=filedialog.askopenfilename(parent=self.journal,title=tr(self,"选它做好的文件"),filetypes=[("agenda.json","*.json")])
+        if not path:
+            return
+        if self.agenda.items and not messagebox.askyesno(tr(self,"导入日程"),tr(self,"用这份替换现在的日程？旧的会留一份备份。"),parent=self.journal):
+            return
+        if wrong:=self.agenda.take(path):
+            return self.show_import(note=wrong)
+        ag=self.agenda
+        self.section="课程日程" if ag.main in ag.events else "待核对" if ag.main in ag.other else "学习任务"
+        self.page=0
+        self.context(time.time())
+        self.facts=self.wharf_key=None
+        if self.data:
+            self.show()
+        self.show_import(False)
+        self.tell("日程已导入")
 
     def draw_journal(self,now):
         top=self.journal
         if not top or not top.winfo_exists():
             return
-        ag,wx,px=self.agenda,self.wx,self.px
+        ag,wx,px=self.sample or self.agenda,self.wx,self.px
         private = self.settings.get("private",False)
         enabled = self.settings.get("weather",False)
         current=wx.current(now) if enabled else None
-        key=(self.house.term,self.section,self.page,ag.mtime,ag.error,int(now//60),wx.busy,wx.error,current,private,enabled)
+        key=(self.house.term,self.section,self.page,ag.mtime,ag.error,int(now//60),wx.busy,wx.error,current,private,enabled,self.importing,self.import_note,self.sample)
         if key == self.journal_key:
             return
         self.journal_key = key
@@ -336,11 +396,12 @@ class WharfUI(Album):
                           activeforeground=BG,cursor="hand2",font=self.font(12,True),command=fn,relief='flat',
                           padx=px(9),pady=px(4),bd=0,highlightthickness=0,state='disabled' if disabled else 'normal')
             btn.place(x=px(x),y=px(y),anchor='w')
+            if txt in ("学习任务","课程日程"):self.lesson(btn,txt,fn)
         def refresh():
             wx.refresh(time.time(),True)
             self.draw_journal(time.time())
         def change(section,page=0):
-            self.section,self.page=section,page
+            self.section,self.page,self.importing=section,page,False
             self.draw_journal(time.time())
         def toggle(setting,prev):
             self.settings[setting]=not prev
@@ -374,11 +435,21 @@ class WharfUI(Album):
         obs=london(current['at']).strftime("%H:%M")+' 时次  ·  ' if current else ""
         label(20,110,(obs+('获取失败，5 分钟后重试' if wx.error else '天气每 15 分钟更新')) if enabled else "仅使用"+wharf.CITY+"时间",12,SOFT)
         for x,section in ((20,"学习任务"),(122,"课程日程"),(224,"待核对")):
-            button(x,150,section,lambda s=section:change(s),self.section==section)
+            button(x,150,section,lambda s=section:change(s),self.section==section and not self.importing)
         button(407,150,"显示标题" if private else "隐藏标题",lambda:toggle("private",private))
         button(508,150,"打开日历 ↗" if self.section=="课程日程" else "本周总览 ↗",
                lambda:open_link("https://calendar.notion.so/" if self.section=="课程日程" else ag.overview),
                disabled=self.section!="课程日程" and not ag.overview)
+        stamp = london(ag.updated).strftime('%Y/%m/%d %H:%M') if ag.updated else '未导入'
+        label(20,491,"这几条是示例，练完自动清掉" if self.sample else ("读取失败 · " if ag.error else "")+"Notion 快照    "+stamp,12,GOLD,width=440)
+        self.import_button=b=tk.Button(cv,text=tr(self,"导入日程"),font=self.font(12,True),
+                                       bg=MINT if self.importing else '#423642',fg=BG if self.importing else INK,activebackground=GOLD,
+                                       activeforeground=BG,cursor="hand2",relief='flat',padx=px(12),pady=px(4),bd=0,highlightthickness=0)
+        b.place(x=w-px(20),y=px(491),anchor="e")
+        self.lesson(b,"导入日程",lambda:self.show_import(not self.importing))
+        label(20,518,"房间里的家具和墙上的东西都能点，右键小人有更多。工作和待确认优先。",12,SOFT)
+        if self.importing:
+            return self.import_guide(cv)
         rows={"学习任务":ag.tasks,"课程日程":ag.events,"待核对":ag.other}[self.section]
         total=max(1,(len(rows)+5)//6)
         self.page=min(self.page,total-1)
@@ -407,6 +478,3 @@ class WharfUI(Album):
         label(22,452,f"{len(rows)} 项    ·    第 {self.page+1} / {total} 页",12,SOFT)
         button(453,452,"上一页",lambda:change(self.section,self.page-1),disabled=self.page==0)
         button(533,452,"下一页",lambda:change(self.section,self.page+1),disabled=self.page>=total-1)
-        stamp = london(ag.updated).strftime('%Y/%m/%d %H:%M') if ag.updated else '未导入'
-        label(20,491,("读取失败 · " if ag.error else "")+"Notion 快照    "+stamp+"    ·    导入方法见《更新小屋日程》",12,GOLD)
-        label(20,518,"房间里的家具和墙上的东西都能点，右键小人有更多。工作和待确认优先。",12,SOFT)

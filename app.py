@@ -10,6 +10,8 @@ import cottage
 import wharf
 import dock
 import doorbell
+import gemini_act
+import gemini_quota
 import hearth
 import keep
 import nook
@@ -32,7 +34,7 @@ BG, PANEL, LINE, INK, SOFT, LOW = "#161624", "#232437", "#393953", "#fff1da", "#
 from banter import NAMES as NAME
 PEOPLE = tuple(NAME)
 COLOR = {"claude": "#e07f58", "gpt": "#0a7d51", "muse": "#5b9dff", "gemini": "#a893f7"}  # 前两个颜色色弱的人也分得清
-TRACK = {"claude": "#4d342c", "gpt": "#1f3b30"}
+TRACK = {"claude": "#4d342c", "gpt": "#1f3b30", "gemini": "#3b3360"}
 DOES = {"idle": "在休息", "waiting": "在等你回复", "offline": "睡着了"}
 TIPS = {"claude": ("点小沙发，坐进客厅聊天", "点猫，它会醒来", "点拼图，看大家一起拼"),
         "gpt": ("「河湾生活」里能布置小屋", "「小屋对话」里看聊天记录", "点小人，看 TA 在做什么")}
@@ -77,12 +79,14 @@ def brief(at, hour=True):
 
 def quota_line(w, now):
     """额度条下面那行字，以及要不要写得醒目些。撑不到重置时，先说哪天用完。"""
+    if w.get("unsure"):  # 桌面版的记录里没有重置时间。每周的填一次就能一直推
+        return ("填一次重置时间 →" if w["span"] == 604800 else "重置时间未知"), False
     if w["reset"] and now > w["reset"]:
         return "已重置，等新数据", False
-    tail = pace(w, now)
+    tail, about = pace(w, now), "约 " if w.get("about") else ""
     if tail.endswith("用完") and tail != "已经用完":
-        return f"{tail} · {brief(w['reset'])} 重置", True
-    return " · ".join(([day_clock(w["reset"]) + " 重置"] if w["reset"] else []) + ([tail] if tail else [])), False
+        return f"{tail} · {about}{brief(w['reset'])} 重置", True
+    return " · ".join(([about + day_clock(w["reset"]) + " 重置"] if w["reset"] else []) + ([tail] if tail else [])), False
 
 
 def pace(w, now):
@@ -152,6 +156,9 @@ def wake_existing():
     return False
 
 
+LOADING = "正在读取用量记录"
+
+
 # ---------- 窗口 ----------
 
 class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
@@ -168,13 +175,13 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         self.home = home
         s = load_save(os.path.join(home, "settings.json"))
         self.settings = {"mini": False, "top": False, "sound": False, "tab": "today",
-                         "pin": False, "fade": 85, "captions": False, **(s if isinstance(s, dict) else {})}
+                         "pin": False, "fade": 85, "captions": False, "gemini_quota": False, **(s if isinstance(s, dict) else {})}
         self.settings.update(cottage.preferences(s))
         self.monitor = self.settings["monitor"]
         self.records = Records(home=home, enabled=self.monitor)
         self.muse = Muse() if self.monitor else None
         wharf.set_city(self.settings["city"])
-        for k in ("mini", "top", "sound", "pin", "captions"):  # 写坏成别的样子，窗口会打不开
+        for k in ("mini", "top", "sound", "pin", "captions", "gemini_quota"):  # 写坏成别的样子，窗口会打不开
             self.settings[k] = self.settings[k] is True
         if '--show-mini' in sys.argv[1:]:
             self.settings["mini"]=True
@@ -186,10 +193,14 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         self.fonts, self.ui, self.views, self.sheet = {}, None, [], Sheet()
         self.data = self.job = self.facts = self.tip = None
         self.preview, self.preview_end, self.waiting = {}, 0, {}
+        self.gemini_quota = gemini_quota.Quota(self.settings["gemini_quota"])
+        self.gemini_done = None  # 反重力版上次做完的时间，第一次读到时不庆祝
         self.last, self.due = time.time(), float("inf")
+        self.loading, self.shown = None, False  # 旧记录读到百分之几；窗口露过面没有
         still = ctypes.c_int(1)
         user32.SystemParametersInfoW(0x1042, 0, ctypes.byref(still), 0)
         self.house = House(still=not still.value)
+        self.house.tell = lambda s: tr(self, s)
         from muse_budget import Budget
         self.budget=Budget(home,self.settings["monthly_gbp"])
         self.team=None  # 仅在手动打开团队窗口时初始化
@@ -206,6 +217,9 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
             self.tour=Tour(self)
         self.build()
         root.protocol("WM_DELETE_WINDOW", self.close)
+        root.bind("<F1>", self.toolbar_toggle, add="+")
+        root.bind("<Escape>", self.toolbar_close, add="+")
+        root.bind("<Button>", self.toolbar_close, add="+")
         root.bind("<Control-k>", self.quick_open, add="+")
         root.bind("<Button>", self.click_away, add="+")
         root.bind("<FocusIn>", self.seen)
@@ -215,12 +229,24 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         root.bind("<Map>",self.restore_life,add="+")
         if '--start-minimized' in sys.argv[1:]:self.shrink()
         self.watch = self.poll_timer = self.muse_timer = None
-        self.quota = SimpleNamespace(a=self, win=None)
+        self.quota, self.gemini_part = SimpleNamespace(a=self, win=None), SimpleNamespace(a=self, win=None)
         self.watch_approvals()
         self.poll()
         self.beat()
         if self.monitor:self.poll_muse()
         self.wharf_poll()
+        self.reveal()
+
+    def reveal(self):
+        """第一幅画面画好了才露面，不先亮出一扇空窗。"""
+        self.shown = True
+        if self.root.state() == "withdrawn":
+            self.root.deiconify()
+            self.root.update_idletasks()
+        if not self.settings["mini"]:
+            self.dark_title()
+        if self.tour:
+            self.tour.draw()
 
     def oops(self, *error):
         """pythonw 没有命令行窗口，出错就记到文件里。"""
@@ -253,8 +279,21 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
 
     # ----- 搭窗口 -----
 
+    toolbar = None
+
+    def toolbar_toggle(self, event=None):
+        if self.toolbar:
+            self.toolbar.toggle()
+            return "break"
+
+    def toolbar_close(self, event=None):
+        if self.toolbar:
+            self.toolbar.close()
+
     def build(self):
         """大窗和小窗共用一个窗口，切换时把里面的东西换掉。"""
+        self.toolbar_close()
+        self.toolbar = None
         root, px, mini = self.root, self.px, self.settings["mini"]
         if self.person_card:
             self.person_card.close()
@@ -267,6 +306,9 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
                 old.destroy()
         self.views, self.facts, self.tip, self.topbar = [], None, None, None
         if bool(root.overrideredirect()) != mini:  # 小窗没有系统边框
+            if self.tour:
+                self.tour.clear()
+                self.tour.shade.hide()
             root.withdraw()
             root.overrideredirect(mini)
         area = (root.winfo_screenwidth(), root.winfo_screenheight())
@@ -309,22 +351,20 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         else:
             v = View(ui, self.house, self.zoom, self.sheet, self.font(13))
             v.cv.place(x=w // 2, y=px(74)+self.band, anchor="n")
-            for room, text in (("study", "Claude 书房"), ("studio","Codex 书房"), ("lounge", "河湾客厅"), ("office", "秘书室"), ("annex","辅助间")):
+            for room, text in (("study", "Claude 书房"), ("studio","Codex 书房"), ("lounge", "河湾客厅"), ("office", "秘书室"), ("annex","Gemini 书房")):
                 v.label(room, tr(self,text), self.scale)
             self.room_clicks(v)
             x, self.top_buttons = w - px(24), {}
-            for text, action in (("小窗", self.toggle_mini), ("更多", self.more), ("河湾生活", self.open_studio), ("团队", self.open_team), ("码头手账", self.open_journal), ("小屋对话", self.open_chat)):
+            for text, action in (("小窗", self.toggle_mini), ("更多", self.more), ("切换语言", self.pick_language), ("河湾生活", self.open_studio), ("团队", self.open_team), ("码头手账", self.open_journal), ("小屋对话", self.open_chat)):
                 b = self.button(text, action)
                 b.place(x=x, y=px(24), anchor="ne")
                 x -= b.winfo_reqwidth() + px(8)
                 self.top_buttons[text] = b
                 if text == "更多":
                     self.more_button = b
-            b = self.button("中 / EN", self.pick_language)
-            b.place(x=x, y=px(24), anchor="ne")
-            x -= b.winfo_reqwidth() + px(8)
-            self.language_button = b
-            for tag, action in (("setup", self.open_setup), ("quota", self.open_quota)):  # 卡片上能点的字
+                elif text == "切换语言":
+                    self.language_button = b
+            for tag, action in (("setup", self.open_setup), ("quota", self.open_quota), ("gemini", self.open_gemini)):  # 卡片上能点的字
                 ui.tag_bind(tag, "<Button-1>", lambda e, go=action: (ui.configure(cursor=""), go()))
                 for event, cursor in (("<Enter>", "hand2"), ("<Leave>", "")):
                     ui.tag_bind(tag, event, lambda e, c=cursor: ui.configure(cursor=c))
@@ -334,6 +374,9 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
                             highlightbackground="#82e1c1", font=self.font(13, True))
             quick.place(x=x, y=px(24), anchor="ne")
             x -= quick.winfo_reqwidth() + px(8)
+            self.top_buttons["快捷入口"] = quick
+            from tour import ToolbarHelp
+            self.toolbar = ToolbarHelp(self)
             self.head = x - px(24)
             self.tabs = {}
             self.step = (w - px(48 + 332)) // 4
@@ -360,14 +403,15 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         root.update_idletasks()
         if mini:
             self.taskbar()
-        if root.state() == "withdrawn":  # 平时展开收回不走这里，免得抢走别的窗口的焦点
+        if self.shown and root.state() == "withdrawn":  # 平时展开收回不走这里，免得抢走别的窗口的焦点
             root.deiconify()
             root.update_idletasks()
         self.building = False
-        if not mini:
-            self.dark_title()
-        if self.tour:
-            self.tour.draw()
+        if self.shown:
+            if not mini:
+                self.dark_title()
+            if self.tour:
+                self.tour.draw()
         if self.data:
             self.show()
             self.beat(once=True)
@@ -433,7 +477,7 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
 
     def keep_place(self):
         if self.settings["mini"]:
-            self.settings["at_bar"] = list(self.bar_at)
+            self.settings["at_bar"], self.settings["bar_size"] = list(self.bar_at), [dock.WIDTH, dock.BAR]
         elif self.root.state() == "normal":
             self.settings["at_full"] = [self.root.winfo_x(), self.root.winfo_y()]
 
@@ -471,6 +515,7 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
             from team_ui import Desk
             self.team=Desk(self)
         self.team.open()
+        self.toured("team")
 
     def watch_approvals(self):
         on = self.settings["approval"] and (cottage.ROOT / "ApprovalWatch.exe").is_file()
@@ -512,6 +557,19 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
             return self.quota.win.lift()
         self.quota.win = Check(self.quota)
 
+    def open_gemini(self):
+        """Gemini 的动作和额度，默认都关着。"""
+        from gemini_ui import Options
+        if self.gemini_part.win and self.gemini_part.win.alive():
+            return self.gemini_part.win.lift()
+        self.gemini_part.win = Options(self.gemini_part)
+
+    def refresh_gemini(self):
+        if self.data:
+            self.read_gemini(time.time())
+            self.facts = None
+            self.show()
+
     def replay(self):
         """重看引导：先看介绍，再跟着走一圈。"""
         from intro import Pages
@@ -523,7 +581,12 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         from tour import Tour
         if self.tour:
             self.tour.stop()
+        if self.settings["mini"]:
+            self.toggle_mini()  # 要指给人看的都在大窗上
         self.tour = Tour(self)
+        if self.data:
+            self.direct()
+            self.show()
         self.tour.draw()
 
     def open_setup(self):
@@ -538,8 +601,6 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
             self.build()
 
         Setup(self.root, self.home, self.settings, changed)
-        if self.tour:
-            self.tour.did("cards")
 
     def move(self):
         """换城市、开关天气：时间、窗景、节日马上跟着变，不用重开。"""
@@ -553,17 +614,13 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         self.context(time.time())
 
     def pick_language(self):
-        """顶栏的「中 / EN」：点一种语言就换。"""
+        """顶栏的「切换语言」：点一种就换。"""
         from translations import LANGUAGES
-        menu, b = Menu(self, tearoff=0), self.language_button
+        menu, b = Menu(self, self.root, tearoff=0, font=self.font(13), bg=PANEL, fg=INK, activebackground="#524059", activeforeground=INK), self.language_button
         now = language(self)
         for code, title in LANGUAGES.items():
             menu.add_command(label=("✓ " if code == now else "    ") + title, command=lambda code=code: self.speak(code))
-        try:
-            menu.tk_popup(b.winfo_rootx(), b.winfo_rooty() + b.winfo_height())
-        finally:
-            menu.grab_release()
-            menu.destroy()
+        self.drop_menu("language", menu, b)
 
     def speak(self, code):
         if code != language(self):
@@ -575,6 +632,7 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
     quick = None
 
     def quick_open(self, event=None):
+        self.toolbar_close()
         if self.person_card:
             self.person_card.close()
         if self.quick:
@@ -583,6 +641,7 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         else:
             from shortcuts import Quick
             self.quick = Quick(self)
+        self.toured("find")
         return "break"
 
     def ui_word(self, name):
@@ -599,9 +658,12 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         menu.add_checkbutton(label="提示音", variable=sound, command=self.toggle_sound)
         menu.add_separator()
         self.nook_menu(menu,look)
+        if self.toolbar:
+            menu.add_command(label="顶栏说明", accelerator="F1", command=self.toolbar_toggle)
         menu.add_command(label="重看引导", command=self.replay)
         if self.monitor:
             menu.add_command(label="填 Claude 额度", command=self.open_quota)
+        menu.add_command(label="Gemini 状态与额度", command=self.open_gemini)
         menu.add_separator()
         menu.add_command(label="奇遇图鉴", command=self.open_album)
         menu.add_command(label="来个随机事件",command=self.manual_moment)
@@ -620,7 +682,7 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
             if who == "gpt":
                 acts.insert(7, ("等你确认", "waiting", "confirm"))
             if who=="gemini":
-                acts=[("前台使用","busy","think"),("去露台观星","idle","stars"),("桌面端未运行","offline","")]
+                acts=[("前台使用","busy","think"),("写文件","busy","write"),("运行命令","busy","run"),("等你回复","waiting","ask"),("去露台观星","idle","stars"),("桌面端未运行","offline","")]
             if who == "muse":
                 acts = [("处理任务", "busy", "tool"), ("撰写回复", "busy", "reply"),
                         ("等你确认", "waiting", "ask"), ("整理便笺", "idle", ""), ("桌面端未运行", "offline", "")]
@@ -631,14 +693,17 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         menu.add_command(label="跟随实际状态", command=lambda: self.act_out(None, "", ""))
         return menu
 
+    def drop_menu(self, name, menu, b):
+        """在按钮下面弹出菜单。弹出来会一直等着，所以带路时先让 Muse 把话说好，让开菜单要占的地方。"""
+        if self.tour:
+            menu.update_idletasks()
+            self.toured(name, (b.winfo_x(), b.winfo_y() + b.winfo_height(), menu.winfo_reqwidth(), menu.winfo_reqheight()))
+            self.root.update_idletasks()
+        menu.pop(b.winfo_rootx(), b.winfo_rooty() + b.winfo_height())
+        self.pulse.rest()
+
     def more(self):
-        menu, b = self.more_menu(), self.more_button
-        try:
-            menu.tk_popup(b.winfo_rootx(), b.winfo_rooty() + b.winfo_height())
-        finally:
-            menu.grab_release()
-            menu.destroy()
-            self.pulse.rest()
+        self.drop_menu("more", self.more_menu(), self.more_button)
 
     def act_out(self, who, state, act):
         if who and self.data and self.data[who]["state"] == "waiting":
@@ -657,6 +722,8 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
 
     def poke(self, event):
         view = self.views[0]
+        if self.tour and self.tour.knock(view.cv.canvasx(event.x) / view.zoom, view.cv.canvasy(event.y) / view.zoom):
+            return
         who = view.hit(event)
         now = time.time()
         if self.house.resident and not self.house.resident.inside and (who is None or getattr(event, "state", 0) & 1):
@@ -764,14 +831,23 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
             return
         self.job, wait = self.job or self.records.refresh(), 2000
         start = time.perf_counter()
-        until = start + 0.012
+        until = start + (0.012 if self.data else 0.15)  # 开窗前多读一会儿，旧记录不多就直接有数字
         try:
             while time.perf_counter() < until:
                 next(self.job)
             wait = min(250, max(10, int((time.perf_counter() - start) * 1000)))  # 电脑忙时一小段也会拖长，同样让一让
+            if self.data is None:
+                self.loading = self.records.progress()
+                self.update()  # 旧记录还多，先进屋再慢慢读
+                wait = 10
+            elif self.loading is not None and (p := self.records.progress()) is not None and p >= self.loading + 4:
+                self.loading = p
+                self.show()
         except StopIteration:
-            self.job = None
+            self.job, late, self.loading = None, self.loading is not None, None
             self.update()
+            if late:
+                gc.collect()
         except Exception:
             self.job = None  # 这一轮作废，下一轮重新读
             raise
@@ -797,35 +873,59 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         # 短回复通常只有几秒，单独跟进两个小日志，无需重扫其他成员。
         try:
             if self.data:
-                prev = self.data.get("muse")
-                if self.read_muse(time.time()):
+                now, prev = time.time(), (self.data.get("muse"), self.data.get("gemini"))
+                if self.read_muse(now) | self.read_gemini(now):
                     self.notify()
-                if prev != self.data["muse"]:
+                if prev != (self.data["muse"], self.data["gemini"]):
                     self.direct()
                     self.show()
         finally:
             self.muse_timer = self.root.after(1600 if self.root.state()=='iconic' else 550, self.poll_muse)
 
-    def gemini_status(self):
-        # 只匹配进程快照与系统前台 PID。不访问 Gemini 账户、窗口文字或对话。
-        ids = getattr(self.records,"gemini_pids",set())
+    def read_gemini(self, now):
+        """反重力版做完一件事，或者停下来问主人，才值得提醒。"""
+        before = self.data.get("gemini") or {}
+        d = self.data["gemini"] = self.gemini_status(now)
+        if d["state"] == "waiting" or d["state"] == "busy" and self.preview.get("gemini", ("",))[0] == "idle":
+            self.preview.pop("gemini", None)
+        last, self.gemini_done = self.gemini_done, max(d["done"], self.gemini_done or 0)
+        finished = last is not None and d["done"] > last and not d["work"]
+        if finished:
+            m = self.house.people["gemini"]
+            m.cheer, m.done = now + 4, now + 60
+        return finished or d["state"] == "waiting" and before.get("state") != "waiting"
+
+    def gemini_status(self, now=None):
+        # 只看进程、前台 PID，和反重力版自己报的动作种类。不访问账户、窗口文字或对话。
+        now = now or time.time()
+        ids = getattr(self.records,"gemini_pids",{})
         pid = ctypes.c_ulong()
         if ids:
             user32.GetWindowThreadProcessId(ctypes.c_void_p(user32.GetForegroundWindow()), ctypes.byref(pid))
         active=pid.value in ids
+        apps=[(app,'前台使用中' if active and ids[pid.value]==app else '后台运行' if app in ids.values() else '未运行') for app in ('反重力','桌面版')]
         state='busy' if active else 'idle' if ids else 'offline'
-        return dict(state=state,doing=('think' if active else '', '前台使用中' if active else '后台运行' if ids else '桌面端未运行'),
-                    since=0,helpers=[],sessions=[],limits=None,online=bool(ids),size=0)
+        doing=('think' if active else '', '前台使用中' if active else '后台运行' if ids else '桌面端未运行')
+        work,act,since,done=gemini_act.sample(now) if '反重力' in ids.values() else ("","",0,0)
+        if work:
+            state,doing=work,(act,DOING[act])
+        elif active and 0<=now-done<4:  # 就算窗口还在前面，也先高兴一下再接着陪着
+            state,doing='idle',('','刚做完')
+        return dict(state=state,doing=doing,work=bool(work),done=done,
+                    since=since,helpers=[],sessions=[],limits=self.gemini_quota.read(now,"反重力" in ids.values(),done) if self.monitor else None,
+                    quota=self.gemini_quota.note,online=bool(ids),size=0,apps=apps)
 
     def update(self):
         """读完一轮，换上新数据。"""
         first, before, self.data = self.data is None, self.data, self.records.view()
-        self.data["gemini"]=self.gemini_status()
-        if self.data["gemini"]["state"]=="busy" and self.preview.get("gemini",("",))[0]=="idle":
-            self.preview.pop("gemini",None)
+        if self.loading is not None:  # 只读了一部分，数字还不准
+            for who in WHO:
+                self.data[who]["limits"] = None
+        self.data["gemini"] = before and before["gemini"]
+        calls = self.read_gemini(time.time())
         if getattr(self, "watch", None):
             self.approvals.overlay(self.data["gpt"], self.watch.sample(), time.time())
-        alert = self.read_muse(time.time()) if hasattr(self, "muse") else False
+        alert = calls | (self.read_muse(time.time()) if hasattr(self, "muse") else False)
         for who in WHO:
             a, b = before and before[who]["state"], self.data[who]["state"]
             if b=="busy" and self.preview.get(who,("",))[0]=="idle":
@@ -866,7 +966,7 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
                     else:
                         self.views[0].say(who, tr(self, f"{self.label({'span': span})}额度重置了"), now + 20)
                     self.notify()
-        for who in WHO:
+        for who in (*WHO, "gemini"):
             for w in (self.data[who]["limits"] or {"windows": []})["windows"]:
                 if w["reset"] and w["reset"] > now:
                     self.waiting[who, w["span"]] = w["reset"], w["used"]
@@ -889,7 +989,7 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
             return ("去" if m.path else "在")+LEISURE[m.routine]
         if state=="offline" and m.held:
             return "离线客串 · "+LEISURE[m.held]
-        if who=="gemini" and who not in self.preview:
+        if who=="gemini" and who not in self.preview and not self.data[who]["work"]:
             return "在休息" if state=="offline" else self.data[who]["doing"][1]
         if who == "muse":
             if who in self.preview:
@@ -907,14 +1007,16 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
 
     def direct(self):
         """把数据变成小人的动作。"""
-        self.house.calling = self.callers()
+        if self.tour:
+            self.tour.pretend()
+        self.house.calling = self.calling()
         self.mark_taskbar()
         self.house.monitor_steps = {}
         for who in PEOPLE:
             state, act = self.state(who)
             if self.team and self.team.actor == who and state == "busy":
                 self.house.monitor_steps[who] = self.team.step
-            elif who == "gemini" and who not in self.preview and state == "busy":
+            elif who == "gemini" and who not in self.preview and state == "busy" and not self.data[who]["work"]:
                 self.house.monitor_steps[who] = "foreground"
             helpers = (2 if act == "help" else 0) if who in self.preview else len(self.data[who]["helpers"])
             self.house.set(who, state, act, helpers, time.time())
@@ -965,7 +1067,7 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
 
     def meter(self, who, w, x, y, width, h, now):
         """剩余额度条。竖线是“匀速用”该剩的位置：条比竖线长，就是用得省。"""
-        px, left = self.px, 100 if now > (w["reset"] or 0) else max(0, 100 - w["used"])
+        px, left = self.px, 100 if w["reset"] and now > w["reset"] else max(0, 100 - w["used"])
         self.box(x, y, width, h, TRACK[who])
         self.box(x, y, round(width * left / 100), h, LOW if left < 20 else COLOR[who])
         if now < (w["reset"] or 0):
@@ -987,7 +1089,7 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         facts += [(len(d["helpers"]), tuple((s["name"], s["state"], s["since"], len(s["helpers"]), s["doing"][1])
                                               for s in d["sessions"])) for d in self.data.values()]
         facts += [self.data["gemini"], self.doing("gemini"),self.data["muse"], tuple(sorted(self.preview.items())), self.data["gpt"].get("review"), self.data["gpt"].get("popup")]
-        facts += [self.records.changed, int(now // 60), s["mini"], s["tab"], bool(self.preview), self.doing("muse"),self.zero]
+        facts += [self.records.changed, int(now // 60), s["mini"], s["tab"], self.loading, bool(self.preview), self.doing("muse"),self.zero]
         facts.extend((self.budget.summary(),self.chat_signature,self.social.diary.version,self.team.badge if self.team else ""))
         if s['mini']:facts.append(self.agenda.headline(now,s.get('private',False)))
         if facts == self.facts:
@@ -1008,7 +1110,7 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         order = sorted(PEOPLE, key=lambda p: self.state(p)[0] != "waiting")
         scene=self.house.scene
         title = tr(self, "河湾小屋") + "  /  " + ("  ·  ".join(self.says(p) for p in order if self.state(p)[0] == "waiting") or
-            (tr(self, promises.label(scene.kind, scene.cast)) + ("   ·   " + scene.title if language(self) == "zh" else "") if scene else
+            (tr(self, promises.label(scene.kind, scene.cast)) + "   ·   " + tr(self, scene.title) if scene else
              "   ".join(self.says(p) for p in order if self.state(p)[0] == "busy") or tr(self, wharf.CITY + "的日常")))
         size = 21 if self.font(21, True).measure(title) <= self.head - px(24) else 17
         self.text(px(24), px(14), title, size, bold=True, width=self.head - px(24))
@@ -1043,7 +1145,14 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
     def last_meeting(self, who):
         """桌面端状态已经写在卡片右上角，这里说说小屋里的事。"""
         e = next((e for e in self.social.history if who in e["cast"] and not e.get("cut")), None)
-        return (e["title"] if language(self) == "zh" else promises.label(e["kind"], e["cast"])) + "  " + brief(e["at"], hour=False) if e else "还没聚过"  # 故事标题只有中文
+        return e["title"] + "  " + brief(e["at"], hour=False) if e else "还没聚过"
+
+    def at_home(self):
+        """Gemini 在小屋里做什么。开着哪个版本、在不在前台，卡片上另写。"""
+        here = self.doing("gemini")
+        if self.data["gemini"]["work"]:
+            return here
+        return here if here != self.data["gemini"]["doing"][1] else "在电脑前" if self.state("gemini")[0] == "busy" else "在休息"
 
     def secretary_card(self, x, y, w, d, state):
         px, accent = self.px, COLOR["muse"]
@@ -1076,23 +1185,20 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         if d["since"] and who not in self.preview:
             label += " · " + lasting(d["since"])
         self.text(x + w, y + px(15), label, 13, LOW if state == "waiting" else SOFT, anchor="ne", width=w - px(78))
-        if who=="gemini":
+        if who=="gemini" and not d["limits"]:
             accent=COLOR[who]
             self.box(x,y+px(46),w,px(40),"#372f58")
             self.box(x,y+px(46),px(3),px(40),accent)
-            self.text(x+px(12),y+px(55),"辅助间",15,accent,True)
-            self.text(x+w-px(10),y+px(57),"观星手记",13,SOFT,anchor="ne")
-            here=self.doing(who)
-            if here==label:here="在休息"  # 右上角已经写了桌面端状态
-            for dy,left,right in ((101,"小屋里",here),(135,"上次聚会",self.last_meeting(who))):
+            self.text(x+px(12),y+px(55),"额度",15,accent,True,width=px(86))
+            room=x+w-px(18)-self.ui.bbox(self.ui.find_all()[-1])[2]
+            ask=d["quota"] in (gemini_quota.OFF,gemini_quota.MISSING,gemini_quota.SIGNED_OUT)
+            self.text(x+w-px(10),y+px(57),tr(self,d["quota"])+(" →" if ask else ""),13,pocket.ACCENT[who] if ask else SOFT,anchor="ne",width=room)
+            if ask:self.ui.addtag_withtag("gemini",self.ui.find_all()[-1])
+            here=self.at_home()
+            for dy,(left,right) in zip((88,109,130,151),(*d["apps"],("小屋里",here),("上次聚会",self.last_meeting(who)))):
                 self.text(x,y+px(dy),left,13,SOFT)
                 self.text(x+w,y+px(dy),right,13,INK,anchor="ne",width=w-px(64))
-            self.box(x,y+px(176),w,px(1),LINE)
-            for i,(key,count) in enumerate((("共同记忆",len(self.social.memory.books[who])),("待赴约",sum(who in p["cast"] for p in self.social.plans.waiting())))):
-                pos=x+i*(w//2)
-                self.text(pos,y+px(185),key,12,SOFT)
-                self.text(pos,y+px(203),str(count),16,accent,True,True)
-            return
+            return self.gemini_foot(x,y,w)
         if who == "muse":
             return self.secretary_card(x, y, w, d, state)
         at, lim = y + px(46), d["limits"]
@@ -1105,11 +1211,25 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
             self.text(x + px(56), at + px(4), "剩余", 12, SOFT)
             self.meter(who, one, x, at + px(26), w, px(8), now)
             tail, urgent = quota_line(one, now)
-            self.text(x, at + px(39), tail, 12, INK if urgent else SOFT, width=w)
+            fill = one.get("unsure") and one["span"] == 604800
+            self.text(x, at + px(39), tail, 12, pocket.ACCENT[who] if fill else INK if urgent else SOFT, width=w)
+            if fill:
+                self.ui.addtag_withtag("quota", self.ui.find_all()[-1])
             at += px(64)
+        if who == "gemini":
+            if len(lim["windows"]) < 2:  # 免费档只有每周额度，空出来的地方说说小屋里的事
+                for dy, left, right in ((8, "小屋里", self.at_home()), (30, "上次聚会", self.last_meeting(who))):
+                    self.text(x, at + px(dy), left, 13, SOFT)
+                    self.text(x + w, at + px(dy), right, 13, INK, anchor="ne", width=w - px(64))
+            return self.gemini_foot(x, y, w)
         if not lim:
-            self.text(x, at, "还没有额度数据", 13, SOFT)
-            if who == "claude":
+            busy = self.loading is not None
+            self.text(x, at, LOADING if busy else "还没有额度数据", 13, SOFT, width=w - px(40) if busy else w)
+            if busy:
+                self.text(x + w, at, f"{self.loading}%", 13, num=True, anchor="ne")
+                self.box(x, at + px(26), w, px(8), TRACK[who])
+                self.box(x, at + px(26), round(w * self.loading / 100), px(8), COLOR[who])
+            elif who == "claude":
                 self.text(x, at + px(22), "照官方用量页填一次就有", 12, SOFT, width=w)
                 self.text(x, at + px(46), "去填写 →", 13, pocket.ACCENT[who], width=w)
                 self.ui.addtag_withtag("quota", self.ui.find_all()[-1])
@@ -1119,7 +1239,15 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         t = self.sums[who]
         for i, (name, key) in enumerate((("今日用量", "today"), ("近 7 天", "week"), ("本月", "month"))):
             self.text(x + round(w * i / 3), y + px(185), name, 12, SOFT)
-            self.text(x + round(w * i / 3), y + px(203), short(t[key]) if t[key] else "–", 15)
+            self.text(x + round(w * i / 3), y + px(203), "…" if self.loading is not None else short(t[key]) if t[key] else "–", 15)
+
+    def gemini_foot(self, x, y, w):
+        px = self.px
+        self.box(x, y + px(176), w, px(1), LINE)
+        for i, (name, count) in enumerate((("共同记忆", len(self.social.memory.books["gemini"])),
+                                           ("待赴约", sum("gemini" in p["cast"] for p in self.social.plans.waiting())))):
+            self.text(x + i * (w // 2), y + px(185), name, 12, SOFT, width=w // 2 - px(6))
+            self.text(x + i * (w // 2), y + px(203), str(count), 16, COLOR["gemini"], True, True)
 
     def welcome_card(self, who, x, y, w):
         """没开用量读取时没有数字可写，就写小屋里能玩什么。"""
@@ -1148,7 +1276,7 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         most = max(1, *(a + b for a, b in zip(*rows)))
         for part in (0, 0.5):
             self.box(x, top + round(high * part), w, 1, LINE)
-        self.text(x, top - px(2), short(most) if most > 1 else "还没有用量", 11, SOFT, anchor="sw")
+        self.text(x, top - px(2), LOADING if self.loading is not None else short(most) if most > 1 else "还没有用量", 11, SOFT, anchor="sw")
         slot, gap = w / n, px(2)
         for i in range(n):
             left, base = x + round(i * slot), top + high
@@ -1182,7 +1310,7 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
 
     def status_label(self, who, d, state):
         if who=="gemini":
-            return "预览" if who in self.preview else d["doing"][1]
+            return "预览" if who in self.preview else WORDS[state] if d["work"] else d["doing"][1]
         if who == "muse":
             if d is self.data[who] and who in self.preview:
                 return "预览"
@@ -1222,7 +1350,7 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
 
     def card_at(self, event):
         """大窗下面那排卡片，点到了谁的。"""
-        if {"setup", "quota"}.intersection(self.ui.gettags("current")):
+        if {"setup", "quota", "gemini"}.intersection(self.ui.gettags("current")):
             return
         i, x = divmod(event.x - self.px(24), self.step)
         if 0 <= i < len(PEOPLE) and x < self.step - self.px(14) and 0 <= event.y - self.cards_top() < self.px(236):
@@ -1340,6 +1468,10 @@ def main():
         if not go:
             return
     os.makedirs(cottage.PROFILE, exist_ok=True)
+    try:
+        gemini_act.refresh()
+    except (OSError, ValueError):
+        pass  # 主人打开窗口时会看到是开是关
     configure = "--configure" in sys.argv
     if configure or not cottage.asked(load_save(os.path.join(cottage.PROFILE, "settings.json"))):
         from onboarding import welcome  # 平时用不到，不加载

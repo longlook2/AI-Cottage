@@ -28,6 +28,8 @@ class ReleaseGuard(unittest.TestCase):
 
 
 class WindowsPackages(unittest.TestCase):
+    setUpClass = classmethod(lambda cls: ReleaseGuard.setUpClass())
+
     def test_windows_package_has_current_version(self):
         import cottage
         from windows import build
@@ -35,6 +37,19 @@ class WindowsPackages(unittest.TestCase):
         compiler_source = (build.ROOT/"windows"/"Setup.cs").read_text(encoding="utf-8")
         self.assertIn('const string Folder = "AI-Cottage-'+cottage.VERSION+'";', compiler_source)
         self.assertIn('AssemblyVersion("'+cottage.VERSION.split("-")[0]+'.0")', compiler_source)
+
+    def test_packages_include_every_module_they_import(self):
+        """源码里能用、装好后却少一个文件，那个按钮就点了没反应。"""
+        import ast
+        import cottage
+        from windows import build
+        ours = {n for n in ReleaseGuard.tool.FIXED if "/" not in n and n.endswith((".py", ".pyw"))}
+        shipped = {n for n in ours if build.shipped(n)}
+        for name in sorted(shipped):
+            for node in ast.walk(ast.parse((cottage.ROOT/name).read_text(encoding="utf-8"))):
+                names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""] if isinstance(node, ast.ImportFrom) else []
+                self.assertLessEqual({n+".py" for n in names} & ours, shipped, name)
+        self.assertIn("ApprovalWatch.cs", build.DOCS)  # build_helper 要用它生成检查程序
 
     def test_ci_checks_the_folder_it_built(self):
         workflow = Path(__file__).resolve().parents[1]/".github/workflows/test.yml"

@@ -13,7 +13,9 @@ import re
 import sys
 import time
 import zlib
+from pathlib import Path
 from cottage import PROFILE, preferences
+import desktop_usage
 from array import array
 from bisect import bisect_left
 from datetime import datetime, timedelta
@@ -162,6 +164,9 @@ def alive(pid, started):
         _k.CloseHandle(handle)
 
 
+GEMINI = {"antigravity.exe": "反重力", "antigravity ide.exe": "反重力", "gemini.exe": "桌面版"}  # 开着哪个，Gemini 都算在线
+
+
 def process_names(muse_pids=None, gemini_pids=None):
     snap = _k.CreateToolhelp32Snapshot(2, 0)
     names = set()
@@ -172,8 +177,8 @@ def process_names(muse_pids=None, gemini_pids=None):
     ok = _k.Process32FirstW(snap, ctypes.byref(entry))
     while ok:
         names.add(entry.exe.lower())
-        if gemini_pids is not None and entry.exe.lower()=="gemini.exe":
-            gemini_pids.add(entry.pid)
+        if gemini_pids is not None and entry.exe.lower() in GEMINI:
+            gemini_pids[entry.pid] = GEMINI[entry.exe.lower()]
         if muse_pids is not None and entry.exe.lower() == "muse.root.exe":
             muse_pids.add(entry.pid)
         ok = _k.Process32NextW(snap, ctypes.byref(entry))
@@ -217,13 +222,15 @@ class Records:
         self.claude, self.codex = claude or claude_home(), codex or codex_home()
         self.history = os.path.join(home, "history.json")
         self.limits_file = os.path.join(home, "limits.json")
+        self.desktop = desktop_usage.Monitor() if enabled and claude is None and Path(home) == PROFILE else None  # 测试和演示不读真的
         self.files = {}  # 路径 -> {"pos": 已读到哪, ...}
         self.slots = {w: {} for w in WHO}  # {格子编号: [新输入, 输出, 缓存, 回复次数, 折算量]}
         self.seen = array("Q")  # 已计入的回复编号，从小到大
         self.recent = []  # 最近 6 小时 Claude 每次用量 (时间, 折算量)，估算额度要精确到秒
         self.listed = self.looked = self.saved = 0
+        self.ready, self.todo, self.got = not enabled, 0, 0  # 开窗后有没有完整读过一遍，要读多少字节，读了多少
         self.running = False
-        self.gemini_pids = set()
+        self.gemini_pids = {}  # 进程号 → 反重力还是桌面版
         self.muse_pids = set()
         self.changed = 0  # 用量每变一次加一，界面据此决定要不要重画
         self.dirty = False
@@ -449,6 +456,9 @@ class Records:
         now = time.time()
         if not self.enabled:return
         self.live = self.claude_sessions()
+        if not self.ready:  # 先看谁开着，画面不用等旧记录读完
+            self.look(now)
+            yield
         ids = {s["id"] for s in self.live}
         known = {self.session_of(p) for p in self.files}
         if now - self.listed > LIST_EVERY or (ids - known and now - self.listed > 3):
@@ -457,10 +467,14 @@ class Records:
             for path in [p for p in self.files if p not in found]:
                 del self.files[path]  # 文件被清理了；已经累加的用量还在
                 self.dirty = True
+            if not self.ready:
+                self.todo = sum(max(0, size - self.files.get(p, {}).get("pos", 0)) for p, (size, _) in found.items())
             for path, (size, changed) in found.items():
                 rec = self.files.get(path)
                 if rec is None or size != rec["pos"]:
+                    left = max(0, size - (rec["pos"] if rec else 0))
                     yield from self.read(path)
+                    self.got += left
                 if path in self.files:
                     self.files[path]["changed"] = changed
             self.prune()
@@ -472,13 +486,20 @@ class Records:
             if rec and "act" not in rec:
                 self.catch_up(rec)
         if now - self.looked > 5:
-            self.muse_pids = set()
-            gemini = set()
-            self.running = bool(process_names(self.muse_pids,gemini) & {"chatgpt.exe", "codex.exe"})
-            self.gemini_pids = gemini
-            self.looked = now
+            self.look(now)
+        self.ready = True
         if self.dirty and now - self.saved > 300:
             self.save()
+
+    def look(self, now):
+        """哪些程序开着。"""
+        self.muse_pids, gemini = set(), {}
+        self.running = bool(process_names(self.muse_pids, gemini) & {"chatgpt.exe", "codex.exe"})
+        self.gemini_pids, self.looked = gemini, now
+
+    def progress(self):
+        """第一遍读到百分之几。读完了是 None。"""
+        return None if self.ready else min(99, 100 * self.got // max(1, self.todo))
 
     def read(self, path):
         try:
@@ -590,7 +611,7 @@ class Records:
         out["gpt"]["installed"] = os.path.isdir(self.codex)
         return out
 
-    # ----- Claude 额度：本机没有记录，从上次核对的数往后估算 -----
+    # ----- Claude 额度：从桌面版的记录或手动填的数往后估算 -----
 
     def cost(self, since, until):
         """这段时间 Claude 的折算量。6 小时以内精确到秒，更早的按 10 分钟一格。"""
@@ -609,6 +630,22 @@ class Records:
             return self.settle(pairs, RATE[span])
         used, spent = sum(p[0] for p in pairs), sum(p[1] for p in pairs)
         return used / spent if used >= 10 and spent > 0 else RATE[span]
+
+    def pace(self, span, rows):
+        """桌面版记录里一段段只涨不跌的，和同一段时间的本机用量比。不同套餐差很多倍，默认比例只是起点。"""
+        col, gap, runs = (1, 3600, []) if span == 18000 else (2, 2 * 86400, [])
+        for a, b in zip(rows, rows[1:]):
+            if b[col] < a[col] or b[0] - a[0] > gap or col == 1 and not a[col]:  # 重置过，或隔太久说不准
+                runs.append(None)
+            elif runs and runs[-1]:
+                runs[-1] = runs[-1][0], b
+            else:
+                runs.append((a, b))
+        pairs = [(b[col] - a[col], self.cost(a[0], b[0])) for a, b in filter(None, runs)]
+        used, spent = sum(p[0] for p in pairs if p[1]), sum(p[1] for p in pairs)
+        if used < 10 or not spent:
+            return None
+        return min(25, max(1 / 25, used / spent / RATE[span])) * RATE[span]
 
     @staticmethod
     def settle(pairs, base):
@@ -631,24 +668,65 @@ class Records:
                 kept = [o[1:] for o in odd]
         return (sum(k[0] for k in kept) + 10) / (sum(k[1] for k in kept) + 10 / base)
 
+    def five_start(self, at, anchors):
+        """at 那一刻正在走的 5 小时窗口从哪开始：上一个窗口过完以后，第一次用的那格。没在走就是 None。"""
+        free = max((t for t in anchors if t <= at), default=0)  # 这时肯定没有窗口在走
+        start = None
+        for k in sorted(k for k, v in self.slots["claude"].items() if v[COST] and (k + 1) * SLOT > free and k * SLOT <= at):
+            if start is None or k * SLOT >= start + 18000:
+                start = max(k * SLOT, free)
+        return start if start is not None and at < start + 18000 else None
+
+    def sampled(self, rows, checks):
+        """桌面版最近一次记录，补上推得出来的重置时间：{窗口: (已用, 重置时间, 知不知道, 是不是推的)}。"""
+        at, five, week = rows[-1]
+        known = {span: [c[span][1] for _, c in checks if c.get(span) and c[span][1]] for span in (18000, 604800)}
+        reset = known[604800][-1] if known[604800] else None
+        while reset and reset <= at:  # 每周重置的钟点不变，填过一次就能一直往后推
+            reset += 604800
+        out = {604800: (week, reset, bool(reset), False)}
+        if not five:
+            out[18000] = 0, at, True, False  # 没在走，从下一次使用开始计时
+        else:
+            running = [r for r in known[18000] if at < r <= at + 18000]
+            start = self.five_start(at, [*known[18000], *(t for t, u, _ in rows if not u)])
+            end = running[-1] if running else start and start + 18000
+            out[18000] = five, end or at + 18000, bool(end), not running
+        return {span: out[span] for span in (18000, 604800)}
+
     def claude_limits(self):
         d, now = load_json(self.limits_file), time.time()
         try:
             checks = [(stamp(c["takenAt"]), {18000 if "5" in w["label"] else 604800: (w["used"], stamp(w["resetsAt"]), w.get("spent"))
-                                             for w in c["windows"]}) for c in [*d.get("past", ()), d]]
+                                             for w in c["windows"]}) for c in [*d.get("past", ()), d]] if d else []
         except (TypeError, KeyError, ValueError, AttributeError):
+            checks = []
+        rows = self.desktop.read(now) if self.desktop else []
+        if rows and (not checks or rows[-1][0] > checks[-1][0]):
+            at, last = rows[-1][0], self.sampled(rows, checks)
+        elif checks:
+            at, last = checks[-1][0], {span: (used, reset, True, False) for span, (used, reset, _) in checks[-1][1].items()}
+        else:
             return None
-        at, last = checks[-1]
         windows = []
-        for span, (used, reset, _) in last.items():
+        for span, (used, reset, sure, about) in last.items():
+            if not sure and now - at >= span:  # 早就重置过了
+                if span == 604800:
+                    continue
+                sure = True
             start = at
             while reset and now > reset:  # 重置过了：每周的接着算，5 小时的从下一次使用开始计时
                 begin = reset if span == 604800 else min(
                     (max(k * SLOT, reset) for k, v in self.slots["claude"].items() if (k + 1) * SLOT > reset and v[COST]), default=None)
-                start, used, reset = begin, 0, begin and begin + span
-            if reset:
-                used = min(100, used + self.rate(span, checks) * self.cost(start, now))
-            windows.append({"span": span, "used": round(used), "reset": reset, "guess": now - at > 60})
+                start, used, reset, about = begin, 0, begin and begin + span, span == 18000
+            if reset or not sure:
+                used = min(100, used + (self.pace(span, rows) or self.rate(span, checks)) * self.cost(start, now))
+            window = {"span": span, "used": round(used), "reset": reset if sure else None, "guess": now - at > 60}
+            if not sure:
+                window["unsure"] = True
+            elif about and reset:  # 网页和手机上先用了的话，真正的重置会更早
+                window["about"] = True
+            windows.append(window)
         return {"at": at, "windows": windows}
 
     def check_limits(self, numbers):

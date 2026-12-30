@@ -89,7 +89,7 @@ def stage(got):
 
 class Crafts(Part):
     key, label = "crafts", "共同作品"
-    spots = (("puzzle", 191, 76, 17, 10, "一起拼的拼图"), ("mint", 260, 12, 14, 14, "窗台的薄荷"), ("photos", 304, 2, 10, 23, "相册"))
+    spots = (("puzzle", 191, 76, 17, 10, "一起拼的拼图"), ("mint", 260, 12, 14, 14, "窗台的薄荷"), ("photos", 297, 2, 10, 23, "相册"))
 
     def __init__(self, app):
         super().__init__(app)
@@ -273,10 +273,10 @@ class Crafts(Part):
                ("mint", (age, thirsty), lambda: pics.mint(age, thirsty), 262, 13, "lounge")]
         if self.photos:
             p = self.photos[-1]
-            out.append(("photo", (tuple(p["cast"]), p["sky"]), lambda: pics.small_photo(p["cast"], p["sky"]), 304, 3, "lounge"))
+            out.append(("photo", (tuple(p["cast"]), p["sky"]), lambda: pics.small_photo(p["cast"], p["sky"]), 297, 3, "lounge"))
         done = self.board()[0] - 1
         if done >= 0:
-            out.append(("poster", done % len(pics.PICTURES), lambda: pics.small_puzzle(done), 304, 14, "lounge"))
+            out.append(("poster", done % len(pics.PICTURES), lambda: pics.small_puzzle(done), 297, 14, "lounge"))
         return out
 
     def news(self, now):

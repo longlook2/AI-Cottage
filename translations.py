@@ -2,10 +2,11 @@
 import importlib
 import re
 import tkinter as tk
-from functools import lru_cache
+from functools import cached_property, lru_cache
 
 import windows_en
 import home_words
+import story
 
 EN = {}
 for row in """
@@ -128,18 +129,11 @@ Windows 无法保护或解锁记录，请检查当前账户。|Windows cannot lo
 去设置打开 →|Turn on in Setup →
 这里没有天气|No weather here
 点小沙发，坐进客厅聊天|Click the small sofa to join in
-我是 Muse，这里的秘书，带你走一圈。这两张卡片写着 Claude 和 Codex 的状态、剩余额度和重置时间。点一下卡片。|I'm Muse, the secretary here. Let me show you around. These two cards show what Claude and Codex are doing, how much quota is left and when it resets. Click a card.
-我是 Muse，这里的秘书，带你走一圈。在用 Claude 或 Codex 的话，点「去设置打开」，卡片上就会写状态和额度。不用就按「下一步」。|I'm Muse, the secretary here. Let me show you around. If you use Claude or Codex, click Turn on in Setup and these cards will show their status and quota. If not, choose Next.
 点这张小沙发，坐进客厅。可以和大家说话，也能叫他们一起喝咖啡、拼图。|Click this small sofa to sit in the lounge. You can talk with everyone, or ask them for coffee or a puzzle.
-点「河湾生活」，给小屋换配色和摆设，也能看他们四个的关系。|Click Life to change the colors and furnishings, and to see how the four get on.
-干活时点「小窗」，小屋会收成一条，放在屏幕角上。|While you work, click Mini. The cottage folds into a bar in the corner of your screen.
-其他能玩的都在「更多」里。先看「小屋导览」，每样东西在哪、能干什么，都写在上面。|Everything else is under More. Start with the Guide. It shows where each thing is and what it does.
-哪边在等你，状态会变红，小人头上冒感叹号，任务栏也会闪。额度剩不到两成，横条变红。|When one of them is waiting for you, its status turns red, an exclamation mark appears over the resident and the taskbar flashes. A bar turns red when less than 20% is left.
-以后想改，点「更多 → 语言 / Language · Setup」。|To change this later, go to More → 语言 / Language · Setup.
+就是这样。真有人等你时，点一下就打开他的程序，要不要批准由你决定。任务栏图标上的数字，是有几个人在等。|That's it. When someone really is waiting, one click opens their app. You decide what to approve there. The number on the taskbar icon is how many are waiting.
+就是这样。真有人等你时，点一下就打开他的程序。想用的话，先在「更多 → 语言 / Language · Setup」里打开状态读取和审批提醒。|That's it. When someone really is waiting, one click opens their app. To use this, first turn on activity and approval alerts in More → 语言 / Language · Setup.
 你坐下了。在刚打开的窗口里写一句，他们会回你。关掉窗口就是起身。|You're sitting down. Type a line in the window that just opened and they will answer. Close the window to get up.
-点一种配色看效果，拖绿框能换摆设的位置。满意了点「保存并应用」。|Click a color set to preview it, or drag a green frame to move a piece. Choose Apply to keep it.
 收好了。点一下这一条就展开，鼠标离开再收回。点「大窗」回来，我接着带你看。|Folded. Click the bar to open it. It folds again when the mouse leaves. Choose Full to come back and I'll carry on.
-图上的数字对着下面的清单，点一下就能打开。带路到这里，想再看就点「更多 → 重看引导」。|The numbers on the picture match the list below. Click either one to open it. That's the tour. To see it again, go to More → Replay intro.
 跳过引导|Skip tour
 回大窗|Back to Full
 打开导览|Open the Guide
@@ -243,7 +237,6 @@ Muse 贴了今天的早报|Muse posted today's briefing
 课间留点空，喝杯咖啡，陪猫玩一会儿。|Take a break, have a coffee, play with the cat.
 天气每 15 分钟更新|Weather updates every 15 minutes
 获取失败，5 分钟后重试|Update failed, retrying in 5 minutes
-导入方法见《更新小屋日程》|see 更新小屋日程.md to import
 房间里的家具和墙上的东西都能点，右键小人有更多。工作和待确认优先。|Click the furniture and wall items. Right-click a resident for more. Work comes first.
 打开小屋对话   ›|Open chat   ›
 选好人，点活动就开始。三人及以上还可以预约。|Pick people, then an activity. Three or more can also plan ahead.
@@ -318,7 +311,7 @@ Gemini 和 Muse 按量收费，这里按 1 美元 = £0.80 估算。Gemini 有�
     EN.update([row.split("|", 1)])
 
 for row in """
-周|Wk;秘书|Aide;辅助|Nook;河湾小屋|AI Cottage;Codex 权限审批|Codex approval;自动审核已结束|Auto review done;离线|Offline;前台|In use;后台|Background;前台使用中|In use;后台运行|Background;暂无额度|No quota;暂无额度数据|No quota data yet;暂无记录|None;待处理|Waiting;待命|Ready;在待命|Ready;待核实|Unverified;状态待核实|Unverified;自动审核|Auto review;自动审核中|Auto review;时间未定|No time;待更新|Updating;手账 ›|Plan ›;日程手账|Planner;现在没有会话|No sessions;刚刚|just now;剩余额度|quota left;Codex 周额度用完|Codex weekly quota used up;本次启动暂无记录|Nothing since start;云端状态未知|Cloud state unknown;更新|updated;小屋|Cottage;本地聊天|Local chat;动态|News;约定|Plan;聚会|Meetup;交接|Paused;奇遇|Finds;AI 小屋|AI Cottage;伦敦时间|London time
+周|Wk;秘书|Aide;辅助|Nook;河湾小屋|AI Cottage;Codex 权限审批|Codex approval;自动审核已结束|Auto review done;离线|Offline;前台|In use;后台|Background;前台使用中|In use;后台运行|Background;暂无额度|No quota;正在读取用量记录|Reading usage records;暂无额度数据|No quota data yet;暂无记录|None;待处理|Waiting;待命|Ready;在待命|Ready;待核实|Unverified;状态待核实|Unverified;自动审核|Auto review;自动审核中|Auto review;时间未定|No time;待更新|Updating;手账 ›|Plan ›;日程手账|Planner;现在没有会话|No sessions;刚刚|just now;剩余额度|quota left;Codex 周额度用完|Codex weekly quota used up;本次启动暂无记录|Nothing since start;云端状态未知|Cloud state unknown;更新|updated;小屋|Cottage;本地聊天|Local chat;动态|News;约定|Plan;聚会|Meetup;交接|Paused;奇遇|Finds;AI 小屋|AI Cottage;伦敦时间|London time
 已连接|Connected;连接中|Connecting;已断开|Disconnected;未登录|Signed out;连接未知|Unknown;心跳过期|No signal;正在处理|Working;正在回复|Replying;等你处理|Needs you;任务完成|Done;回复结束|Replied;任务失败|Failed;任务取消|Cancelled;确认已结束|Approved;在等你确认|Needs approval;在等你回复|Waiting for you;等你回答|Needs an answer
 晴|Clear;少云|Mostly clear;多云|Partly cloudy;阴|Overcast;有雾|Fog;有雪|Snow;雷雨|Thunderstorm;毛毛雨|Drizzle;阵雨|Showers;有雨|Rain;天气未知|Unknown weather;缓存|cached;更新中…|Updating…;开课周|Term starts;截止周|Deadline week;假期|Holiday;平时|Term
 课程|Class;日程|Event;学习|Study;截止|Due;复习|Review;今天|Today;明天|Tomorrow;后天|In 2 days;昨天|Yest.;未定日期|No date;已隐藏标题|Title hidden;尚未读取日程|Schedule not read;未导入|not imported;快照|snapshot;读取失败|Read failed;进行中|Now;马上开始|starting now;点开看看   ›|Take a look   ›
@@ -466,11 +459,12 @@ RULES = [(Rule(a), b) for a, b in (*windows_en.RULES,  # 写得更细，先认
     (r"(\d+) 点", "{1}:00"),
     (r"(\d+)时", "{1}h"),
     (r"(\d\d[:/]\d\d)起", "{1}"),
-    (r"重置 (\d\d:\d\d)", "at {1}"),
+    (r"重置 (≈?\d\d:\d\d)", "at {1}"),
     (r"(\d\d:\d\d) 结束", "until {1}"),
     (r"(\d\d:\d\d) 开始", "since {1}"),
     (r"到(\d+月\d+日)", "until {d1}"),
     (r"约 ?(.+?) ?用完", "Out ~{r1}"),
+    (r"约 (.+) 重置", "Resets ~{r1}"),
     (r"(.+) 重置", "Resets {r1}"),
     (r"((?:今天|明天|后天|昨天|\d+月\d+日)[\d:– ]*)", "{D1}"),
     (r"约 (\d+%|£[\d.]+)", "~{1}"),
@@ -542,6 +536,9 @@ ENGLISH = {b for _, b in windows_en.RULES if re.search("[A-Za-z]{2}", re.sub(r"\
 SLOT = re.compile(r"\{([a-zA-Z]?)(\d)(?::([^}]*))?\}")
 
 
+DOING = re.compile("[在去][^，。！？～…]+")  # 卡片上的「在写便条」是状态，不是说出口的「在写便条。」
+
+
 class Pack:
     """一种语言。别的语言放在 lang_<代码>.py，没写到的条目用英文补上。"""
     words, acts, rules, phrases = EN, ACTS, {}, {}
@@ -550,6 +547,18 @@ class Pack:
     units = (1e9, "B"), (1e6, "M"), (1e3, "K")
     comma, space, marks, font = ", ", " ", "“”", "Microsoft YaHei UI"
     speech = "英文"  # 写进团队任务，告诉模型用什么语言交稿
+    code = "en"
+    tale = cached_property(lambda self: story.Tale(self, self.code))  # 故事和对白，头一次用到才读
+
+    @cached_property
+    def fresh(self):
+        """本地模型给写好的台词换的说法：{中文原句: 新说法}。只在这次打开时有效，不存盘。"""
+        return {}
+
+    def reword(self, said, lines):
+        """lines 是这一段的全部原句，没换的那几句用回译文。"""
+        keep = {k: v for k, v in list(self.fresh.items())[-200:] if k not in lines}
+        self.fresh = {**keep, **said}
 
     def day(self, text, short=False):
         """今天 10:00 -> today 10:00，1月3日 -> 3 Jan。"""
@@ -594,11 +603,14 @@ class Pack:
 
     @lru_cache(4096)
     def translate(self, text):
-        """先认整句，再认句式，最后按分隔符拆开。认不出的原样留下：剧情、台词和你自己写的标题都不改。"""
+        """先认整句，再认句式，最后按分隔符拆开。认不出的原样留下：模型现写的台词和你自己写的标题都不改。"""
         if text in self.words or not CJK.search(text):
             return self.words.get(text, text)
         if extra := home_words.dynamic(text, self.words):
             return extra
+        doing = DOING.fullmatch(text)  # 状态先按卡片上的短写法认
+        if not doing and (said := self.tale.say(text)):
+            return said
         for rules, cuts in ((WHOLE, PARTS), (RULES, ())):
             for pattern, template in rules:
                 if m := pattern.fullmatch(text):
@@ -616,7 +628,7 @@ class Pack:
             done = [self.translate(s) for s in said]
             if all(a != b for a, b in zip(said, done)):
                 return self.space.join(done)
-        return text
+        return doing and self.tale.say(text) or text
 
 
 def table(text):
@@ -638,6 +650,7 @@ def pack(code):
             own.words = {**home_words.labels(code), **EN}
         return own
     own = importlib.import_module("lang_" + code).Pack()
+    own.code = code
     own.words, own.acts = {**home_words.labels(code), **EN, **own.words}, {**ACTS, **own.acts}
     return own
 
@@ -654,7 +667,16 @@ def english(text):
 
 def tr(app, value):
     code = language(app)
-    return pack(code).translate(value) if isinstance(value, str) and code != "zh" else value
+    if not isinstance(value, str) or code == "zh":
+        return value
+    own = pack(code)
+    return own.fresh.get(value) or own.translate(value)
+
+
+def quoted(app, quote):
+    """谁说了哪句：[谁, 话]。冒号按界面语言。"""
+    from banter import NAMES
+    return NAMES[quote[0]] + ("：" if language(app) in ("zh", "ja") else ": ") + tr(app, quote[1])
 
 
 def phrase(code, text, **slots):
@@ -688,6 +710,16 @@ def snug(app, text, width, font, size):
     return font(size)
 
 
+def flow(app, cv, item, font, size, high):
+    """画布上的长句折行后不超过 high 高，放不下就缩字号。中文界面不动。"""
+    if language(app) != "zh":
+        least = max(9, round(size * .7))
+        while size > least and (box := cv.bbox(item)) and box[3] - box[1] > high:
+            size -= 1
+            cv.itemconfigure(item, font=font(size))
+    return item
+
+
 class Menu(tk.Menu):
     def __init__(self, app, parent, **options):
         self.app = app
@@ -698,3 +730,11 @@ class Menu(tk.Menu):
         if "label" in kw:
             kw["label"] = tr(self.app, kw["label"])
         return super().add(itemType, kw)
+
+    def pop(self, x, y):
+        """弹出来，等主人选完。Windows 先收起菜单，过一会儿才送来选了哪项，所以不能马上销毁，不然点什么都没反应。"""
+        try:
+            self.tk_popup(x, y)
+        finally:
+            self.grab_release()
+            self.after(1000, self.destroy)

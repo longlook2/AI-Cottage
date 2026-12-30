@@ -142,4 +142,4 @@ class Living(unittest.TestCase):
         self.h.still=True
         self.h.tick(START,1)
         p=self.h.people['gpt']
-        self.assertEqual((p.x,p.y,p.routine),(294,64,'feed'))
+        self.assertEqual((p.x,p.y,p.routine),(292,64,'feed'))

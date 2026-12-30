@@ -53,6 +53,13 @@ ISSUE = re.compile(r'待核实|尚未核实|尚需核实|无法核实|有待查�
 SOURCE = re.compile(r'(?<![A-Za-z])S\s?(\d{1,6})(?!\d)')
 
 
+SIDES = {  # 外文交稿时，双方和分歧各自的说法
+    '正方': r'\bpros?\b|in favou?r|case for|affirmative|supporter|賛成|찬성|a favor|camp pour|défenseur|dafür|befürwort',
+    '反方': r'\bcons?\b|\bkontra\b|\bcontra\b|against|opponent|反対|반대|en contra|camp contre|\bcontre\b|dagegen|gegner',
+    '证据': r'evidence|sources?\b|証拠|根拠|근거|증거|pruebas|evidencia|preuve|beleg|beweis|nachweis',
+    '分歧': r'disagree|unresolved|open question|dispute|食い違い|対立|争点|未解決|이견|쟁점|엇갈|desacuerdo|sin resolver|désaccord|non résolu|streitpunkt|uneinig|ungelöst|offene frage'}
+
+
 def requested(pattern, task):
     return any(not re.search(r'(?:不必|不用|不需要|不要|无需|禁止|避免|别|不)\s*$',task[:m.start()])
                for m in pattern.finditer(task))
@@ -232,7 +239,7 @@ def requirements(a, t, text):
     elif requests:
         a.add(REVIEW, '数量', '有多组数量要求，请逐项核对。')
     if t.kind == 'debate':
-        missed = [s for s in ('正方', '反方', '证据', '分歧') if s not in body]
+        missed = [s for s in ('正方', '反方', '证据', '分歧') if s not in body and not (t.speech != 'zh' and re.search(SIDES[s], body, re.I))]
         a.add(REVIEW if missed else PASS, '辩论结构', '请检查是否包含' + '、'.join(missed) if missed else '涵盖双方、证据和分歧。')
     if re.search(r'(?:用|给出|列举|举)(?:一|1)?个?(?:[\u4e00-\u9fff]{0,6})(?:例子|案例)', t.task):
         seen = re.search(r'例如|举例|案例|示例|假设|比如|比方说', body)

@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import time
 import tkinter as tk
 import unittest
 from pathlib import Path
@@ -66,9 +67,8 @@ class Intro(Window):
     def test_every_page_fits_in_every_language(self):
         """字不出窗口、不互相压住，外文里不剩中文。"""
         dialog = self.fresh()
-        dialog.helper = True  # 安装版带着审批小程序，那一行最长
         allowed = "".join(LANGUAGES.values()) + "语言言語"
-        for code in LANGUAGES:
+        for code, (dialog.helper, dialog.unmade) in ((c, h) for c in LANGUAGES for h in ((True, False), (False, False), (False, True))):  # 带着检查程序、没带、没生成成功
             dialog.lang.set(code)
             for page in range(6):
                 dialog.at = page
@@ -98,6 +98,16 @@ class Intro(Window):
                     self.assertNotIn(hard, said, name)
                 if code not in ("zh", "ja"):
                     self.assertFalse([c for c in said if CJK.match(c) and c not in allowed], name)
+
+    def test_people_explains_team_roles_before_the_cards(self):
+        dialog = self.fresh()
+        dialog.lang.set("zh")
+        dialog.at = 2
+        dialog.draw()
+        text = "".join(words(dialog.win))
+        for phrase in ("团队协作", "默认分工", "默认关闭", "确认", "费用", "不花额度"):
+            self.assertIn(phrase, text)
+        self.assertLess(text.index("团队协作"), text.index("主笔"))
 
     def test_cards_never_run_over(self):
         """每格里的字都留在自己那格底色里。"""
@@ -157,8 +167,9 @@ class Intro(Window):
         said = "".join(words(dialog.win))
         for n, what in ((len(theatre.PLAYS), "部像素连载"), (len(moments.TALES), "个小故事"), (len(cottage.CITIES) - 1, "座城市")):
             self.assertIn(f"{n} {what}", said)
-        for what in ("你自己的房间", "好感度", "以后会加"):  # 还没有的，只说以后
+        for what in ("自己的房间", "好感", "礼物", "睡觉"):  # 这些都有了
             self.assertIn(what, said)
+        self.assertNotIn("以后会加", said)
 
     def test_language_of_windows(self):
         with patch.object(cottage, "guess_language", return_value="de"):
@@ -182,6 +193,42 @@ class Intro(Window):
         self.assertEqual(dialog.at, 5)
         self.assertFalse(dialog.saved)
         self.assertFalse(Path(self.home, "settings.json").exists())
+
+    def test_source_copy_builds_the_checker(self):
+        """源码版没有审批检查程序：点「一键生成」就能勾。生成不了，说清楚用哪个版本。"""
+        import build_helper
+        for works in (True, False):
+            with patch.object(cottage, "ROOT", Path(self.home)), patch.object(build_helper, "build", return_value=works) as build:
+                dialog = self.fresh({"language": "zh"})
+                dialog.at = 5
+                dialog.draw()
+                self.assertIn("待审批提醒：这份源码版缺少检查程序", [w["text"] for w in self.every(dialog.win) if isinstance(w, tk.Checkbutton)])
+                self.press(dialog, "一键生成")
+                self.assertIn("正在生成…", list(words(dialog.win)))
+                until = time.time() + 5
+                while dialog.making and time.time() < until:
+                    dialog.win.update()
+                build.assert_called_once_with(Path(self.home))
+                said = list(words(dialog.win)) + [w["text"] for w in self.every(dialog.win) if isinstance(w, tk.Checkbutton)]
+                self.assertEqual((dialog.helper, "一键生成" in said, "没生成成功，请用安装版或便携版" in said), (works, False, not works))
+                box = next(w for w in self.every(dialog.win) if isinstance(w, tk.Checkbutton) and str(w["variable"]) == str(dialog.approval))
+                self.assertEqual(box["state"], "normal" if works else "disabled")
+                self.assertFalse(dialog.approval.get())  # 生成好了也不替主人勾上
+
+    def every(self, w):
+        for c in w.winfo_children():
+            yield c
+            yield from self.every(c)
+
+    @unittest.skipUnless(__import__("build_helper").tools(), "没有 .NET Framework 编译器")
+    def test_build_helper(self):
+        import build_helper
+        self.assertTrue(build_helper.build(self.home))
+        self.assertGreater(Path(self.home, "ApprovalWatch.exe").stat().st_size, 5000)
+        with patch.object(build_helper.subprocess, "run", side_effect=OSError):
+            self.assertFalse(build_helper.build(self.home))
+        self.assertFalse(Path(self.home, "ApprovalWatch.new.exe").exists())
+        self.assertTrue(Path(self.home, "ApprovalWatch.exe").exists())
 
     def test_enter_saves_and_asks_for_a_tour(self):
         dialog = self.fresh()
@@ -210,7 +257,7 @@ class Intro(Window):
         hut.update()
         hut.show()
         hut.views[0].draw(1.)
-        self.assertEqual(hut.tour.step, "cards")
+        self.assertEqual(hut.tour.step, "find")
 
     def test_people_who_lived_here_start_at_the_choices(self):
         """老用户不用从头听一遍，想看可以往回翻。原来选的都留着，也不带路。"""
@@ -221,6 +268,19 @@ class Intro(Window):
         saved = self.saved()
         self.assertNotIn("tour", saved)
         self.assertEqual((saved["local_chat"], saved["monthly_gbp"]), ("智能", 8))
+
+    def test_a_model_already_in_place_is_used(self):
+        """模型已经放好的，第一次进屋就开着。没有模型、只有空文件夹、主人自己关过的，都保持关闭。"""
+        import hearth
+        engine = Path(self.home, "engine")
+        for ready, old, want in ((None, {}, "关闭"), ([], {}, "关闭"), (["4B"], {}, "智能"), (["4B"], {"local_chat": "关闭"}, "关闭")):
+            if ready is not None:
+                engine.mkdir(exist_ok=True)
+            with patch.object(hearth, "available", return_value=ready or []):
+                dialog = self.fresh({"language": "zh", **old})
+                dialog.skip()
+                dialog.finish()
+            self.assertEqual(self.saved()["local_chat"], want, (ready, old))
 
     def test_looks_for_records_only_after_the_tick(self):
         dialog = self.fresh({"language": "zh"})
@@ -280,6 +340,21 @@ class Intro(Window):
         dialog.close()
         self.assertIsNone(dialog.timer)
         self.assertFalse(dialog.saved)
+
+    def test_gemini_is_introduced_like_the_others(self):
+        """Gemini 和另两家一起出现。最后一页要写明那个开关也管它，不然关着时会以为坏了。"""
+        dialog = self.fresh({})
+        said = lambda: [dialog.cv.itemcget(i, "text") for i in dialog.cv.find_all() if dialog.cv.type(i) == "text"]
+        for code in LANGUAGES:
+            dialog.lang.set(code)
+            with self.subTest(code):
+                dialog.at = 0
+                dialog.draw()
+                self.assertIn("Gemini", " ".join(said()))
+                dialog.at = 1
+                dialog.draw()
+                self.assertTrue({"Claude", "Codex", "Gemini", "72%"} <= set(said()))
+                self.assertIn("Gemini", dialog.switches()[0][0])
 
     def test_words_exist_in_every_language(self):
         """这几页的句子，五种外文都要有自己的，不能悄悄退回英文。"""

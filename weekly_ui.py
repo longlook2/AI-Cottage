@@ -94,7 +94,7 @@ class Page(Sheet):
             y += 26
             for q in r["quotes"]:
                 self.rect(62, y, 3, 31, TONE[q["who"]])
-                self.text(73, y + 8, f"「{q['text']}」", 14, INK, width=452, own=True)
+                self.text(73, y + 8, f"「{q['text']}」", 14, INK, width=452)
                 self.text(73, y + 25, f"{NAMES[q['who']]}  ·  {clock(q['at'])}，{DOING[q['kind']]}", 11, FADED)
                 y += 36
         rows = [(t, b if private else a) for t, a, b in r["notes"]]

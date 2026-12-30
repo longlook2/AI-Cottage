@@ -94,7 +94,7 @@ WORDS = dict(row.split("|", 1) for row in """
 陪读中，到点了再来|Focus session on. Try again when it ends
 你正坐在客厅，起身后再来|You are in the lounge. Get up first
 等处理完待确认事项再来吧|Deal with the pending request first
-回到当前奇遇|Back to the current story
+回到当前奇遇|Current story
 随机选个结局|Random ending
 选个结局|Pick an ending
 尚未遇见|Not met yet
@@ -189,6 +189,7 @@ WORDS = dict(row.split("|", 1) for row in """
 有程序在全屏|A program is in full screen
 内存不够|Not enough memory
 显卡正忙|The GPU is busy
+这种语言要用 4B 模型|This language needs the 4B model
 这句没写好|That line came out wrong
 小屋最小化了|The cottage is minimized
 本地模型没回应|The local model did not answer
@@ -470,7 +471,7 @@ Codex 每周额度用完了，等重置后再聚。|Codex weekly quota is used u
 大家已约好啦，点「约定」就能查看或提前赴约。|It is planned. See Plans to check or start early.
 Claude 额度|Claude quota
 只存在这台电脑上|Stays on this PC
-Claude 不在电脑上留额度记录，要照官方页面填一次。打开 Claude 的「设置 → 用量」，或在 Claude Code 里输入 /usage。|Claude keeps no quota record on your PC, so copy it once. Open Settings → Usage in Claude, or type /usage in Claude Code.
+装了 Claude 桌面版会自动核对，一般只缺每周重置时间。没装就照官方页面填：打开 Claude 的「设置 → 用量」，或在 Claude Code 里输入 /usage。|The Claude desktop app fills this in for you, except the weekly reset time. Without it, copy the numbers from Settings → Usage in Claude, or type /usage in Claude Code.
 已用|Used
 几点重置|Resets at
 周几重置|Resets on

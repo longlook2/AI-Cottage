@@ -3,11 +3,16 @@ import json
 import os
 import tempfile
 import time
+import tkinter as tk
 import unittest
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import social
+import wharf
+import wharf_ui
 from tests.hut import Room, words
+from translations import CJK, LANGUAGES
 from wharf import Agenda, moment
 
 
@@ -83,6 +88,77 @@ class LongScene(Room):
         for i in range(10):
             self.assertIn(f"第{i + 1}句话", shown)
         self.check_layout(hut, "十句现场")
+
+
+
+class Importing(Room):
+    """把 Notion 的日程放进来：复制说明、选文件、马上看到。全程不联网。"""
+    def buttons(self, hut):
+        return {b["text"]: b for b in hut.journal.winfo_children()[0].winfo_children()}
+
+    def test_three_steps(self):
+        hut = self.open(mini=False, monitor=False)
+        hut.update()
+        hut.draw_banner(time.time())
+        self.assertIn("看看怎么导入   ›", list(words(hut.canvas)))
+        hut.open_journal()
+        said = list(words(hut.journal))
+        for must in ("把 Notion 的日程放进来", "请 AI 整理", "选它做好的文件", "马上就能看到"):
+            self.assertIn(must, said)
+        now = time.time()  # 说明里写着现在几点，跨了一秒就对不上
+        with patch("time.time", return_value=now), patch.object(tk.Tk, "clipboard_clear"), patch.object(tk.Tk, "clipboard_append") as copied:  # 不动电脑上真的剪贴板
+            self.buttons(hut)["复制说明"].invoke()
+            copied.assert_called_once_with(wharf.recipe("zh"))
+        self.assertIn("已复制", self.buttons(hut))
+        text = wharf.recipe("zh")
+        good, bad = os.path.join(self.home, "from-ai.json"), os.path.join(self.home, "bad.json")
+        with open(good, "w", encoding="utf-8") as f:
+            f.write(text[text.index("{\n"):])
+        with open(bad, "w", encoding="utf-8") as f:
+            f.write("{")
+        with patch.object(wharf_ui.filedialog, "askopenfilename", return_value="") as pick, patch.object(wharf_ui.messagebox, "askyesno", return_value=False) as ask:
+            self.buttons(hut)["选择文件"].invoke()  # 没选
+            self.assertTrue(hut.importing)
+            pick.return_value = bad
+            self.buttons(hut)["选择文件"].invoke()
+            self.assertTrue(any("读不了" in w for w in words(hut.journal)))
+            self.assertFalse(hut.agenda.items)
+            pick.return_value = good
+            self.buttons(hut)["选择文件"].invoke()
+            ask.assert_not_called()  # 原来是空的，不用问
+            self.assertEqual(len(hut.agenda.items), 4)
+            self.assertFalse(hut.importing)
+            self.assertIn("天文观测", list(words(hut.journal)))
+            hut.notice_end = 0
+            hut.draw_banner(time.time())
+            self.assertIn("天文观测", list(words(hut.canvas)))
+            self.assertIn("查看课表与任务   ›", list(words(hut.canvas)))
+            hut.import_button.invoke()  # 以后更新，从右下角再来
+            self.assertTrue(hut.importing)
+            before = hut.agenda.mtime
+            self.buttons(hut)["选择文件"].invoke()
+            ask.assert_called_once()  # 已经有日程，换之前问一句。不同意就不动
+            self.assertEqual(hut.agenda.mtime, before)
+            self.buttons(hut)["课程日程"].invoke()
+            self.assertFalse(hut.importing)
+
+    def test_fits_in_every_language(self):
+        hut = self.open(mini=False, monitor=False)
+        hut.open_journal()
+        for code in LANGUAGES:
+            hut.settings["language"] = code
+            for note in ("", "copied", "这个文件读不了，日程没有变。请让 AI 照说明重做一份。", "日程没存上，请检查磁盘空间和文件夹权限。"):
+                hut.show_import(note=note)
+                hut.root.update_idletasks()
+                cv = hut.journal.winfo_children()[0]
+                self.check_layout(hut, code + note, cv)
+                cards = [cv.bbox(i) for i in cv.find_all() if cv.type(i) == "rectangle" and cv.bbox(i)[2] - cv.bbox(i)[0] > hut.px(300)]
+                self.assertEqual(len(cards), 3)
+                for i in cv.find_all():
+                    if cv.type(i) == "text" and cards[0][1] < cv.bbox(i)[1] < cards[-1][3]:
+                        self.assertTrue(any(c[1] <= cv.bbox(i)[1] and cv.bbox(i)[3] <= c[3] for c in cards), (code, cv.itemcget(i, "text")))
+                if code not in ("zh", "ja"):
+                    self.assertFalse([w for w in words(cv) if CJK.search(w)], code)
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ def valid(n):
 
 class Notes(Part):
     key, label = "notes", "便条板 · 给小人留言"
-    spots = (("notes", 344, 12, 23, 16, "便条板"),)
+    spots = (("notes", 337, 12, 23, 16, "便条板"),)
 
     def __init__(self, app):
         super().__init__(app)
@@ -214,11 +214,10 @@ class Notes(Part):
         self.token += 1
         token, brought = self.token, [(w, s) for w, s, _ in n["replies"]]
         first = n["seen"].setdefault(who, now) == now
-        ready = reply.written(who, n["text"], used=self.recent(), look=lambda w: reply.doing(self.a, w, now))
+        ready = reply.written(who, n["text"], used=self.recent(), look=lambda w: reply.doing(self.a, w, now), code=reply.language(self.a))
         if ready:
             return self.answer(ready, now)
-        ask = reply.script(who, n["text"], now, self.a.house.weather, bring=brought, state=reply.doing(self.a, who, now))
-        read = reply.reader(n["text"], [s for _, s in brought], recent=self.recent()[-8:])
+        ask, read = reply.request(self.a, who, n["text"], now, bring=brought, said=[s for _, s in brought], recent=self.recent()[-8:])
         self.a.ask((who,), ask, read, reply.MAX, lambda lines, why: self.heard(token, lines, why))
         if first and self.errand:
             self.save()
@@ -321,7 +320,7 @@ class Notes(Part):
             return ()
         colors = tuple(COLORS.get(n["by"] if n["by"] != "owner" else n["to"], CORK) for n in self.notes[-5:])
         unread = any(n["unread"] for n in self.notes)
-        return (("notes", (colors, unread), lambda: owner_art.board(colors, unread), 344, 12, "office"),)
+        return (("notes", (colors, unread), lambda: owner_art.board(colors, unread), 337, 12, "office"),)
 
     def news(self, now):
         if not self.flash or now > self.flash[3]:

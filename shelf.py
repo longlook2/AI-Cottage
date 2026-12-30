@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 
 import art
+import audit_words
 import pocket
 import team_bridge as bridge
 import team_check as check
@@ -125,17 +126,22 @@ def handout(book, task):
                              "gpt": team_sources.select(items, task, 2400)}
 
 
-def acceptance(book):
+def reminder(code, text):
+    mark = dict(en="Note: ", ja="注意：", ko="알림: ", es="Aviso: ", fr="Rappel : ", de="Hinweis: ").get(code, "提醒：")
+    return mark + audit_words.tell(code, text)
+
+
+def acceptance(book, code="zh"):
     if book.get("audit"):
-        return book["audit"]
-    return "旧版未保存逐项验收结果。\n\n" + ("\n".join(book.get("check", [])) or "没有旧提醒，请对照任务自行核对。")
+        return audit_words.tell(code, book["audit"])
+    return audit_words.tell(code, "旧版未保存逐项验收结果。\n\n" + ("\n".join(book.get("check", [])) or "没有旧提醒，请对照任务自行核对。"))
 
 
-def markdown(book, whole=False, say=str):
+def markdown(book, whole=False, say=str, code="zh"):
     from wharf import london
     out = [f"# {book['title']}", f"> {say(KIND[book['kind']])} · {london(book['at']).strftime('%Y-%m-%d')}"]
     if not book.get("audit"):
-        out += [f"> 提醒：{s}" for s in book.get("check", [])]
+        out += ["> " + reminder(code, s) for s in book.get("check", [])]
     if whole:
         body = steps(book, say)
     else:
@@ -143,7 +149,7 @@ def markdown(book, whole=False, say=str):
         if book.get("names"):
             body += f"\n\n## {say('用到的资料')}\n\n" + "\n".join(f"- S{i} {s}" for i, s in enumerate(book["names"], 1))
     if book.get("audit"):
-        body += f"\n\n## {say('成果验收')}\n\n" + book["audit"]
+        body += f"\n\n## {say('成果验收')}\n\n" + audit_words.tell(code, book["audit"])
     return "\n".join(out) + "\n\n" + body + "\n"
 
 

@@ -1,4 +1,4 @@
-"""英文界面里不该漏出中文。剧情、台词和主人自己写的内容除外。"""
+"""英文界面里不该漏出中文。主人自己写的内容除外。"""
 import json
 import os
 import time
@@ -31,9 +31,9 @@ def windows(used, five=3600, week=86400, guess=False):
 
 class English(Room):
     def clean(self, where, *roots, skip=()):
-        """窗口里剩下的中文。skip 是剧情这类本来就保留中文的。"""
+        """窗口里剩下的中文。skip 是模型写的中文这类本来就保留的。"""
         for root in roots:
-            left = sorted({s for s in words(root) if CJK.search(s) and s != "中 / EN" and not any(x in s for x in skip)})
+            left = sorted({s for s in words(root) if CJK.search(s) and not any(x in s for x in skip)})
             self.assertFalse(left, where)
 
     def agenda(self):
@@ -110,10 +110,10 @@ class English(Room):
             for private in (False, True):
                 hut.section, hut.settings["private"], hut.journal_key = section, private, None
                 hut.draw_journal(NOW)
-                self.clean(section, hut.journal, skip=("更新小屋日程.md",))
+                self.clean(section, hut.journal)
         hut.settings["weather"], hut.journal_key = False, None
         hut.draw_journal(NOW)
-        self.clean("no weather", hut.journal, skip=("更新小屋日程.md",))
+        self.clean("no weather", hut.journal)
         hut.journal.destroy()
 
     def test_team_window(self):
@@ -192,7 +192,7 @@ class English(Room):
             self.assertIsNone(CJK.search(english(s)), s)
 
     def test_meetups_on_cards_and_banner(self):
-        """聚会走到哪一步，横幅旁白和客串卡片都要有英文。对白和片子字幕仍是中文，不在这里查。"""
+        """聚会走到哪一步，横幅旁白和客串卡片都要有英文。对白和片子字幕在 test_story 里查。"""
         steps = [s for route in living.ROUTES.values() for s in route[2]]
         said = [f"Claude · {s}…" for s in steps] + [s + "。" for s in steps]
         said += ["离线客串 · " + s for s in (*steps, *VERBS.values(), *LEISURE.values(), "串门", "聊天", "招待客人", "等Claude", "等Codex")] + ["在等Muse"]
@@ -205,10 +205,10 @@ class English(Room):
                 scene = Scene.__new__(Scene)
                 scene.__dict__.update(blank, kind=kind, cast=["claude", "gpt"], **more)
                 self.assertIsNone(CJK.search(english(scene.caption)), english(scene.caption))
-        self.assertEqual(english("慢归慢，好歹飞起来了。"), "慢归慢，好歹飞起来了。")
+        self.assertIsNone(CJK.search(english("慢归慢，好歹飞起来了。")))
 
     def test_own_words_and_chinese_mode_stay(self):
-        for s in ("洋葱辣眼睛", "复习量子力学笔记", "论文 v2 最终版"):
+        for s in ("明天要交论文", "复习量子力学笔记", "论文 v2 最终版"):
             self.assertEqual(english(s), s)
         hut = self.open(language="zh", mini=False)
         self.assertEqual(tr(hut, "在休息"), "在休息")

@@ -2,6 +2,7 @@
 import cottage
 import skyline
 from datetime import datetime, timedelta, timezone
+import json
 import math
 import os
 import re
@@ -192,6 +193,59 @@ class Weather:
         return label
 
 
+def sample(titles, now):
+    """引导练手用的几条示例。只在内存里，不读也不写日程文件。titles 是四个标题：课、日程、截止、学习。"""
+    ag, day = Agenda(""), london(now)
+    ag.check_at = float("inf")
+    at = lambda n, h: (day + timedelta(days=n)).strftime(f"%Y-%m-%dT{h:02}:00:00")
+    lesson, event, due, study = titles
+    ag.items = ag.parse({"updated": day.isoformat(timespec="seconds"), "coverage": at(14, 0)[:10], "items": [
+        {"kind": "课程", "title": lesson, "start": at(1, 10), "end": at(1, 11)},
+        {"kind": "日程", "title": event, "start": at(1, 14), "end": at(1, 15)},
+        {"kind": "课程", "title": lesson, "start": at(3, 10), "end": at(3, 11)},
+        {"kind": "学习", "title": study, "start": at(2, 20)},
+        {"kind": "截止", "title": due, "start": at(4, 17)}]})[0]
+    ag.tick(now)
+    return ag
+
+
+def recipe(code="zh"):
+    """交给 AI 的说明：怎么把 Notion 的日程整理成 agenda.json。不含任何个人信息。"""
+    day = london(time.time())
+    at = lambda n, h: (day + timedelta(days=n)).strftime(f"%Y-%m-%dT{h:02}:00:00")
+    chinese = code == "zh"
+    title = (lambda zh, en: zh) if chinese else (lambda zh, en: en)
+    sample = json.dumps({"updated": day.isoformat(timespec="seconds"), "coverage": at(14, 0)[:10], "items": [
+        {"kind": "课程", "title": title("天文观测", "Astronomy"), "start": at(1, 10), "end": at(1, 11)},
+        {"kind": "日程", "title": title("去图书馆还书", "Return library books"), "start": at(2, 14), "end": at(2, 15)},
+        {"kind": "截止", "title": title("提交报告", "Hand in the report"), "start": at(4, 17)},
+        {"kind": "学习", "title": title("复习月相", "Revise moon phases")}]}, ensure_ascii=False, indent=2)
+    if chinese:
+        return f"""请把我 Notion 里的日程整理成一个 agenda.json 文件，我要放进「AI 小屋」。
+
+1. 先问我读哪些日历和任务列表、从哪天到哪天，等我确认。只读取，不要修改 Notion。
+2. 只写标题、类别和时间。日期不确定就省掉 start，不要猜。已完成的不写，同一项只写一次。
+3. 不要写入密钥、正文、附件或别人的私人信息。
+4. kind 只能用：课程、日程、学习、截止。
+5. updated 是现在的时间，coverage 是核对到哪一天。没写时区的时间按{"我电脑的时区" if CITY == cottage.HERE else CITY + "时间"}算。
+6. 存成 UTF-8 编码的 agenda.json，格式照下面的例子，然后告诉我文件在哪里，或让我下载。
+
+{sample}
+"""
+    from translations import pack
+    return f"""Please turn my Notion schedule into a file called agenda.json. I will import it into an app called AI Cottage.
+
+1. First ask me which calendars and task lists to read, and for which dates. Wait for my answer. Read only, never change Notion.
+2. Write titles, kinds and times only. If a date is unclear, leave out start. Do not guess. Skip finished items and write each item once.
+3. Do not include keys, page contents, attachments or other people's private details.
+4. kind must be one of these four Chinese words, exactly as written: 课程 (class), 日程 (event), 学习 (study task), 截止 (deadline).
+5. updated is the time now. coverage is the last day you checked. Times without an offset are in {"my computer's time zone" if CITY == cottage.HERE else pack("en").translate(CITY) + " time"}.
+6. Save it as agenda.json in UTF-8, in the format below. Then tell me where the file is, or let me download it.
+
+{sample}
+"""
+
+
 class Agenda:
     def __init__(self, home):
         self.file = os.path.join(home, 'agenda.json')
@@ -209,34 +263,58 @@ class Agenda:
             if stamp == self.mtime:
                 self.error = False
                 return
-            a = load_json(self.file)
-            rows = []
-            for r in a["items"]:
-                kind = r["kind"]
-                title = ' '.join(r['title'].split())[:180]
-                if not title or r.get('status') in ('Done','Submitted','Graded','已完成','Cancelled','已取消'):
-                    continue
-                row = dict(r, title=title)
-                if "link" in row:
-                    row["link"] = notion_page(row["link"])
-                start = r.get("start")
-                row['timed'] = bool(start and len(start) > 10)
-                row['at'] = moment(start) if start else None
-                row['until'] = moment(r['end']) if r.get('end') else row['at']
-                if start and not row['timed'] and not r.get('end'):
-                    row['until'] = moment((datetime.fromisoformat(start) + timedelta(days=1)).date().isoformat())
-                elif row['timed'] and not r.get('end') and kind in ('课程','日程'):
-                    row['until'] = row['at']+3600  # 没写什么时候下课，先当一小时
-                rows.append(row)
-            updated = moment(a['updated'])
-            coverage = moment(a['coverage'])
-            self.overview = notion_page(a.get("overview"))
+            rows, updated, coverage, overview = self.parse(load_json(self.file))
+            self.overview = overview
             self.items, self.updated, self.coverage = rows, updated, coverage
             self.mtime, self.minute, self.error = stamp, None, False
         except FileNotFoundError:
             self.error = self.mtime is not None
         except (KeyError, ValueError, TypeError, AttributeError, OSError, OverflowError):
             self.error = True
+
+    def take(self, path):
+        """放进主人选的文件。读得懂才换，旧的留一份。返回没成的原因，成了就是空的。"""
+        try:
+            if os.path.getsize(path) > 2 * 1024 * 1024:
+                raise ValueError
+            with open(path, encoding="utf-8-sig") as f:
+                a = json.load(f)
+            self.parse(a)
+            if any(not isinstance(r["kind"], str) for r in a["items"]):
+                raise ValueError
+        except (KeyError, ValueError, TypeError, AttributeError, OSError, OverflowError, RecursionError):
+            return "这个文件读不了，日程没有变。请让 AI 照说明重做一份。"
+        try:
+            import shutil  # 只有导入时用得到
+            if os.path.exists(self.file):
+                shutil.copy2(self.file, self.file + ".old")
+            save_json(self.file, a)
+        except OSError:
+            return "日程没存上，请检查磁盘空间和文件夹权限。"
+        self.check_at = 0
+        self.tick(time.time())
+        return ""
+
+    def parse(self, a):
+        rows = []
+        for r in a["items"]:
+            kind = r["kind"]
+            title = ' '.join(r['title'].split())[:180]
+            if not title or r.get('status') in ('Done','Submitted','Graded','已完成','Cancelled','已取消'):
+                continue
+            row = dict(r, title=title)
+            if "link" in row:
+                row["link"] = notion_page(row["link"])
+            start = r.get("start")
+            row['timed'] = bool(start and len(start) > 10)
+            row['at'] = moment(start) if start else None
+            row['until'] = moment(r['end']) if r.get('end') else row['at']
+            if start and not row['timed'] and not r.get('end'):
+                row['until'] = moment((datetime.fromisoformat(start) + timedelta(days=1)).date().isoformat())
+            elif row['timed'] and not r.get('end') and kind in ('课程','日程'):
+                row['until'] = row['at']+3600  # 没写什么时候下课，先当一小时
+            rows.append(row)
+        return rows, moment(a['updated']), moment(a['coverage']), notion_page(a.get("overview"))
 
     def tick(self, now):
         if now >= self.check_at:

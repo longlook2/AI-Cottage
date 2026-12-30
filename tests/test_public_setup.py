@@ -8,6 +8,7 @@ from unittest import mock
 
 import cottage
 import keep
+import wharf
 from wharf import Agenda
 
 
@@ -40,6 +41,40 @@ class PublicSetup(unittest.TestCase):
             self.assertFalse(self.agenda.error)
             self.assertFalse(self.agenda.overview)
             self.assertFalse(self.agenda.items[0].get("link"))
+
+    def test_taking_a_file(self):
+        """读得懂才换，换之前留一份旧的。读不懂就什么都不动。"""
+        folder = Path(self.agenda.file).parent
+        new = folder / "from-ai.json"
+        def put(text):
+            new.write_text(text, encoding="utf-8-sig")
+            return self.agenda.take(str(new))
+        good = lambda title: json.dumps(dict(updated="2027-01-01", coverage="2027-01-30", items=[dict(kind="学习", title=title)]))
+        self.assertEqual(put(good("复习甲")), "")
+        self.assertEqual([r["title"] for r in self.agenda.other], ["复习甲"])  # 不用等下一次读取
+        self.assertEqual(put(good("复习乙")), "")
+        self.assertIn("复习甲", json.dumps(json.loads(Path(self.agenda.file + ".old").read_text(encoding="utf-8")), ensure_ascii=False))
+        for bad in ("{", "[]", "{}", "[" * 100000, good("").replace("学习", "x").replace('"items"', '"rows"'), '{"updated":"明天","coverage":"2027-01-01","items":[]}',
+                    '{"updated":"2027-01-01","coverage":"2027-01-01","items":[{"kind":["课程"],"title":"甲"}]}', " " * 2100000):
+            self.assertIn("读不了", put(bad), bad[:40])
+        self.assertIn("读不了", self.agenda.take(str(folder / "missing.json")))
+        self.assertEqual([r["title"] for r in self.agenda.items], ["复习乙"])
+        with mock.patch.object(wharf, "save_json", side_effect=OSError):
+            self.assertIn("没存上", put(good("复习丙")))
+        self.assertEqual([r["title"] for r in self.agenda.items], ["复习乙"])
+
+    def test_the_recipe_works(self):
+        """说明里的例子，小屋自己读得懂。说明里没有本机的路径和名字。"""
+        for code in ("zh", "en", "de"):
+            text = wharf.recipe(code)
+            sample = Path(self.agenda.file).with_name("sample.json")
+            sample.write_text(text[text.index("{\n"):], encoding="utf-8")
+            self.assertEqual(self.agenda.take(str(sample)), "", code)
+            self.assertEqual((len(self.agenda.events), len(self.agenda.tasks), len(self.agenda.other)), (2, 1, 1))
+            for private in (str(Path.home()), os.environ.get("USERNAME") or "?", str(self.agenda.file)):
+                self.assertNotIn(private, text)
+            for must in ("agenda.json", "课程", "日程", "学习", "截止", "UTF-8"):
+                self.assertIn(must, text)
 
 
 class Saves(unittest.TestCase):

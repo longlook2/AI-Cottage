@@ -41,14 +41,14 @@ CARDS = [
     (("状态", "Status"), ("右上角写着工作中、等你回复还是空闲，以及过了多久。", "The corner says working, waiting for you or idle, and for how long.")),
     (("额度", "Quota"), ("5 小时和每周各一条：还剩多少，几点重置，够不够用到那时。",
                        "One bar for 5 hours, one for the week: what is left, when it resets, and whether it will last.")),
-    (("提醒", "Alerts"), ("哪边在等你，任务栏会闪。想要提示音，在「更多」里打开。",
-                        "The taskbar flashes when one is waiting for you. For a sound, look in More.")),
+    (("提醒", "Alerts"), ("哪边在等你，任务栏图标就挂上数字。点他本人，直接去那个程序。",
+                        "When one is waiting, the taskbar icon shows a number. Click the resident to go to that app.")),
 ]
 PEOPLE = {
     "claude": (("主笔", "Writer"), ("细心温柔。你在用 Claude 时，它就在书房里忙。", "Careful and kind. While you use Claude, this one is busy in the study.")),
     "gpt": (("复核", "Reviewer"), ("话少，爱讲冷笑话。你的 Codex 在做什么，它就在做什么。", "Few words, dry jokes. Does whatever your Codex is doing.")),
     "muse": (("秘书", "Secretary"), ("管日程、分工和汇报。爱画画，喜欢给人起外号。", "Looks after the calendar, the work plan and the reports. Draws, and hands out nicknames.")),
-    "gemini": (("按需帮忙", "On request"), ("爱看星星，房间最小。你点名时才帮忙查资料。", "Loves the stars and has the smallest room. Looks things up only when you ask.")),
+    "gemini": (("按需帮忙", "On request"), ("好奇，爱看星星。你在用 Gemini 时，它就在书房里琢磨。", "Curious, loves the stars. While you use Gemini, this one is thinking in the study.")),
 }
 PLAY = [
     (("坐进客厅", "Sit in the lounge"), ("点小沙发坐下，说句话，他们会回你。发型和衣服也能换。",
@@ -155,7 +155,7 @@ class Riverside(View):
 
 
 class Portraits(View):
-    """四间屋子并排，各站一位。Claude 和 Codex 的一样大，Gemini 的最小。"""
+    """四间屋子并排，各站一位。Claude、Codex 和 Gemini 的一样大。"""
 
     def __init__(self, parent, size, zoom):
         super().__init__(parent, None, zoom, None, None, size=size)
@@ -379,8 +379,8 @@ class Pages(Setup):
         else:
             y += 8
         y = self.title(y, "欢迎来到 AI 小屋", "Welcome to AI Cottage") + 6
-        y = self.text(EDGE, y, tr("不用切窗口，就能看到 Claude 和 Codex 在忙、在等你，还是空着，额度还剩多少。屋里还住着四个像素小人，陪你干活。",
-                                "See at a glance whether Claude and Codex are busy, waiting for you or free, and how much quota is left. Four pixel residents live here and keep you company."),
+        y = self.text(EDGE, y, tr("不用切窗口，就能看到 Claude、Codex 和 Gemini 在忙、在等你，还是空着，额度还剩多少。屋里还住着四个像素小人，陪你干活。",
+                                "See at a glance whether Claude, Codex and Gemini are busy, waiting for you or free, and how much quota is left. Four pixel residents live here and keep you company."),
                       15, GOLD, width=W - 2 * EDGE, limit=3)
         self.columns(HOME, H - 58 - 12 - 134, 134)
 
@@ -396,30 +396,37 @@ class Pages(Setup):
         tr, y = self.tr, self.title(BAND - 6, "一眼看状态和额度", "Status and quota at a glance") + 6
         y = self.text(EDGE, y, tr("打开用量读取后，每家一张卡片。数字来自这台电脑上的记录，不用登录。",
                                 "Turn on usage reading and each gets a card. The numbers come from records on this PC, so there is nothing to sign in to."), 14, SOFT, width=W - 2 * EDGE, limit=2) + 8
-        for i, (who, state, passed, color, bars) in enumerate((("claude", "工作中", "12 分钟", SOFT, (.62, .81)), ("gpt", "等你回复", "1 分钟", RED, (.35, .14)))):
-            self.sample(EDGE + i * 176, y, 166, 172, who, self.name(state) + " · " + self.name(passed), color, bars)
-        at = y
-        for name, about in CARDS:
-            low = self.text(400, at, tr(*name), 14, MINT, True, width=324)
-            at = self.text(400, low, tr(*about), 13, width=324, limit=2, gap=5) + 7
-        self.text(EDGE, max(y + 184, at + 3), tr("Claude 不在电脑上留额度记录。照官方用量页填一次数，小屋再往后估算，写成「约」。",
-                                  "Claude keeps no quota record on your PC. Copy the numbers from its usage page once and the cottage estimates from there."), 12, SOFT, width=W - 2 * EDGE, limit=2)
+        wide, low = (W - 2 * EDGE - 2 * GAP) / 3, y
+        for i, ((who, state, passed, color, bars), (name, about)) in enumerate(zip((
+                ("claude", "工作中", "12 分钟", SOFT, (.62, .81)), ("gpt", "等你回复", "1 分钟", RED, (.35, .14)), ("gemini", "工作中", "3 分钟", SOFT, (.72,))), CARDS)):
+            x = EDGE + i * (wide + GAP)
+            self.sample(x, y, wide, 122, who, self.name(state) + " · " + self.name(passed), color, bars)
+            at = self.text(x + 2, y + 129, tr(*name), 14, MINT, True, width=wide - 4)
+            low = max(low, self.text(x + 2, at, tr(*about), 12, width=wide - 4, limit=3, gap=4))
+        self.text(EDGE, max(low + 5, H - 58 - 52), tr("装了 Claude 桌面版，额度会自动核对。没装就照官方用量页填一次。中间由小屋估算，写成「约」。",
+                                  "With the Claude desktop app, quota is checked for you. Without it, copy the numbers from its usage page once. The cottage estimates in between."), 12, SOFT, width=W - 2 * EDGE, limit=2)
 
     def sample(self, x, y, w, h, who, state, color, bars):
+        """示例卡。Gemini 只有每周额度，空出来的一行说清楚要另外打开。"""
         self.box(x, y, w, h, CARD)
         self.cv.create_rectangle(self.px(x), self.px(y), self.px(x + w), self.px(y + 3), fill=INKS[who], width=0)
-        self.text(x + 12, y + 12, "Claude" if who == "claude" else "Codex", 14, INKS[who], True)
-        self.text(x + w - 12, y + 14, self.tr("示例", "Example"), 10, SOFT, anchor="ne")
-        self.text(x + 12, y + 34, state, 12, color, width=w - 24)
-        for i, (part, name) in enumerate(zip(bars, ("5 小时", "每周"))):
-            at, low = y + 62 + i * 54, part < .2
-            self.text(x + 12, at + 2, self.name(name), 12, width=w - 76)
-            self.text(x + w - 12, at - 3, f"{part:.0%}", 17, RED if low else FG, True, anchor="ne")
-            self.bar(x + 12, at + 24, w - 24, 8, part, RED if low else INKS[who])
+        self.text(x + 12, y + 10, {"claude": "Claude", "gpt": "Codex", "gemini": "Gemini"}[who], 14, INKS[who], True)
+        self.text(x + w - 12, y + 12, self.tr("示例", "Example"), 10, SOFT, anchor="ne")
+        self.text(x + 12, y + 31, state, 12, color, width=w - 24)
+        for i, (part, name) in enumerate(zip(bars, ("5 小时", "每周") if len(bars) > 1 else ("每周",))):
+            at, low = y + 53 + i * 33, part < .2
+            self.text(x + 12, at + 1, self.name(name), 12, width=w - 76)
+            self.text(x + w - 12, at - 2, f"{part:.0%}", 15, RED if low else FG, True, anchor="ne")
+            self.bar(x + 12, at + 19, w - 24, 7, part, RED if low else INKS[who])
+        if who == "gemini":
+            self.text(x + 12, y + 85, self.tr("动作和额度要在「更多」里另外打开", "Turn on its activity and quota in More"), 12, GOLD, width=w - 24, limit=2, gap=3)
 
     def page_people(self):
         tr = self.tr
-        y = self.title(BAND + 18, "四位住户", "Meet the four residents") + 8
+        y = self.title(BAND + 14, "四位住户", "Meet the four residents") + 3
+        y = self.text(EDGE, y, tr("金色文字是「团队协作」中的默认分工。团队协作默认关闭，每次派单都需你确认，可能消耗额度或产生费用。",
+                                 "Gold labels show the default roles for team tasks. Team mode is off by default. Each task needs your approval and may cost money."),
+                      13, GOLD, width=W - 2 * EDGE, limit=2, gap=4) + 9
         for i, (who, (role, about)) in enumerate(PEOPLE.items()):
             x = EDGE + (PANE + GAP) * i
             name = {"claude": "Claude", "gpt": "Codex", "muse": "Muse", "gemini": "Gemini"}[who]
@@ -428,7 +435,7 @@ class Pages(Setup):
             at = self.text(x + 12, y + 36, tr(*role), 12, GOLD, True, width=PANE - 24)
             self.text(x + 12, at + 2, tr(*about), 13, width=PANE - 24, limit=5, gap=5)
         self.text(EDGE, y + 170, tr("他们是小屋里的虚构角色，平时说内置台词，不花额度。有 NVIDIA 显卡的话，可以装本地模型，让他们现想现说。",
-                                  "They are made-up characters and normally speak built-in lines, in Chinese, at no cost. With an NVIDIA graphics card you can add a local model so they think up their own."),
+                                  "They are made-up characters and normally speak built-in lines, at no cost. With an NVIDIA graphics card you can add a local model so they answer you in their own words."),
                   13, SOFT, width=W - 2 * EDGE, limit=2)
 
     def grid(self, items, y, h=92):
@@ -443,8 +450,8 @@ class Pages(Setup):
 
     def page_play(self):
         self.things("闲下来，和他们一起玩", "Things to do together", PLAY,
-                    ("以后会加：你自己的房间、好感度、互送礼物，还能睡觉、吃饭、洗澡。",
-                     "Coming later: a room of your own, friendship levels, gifts, and sleeping, eating and bathing."), GOLD)
+                    ("你也住在这里：有自己的房间，能处好感、互送礼物，还能睡觉、吃饭、洗澡。",
+                     "You live here too: a room of your own, friendship levels, gifts, and sleeping, eating and bathing."), GOLD)
 
     def things(self, zh, en, items, note, color):
         y = self.grid(items, self.title(BAND + 16, zh, en) + 8)

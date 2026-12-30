@@ -4,6 +4,7 @@ import time
 import owner_art
 import reply
 from banter import COLORS, NAMES
+from translations import tr
 from chat_ui import CARD, GOLD, MINT, SOFT, TEXT
 from nook_ui import WARN, Sheet
 from seat import LIMIT, THINGS
@@ -113,7 +114,7 @@ class Lounge(Sheet):
             if t["said"]:
                 tag = " · 和 " + NAMES[t["solo"]] + " 单聊" if t.get("solo") else ""
                 rows.append((None, reply.when(t["at"], now) + tag))
-                rows += [(w, s) for w, s, _ in t["said"]]
+                rows += [(w, s if w == "owner" else tr(self.a, s)) for w, s, _ in t["said"]]
         out, page, y = [], [], END
         for who, s in reversed(rows):
             lines = self.lines(s, 360, 14) if who else ()

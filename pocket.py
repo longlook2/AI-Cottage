@@ -2,6 +2,7 @@
 import math
 from translations import tr, language, snug
 from banter import NAMES, COLORS
+from doorbell import ORDER
 from promises import label
 from wharf import london
 
@@ -13,17 +14,17 @@ GOLD='#ffd397'
 ACCENT={'claude':'#ffa881','gpt':'#71e2bf','muse':'#7fbcff','gemini':'#c2aaff'}
 SURFACE={'claude':'#30232c','gpt':'#192c31','muse':'#1c2a47','gemini':'#28233f'}
 EDGE={'claude':'#6c423e','gpt':'#315353','muse':'#34598c','gemini':'#54477c'}
-# 从上到下：小屋 176 高，字幕 28 高，再是卡片和按钮。
-WIDTH,HEIGHT=426,412
+# 从上到下：小屋 176 高，字幕 28 高，再是四张一样大的卡片和按钮。
+WIDTH,HEIGHT=426,424
 ROOM,LINE=176,28
-CARDS={'claude':(8,210,202,84),'gpt':(216,210,202,84),'muse':(8,300,410,38),'gemini':(8,343,410,28)}
-CAMERAS={'claude':(17,221,37,33),'gpt':(225,221,37,33),'muse':(17,304,30,30),'gemini':(17,346,30,22)}
+CARDS={'claude':(8,210,202,84),'gpt':(216,210,202,84),'muse':(8,299,202,84),'gemini':(216,299,202,84)}
+CAMERAS={'claude':(17,221,37,33),'gpt':(225,221,37,33),'muse':(17,310,37,33),'gemini':(225,310,37,33)}
 
 def target(a,event):
     x,y=event.x/a.scale,event.y/a.scale
     for k,(cx,cy,w,h) in CARDS.items():
         if cx<=x<cx+w and cy<=y<cy+h:
-            return 'journal' if k=='muse' and x>=54 and y>=319 else k
+            return 'journal' if k=='muse' and y>=cy+46 else k  # 下半张写的是日程
 
 def pick(a,event):
     key=target(a,event)
@@ -48,7 +49,7 @@ def navigation(a):
         ('chat','聊天',a.open_chat,MINT),('star','奇遇',a.open_album,GOLD),
         ('book','手账',a.open_journal,'#c8b4ff'),('house','生活',a.open_studio,'#ffada6'),('team','团队',a.open_team,'#92cfff'),('expand','大窗',a.toggle_mini,TEXT)]):
         c=tk.Canvas(a.ui,width=px(65),height=px(28),bg=NIGHT,bd=0,highlightthickness=0,cursor='hand2',takefocus=True)
-        c.place(x=px(8+i*69),y=px(377))
+        c.place(x=px(8+i*69),y=px(389))
         color='#25413f' if not i else '#29283d'
         for x,y,w,h in [(0,3,65,22),(3,0,59,28)]:
             c.create_rectangle(px(x),px(y),px(x+w),px(y+h),fill=color,width=0,tags='btn')
@@ -115,7 +116,7 @@ def ticker(a,t,hint,detail,chat,story,due='',wait=''):
         if latest and not a.settings.get('private'):
             stamp=london(latest.get('finished') or latest['at'])
             msg=stamp.strftime('%H:%M' if stamp.date()==t.date() else '%m/%d')+'   '+label(latest['kind'],latest['cast'])
-            if language(a)=='zh':msg+='  ·  '+latest['title']  # 故事标题只有中文
+            msg+='  ·  '+latest['title']
     def txt(x,s,size,color,bold=False,limit=0,anchor='w'):
         s=tr(a,s)
         f=snug(a,s,px(limit),lambda n:a.font(n,bold),size)
@@ -143,7 +144,7 @@ def cards(a,now,short):
         scene=a.house.scene
         speaking=scene and scene.speaking and scene.speaking[0]==k
         word={'busy':'工作中','waiting':'待处理','idle':'空闲','offline':'离线' if a.monitor else '未启用'}[state]
-        if k=='gemini':word={'busy':'前台','idle':'后台'}.get(state,word)
+        if k=='gemini' and not a.data[k]['work']:word={'busy':'前台','idle':'后台'}.get(state,word)
         if scene and k in scene.cast and state=='offline':word='离线客串'
         if k in a.preview:word='预览'
         color={'busy':MINT,'waiting':'#ff9886','idle':GOLD,'offline':DIM}[state]
@@ -156,10 +157,11 @@ def cards(a,now,short):
         if not at:return '时间未定'
         if at<=now:return '待更新'
         t=london(at)
+        if one.get('about'):return t.strftime('重置 ≈%H:%M')
         return t.strftime('重置 %H:%M' if t.date()==london(now).date() else '%m/%d %H:%M')
     def action(k):
         return a.doing(k).replace('离线客串 · ','')
-    for k in ('claude','gpt'):
+    for k in ('claude','gpt','gemini'):
         x,y,w,h=CARDS[k]
         d=a.data[k]
         word,color,speaking=status(k)
@@ -170,7 +172,7 @@ def cards(a,now,short):
         frame(k,speaking)
         txt(x+56,y+17,NAMES[k],14,tint,True)
         txt(x+194,y+17,word,11,color,True,align='e')
-        txt(x+56,y+36,tr(a,action(k))+(' +'+str(len(d['helpers'])) if d['helpers'] else ''),12,TEXT,width=138)
+        txt(x+56,y+36,tr(a,action(k) if k!='gemini' else a.at_home().replace('离线客串 · ',''))+(' +'+str(len(d['helpers'])) if d['helpers'] else ''),12,TEXT,width=138)
         limits=(d.get('limits') or {}).get('windows',[])[:2]
         for j,one in enumerate(limits):
             yy=y+56+j*17
@@ -187,26 +189,41 @@ def cards(a,now,short):
                 if amount:box(at,yy-2,amount,5,col)
             txt(x+134,yy,('≈' if one.get('guess') else '')+str(rem)+'%',13,col,True,True,'e')
             txt(x+197,yy,reset(one),11,GOLD if stale else DIM,num=reset(one)[0].isdigit(),align='e')
-        if not limits:txt(x+8,y+56,'暂无额度数据' if a.monitor else '用量读取未开启',11)
+        if k=='gemini':  # 还没有额度时写开着哪个版本，只有每周额度时补一行小屋里的事
+            app,run=next((p for p in d['apps'] if p[1]=='前台使用中'),None) or next((p for p in d['apps'] if p[1]!='未运行'),d['apps'][0])
+            rows=((app,run if a.monitor else '未启用'),('额度',d['quota'])) if not limits else (('上次聚会',a.last_meeting(k)),)
+            for yy,(left,right) in zip((y+56,y+73)[len(limits):],rows):
+                txt(x+8,yy,left,11,width=70)
+                txt(x+194,yy,right,11,TEXT,align='e',width=112)
+            continue
+        if not limits:txt(x+8,y+56,'用量读取未开启' if not a.monitor else '暂无额度数据' if a.loading is None else '正在读取用量记录',11,width=150)
+        if a.loading is not None:
+            txt(x+194,y+56,f'{a.loading}%',12,tint,True,True,'e')
+            box(x+8,y+70,186,5,EDGE[k])
+            box(x+8,y+70,round(186*a.loading/100),5,tint)
+            continue
         if len(limits)<2:
             val=a.sums[k]['today']
             txt(x+8,y+73,'今日用量',11)
             txt(x+194,y+73,short(val) if val else '暂无记录',12,tint,True,align='e')
-    # 秘书栏只显示实时提醒，历史确认次数不代表现在还需要处理。
-    x,y,w,h=CARDS['muse']
+    def head(k,warn=False,tag=''):
+        x,y,w,h=CARDS[k]
+        word,color,speaking=status(k)
+        panel(x,y,w,h,'#422738' if warn else SURFACE[k])
+        box(x+4,y,w-8,2,'#ff9886' if warn else ACCENT[k])
+        frame(k,speaking)
+        txt(x+56,y+17,NAMES[k],14,ACCENT[k],True)
+        if tag:txt(x+98,y+17,tag,11,DIM)
+        return x,y,word,color
+    # 秘书的卡片只显示实时提醒，历史确认次数不代表现在还需要处理。
     d=a.data['muse']
-    word,color,speaking=status('muse')
-    pending=[k for k in ('muse','gpt','claude') if a.data[k]['state']=='waiting']
+    pending=[k for k in ORDER if a.data[k]['state']=='waiting']
     warn=bool(pending or a.zero)
-    tint=ACCENT['muse']
-    panel(x,y,w,h,'#422738' if warn else SURFACE['muse'])
-    frame('muse',speaking)
-    txt(56,y+11,'Muse',13,tint,True)
-    txt(110,y+11,'秘书',11,DIM,width=32)
+    x,y,word,color=head('muse',warn,'秘书')
+    link='#ffb08f' if warn else ACCENT['muse']
     team=a.team.badge if a.team and not warn else ''
-    cost=a.budget.brief()
-    txt(144,y+11,action('muse') if warn else cost,12,GOLD if a.budget.warning() else TEXT,width=181)
-    txt(410,y+11,word if word in ('预览','离线客串') else (team or d['connection']),11,color,True,align='e',width=78)
+    txt(x+194,y+17,word if word in ('预览','离线客串') else (team or d['connection']),11,color,True,align='e',width=66)
+    txt(x+56,y+36,action('muse') if warn else a.budget.brief(),12,GOLD if a.budget.warning() else TEXT,width=138)
     hint,detail=a.agenda.headline(now,a.settings.get('private',False))
     if a.zero:
         hint,detail='Codex 周额度用完','请暂停并交接，重置后继续'
@@ -215,18 +232,6 @@ def cards(a,now,short):
         detail='请回到 '+NAMES[pending[0]]+' 处理当前请求'
     elif hint=='Notion':
         hint='日程手账'
-    font=a.font(11,True)
-    hint=a.fit(tr(a,hint),font,px(150))
-    left=56+font.measure(hint)/a.scale+8
-    txt(56,y+28,hint,11,'#ffb08f' if warn else tint,True)
-    txt(left,y+28,detail,11,TEXT,width=(340 if pending and not a.zero else 362)-left)
-    txt(410,y+28,'去处理 ›' if pending and not a.zero else '手账 ›',11,'#ffb08f' if pending and not a.zero else tint,True,align='e')
-    # 辅助席保留实时镜头、真实状态及活动菜单。
-    x,y,w,h=CARDS['gemini']
-    word,color,speaking=status('gemini')
-    panel(x,y,w,h,SURFACE['gemini'])
-    frame('gemini',speaking)
-    txt(56,y+14,'Gemini',13,ACCENT['gemini'],True)
-    txt(110,y+14,'辅助',11,DIM,width=32)
-    txt(144,y+14,action('gemini'),12,TEXT,width=196)
-    txt(410,y+14,word,11,color,True,align='e')
+    txt(x+8,y+56,hint,11,link,True,width=136)
+    txt(x+194,y+56,'去处理 ›' if pending and not a.zero else '手账 ›',11,link,True,align='e')
+    txt(x+8,y+73,detail,11,TEXT,width=186)

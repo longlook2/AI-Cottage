@@ -22,7 +22,7 @@ Claude 书房|Claude;Codex 书房|Codex;河湾客厅|Salon;秘书室|Bureau;辅�
 检查接口|Vérifier;打开登录|Connexion;申请密钥|Obtenir;保存|Garder;移除|Retirer;待检查|Non vérifié;未配置 API 密钥|Pas de clé;复制全部|Tout copier;复制本次汇报|Copier rapport;打开书架|Livres;上一步|Retour;确认续接|Reprendre;停止派单|Arrêter;复制修订要求|Copier retouches;仅选资料|Sélection
 聚会设置|Réglages;等待故事开始|En attente d'une histoire;上一段|Préc.;下一段|Suiv.;看现场|En direct;生活日志|Journal;角色记忆|Mémoire;返回对话|Retour;自动聚会|Rencontres;离线客串|Invités;对白模型|Modèle de dialogue;最小化后|Réduit;改动立刻生效|Effet immédiat;热闹|Souvent;日常|Normal;偶尔|Rare;开|Oui;关|Non;智能|Auto;节能|Éco;轻量|Léger;暂停|Pause;现场|En direct;闲聊|Parler;串门|Visite;打游戏|Jeu;看电影|Film;拍合照|Photo;都行|Tout;小屋约定|Projets;现在去|Lancer;取消|Annuler;清空本页|Vider
 贴上去|Coller;大家|Tous;写给|À;撕掉|Déchirer;换装|Style;好了|Fini;起身|Partir;发型|Coiffure;发色|Couleur;上衣|Haut;配饰|Extra;短发|Courts;长发|Longs;丸子头|Chignon;卷发|Bouclés;无|Rien;眼镜|Lunettes;围巾|Écharpe;帽子|Chapeau;发言|Envoyer;拼图|Puzzle;薄荷|Menthe;相册|Photos;放一本书|Ajouter;搜全文|Chercher;复制|Copier;正文|Texte;导出 .md|Exporter;改名|Renommer;删除|Effacer;拿去抽问|Quiz;存进书架|Garder;提前结束|Finir;选多久|Durée;看什么|Matière;这次看|Étude;本周|Semaine;看答案（空格）|Voir (Espace);先到这里|Finir;立即备份|Sauver;打开文件夹|Dossier;保存并应用|Appliquer;撤销|Annuler;恢复默认|Rétablir;伙伴关系|Liens;布置小屋|Décorer;活动|Événements;返回|Retour;关窗|Fermer
-周|Sem.;秘书|Aide;辅助|Coin;河湾小屋|AI Cottage;Codex 权限审批|Accord Codex;自动审核已结束|Relecture auto finie;离线|Hors ligne;前台|Utilisé;后台|Arrière-plan;前台使用中|Utilisé;后台运行|Arrière-plan;暂无额度|Pas de quota;暂无额度数据|Pas de données de quota;暂无记录|Rien;待处理|En attente;待命|Prêt;在待命|Prêt;待核实|Non vérifié;状态待核实|Non vérifié;自动审核|Relecture auto;自动审核中|Relecture auto;时间未定|Sans heure;待更新|Mise à jour;手账 ›|Plan ›;日程手账|Agenda;现在没有会话|Aucune session;刚刚|à l'instant;剩余额度|quota restant;Codex 周额度用完|Quota hebdo de Codex épuisé;本次启动暂无记录|Rien depuis le démarrage;云端状态未知|État du cloud inconnu;更新|actualisé;小屋|Cottage;本地聊天|Discussion locale;动态|Infos;约定|Projet;聚会|Rencontre;交接|En pause;AI 小屋|AI Cottage;伦敦时间|Heure de Londres
+周|Sem.;秘书|Aide;辅助|Coin;河湾小屋|AI Cottage;Codex 权限审批|Accord Codex;自动审核已结束|Relecture auto finie;离线|Hors ligne;前台|Utilisé;后台|Arrière-plan;前台使用中|Utilisé;后台运行|Arrière-plan;暂无额度|Pas de quota;正在读取用量记录|Lecture de l'usage;暂无额度数据|Pas de données de quota;暂无记录|Rien;待处理|En attente;待命|Prêt;在待命|Prêt;待核实|Non vérifié;状态待核实|Non vérifié;自动审核|Relecture auto;自动审核中|Relecture auto;时间未定|Sans heure;待更新|Mise à jour;手账 ›|Plan ›;日程手账|Agenda;现在没有会话|Aucune session;刚刚|à l'instant;剩余额度|quota restant;Codex 周额度用完|Quota hebdo de Codex épuisé;本次启动暂无记录|Rien depuis le démarrage;云端状态未知|État du cloud inconnu;更新|actualisé;小屋|Cottage;本地聊天|Discussion locale;动态|Infos;约定|Projet;聚会|Rencontre;交接|En pause;AI 小屋|AI Cottage;伦敦时间|Heure de Londres
 已连接|Connecté;连接中|Connexion;已断开|Déconnecté;未登录|Sans session;连接未知|Inconnu;心跳过期|Pas de signal;正在处理|Au travail;正在回复|Répond;等你处理|À vous;任务完成|Terminé;回复结束|Répondu;任务失败|Échec;任务取消|Annulé;确认已结束|Accepté;在等你确认|Accord requis;在等你回复|Vous attend;等你回答|Réponse requise
 晴|Clair;少云|Plutôt clair;多云|Nuageux par endroits;阴|Couvert;有雾|Brouillard;有雪|Neige;雷雨|Orage;毛毛雨|Bruine;阵雨|Averses;有雨|Pluie;天气未知|Météo inconnue;缓存|en cache;更新中…|Mise à jour…;开课周|Rentrée;截止周|Semaine de rendus;假期|Vacances;平时|Période de cours
 课程|Cours;日程|Événement;学习|Étude;截止|Rendu;复习|Révision;明天|Demain;后天|Dans 2 jours;昨天|Hier;未定日期|Sans date;已隐藏标题|Titre masqué;尚未读取日程|Agenda non lu;未导入|non importé;快照|instantané;读取失败|Lecture impossible;进行中|En cours;马上开始|commence;点开看看   ›|Voir   ›
@@ -72,18 +72,11 @@ Claude 书房|Claude;Codex 书房|Codex;河湾客厅|Salon;秘书室|Bureau;辅�
 去设置打开 →|Activer dans Réglages →
 这里没有天气|Pas de météo ici
 点小沙发，坐进客厅聊天|Petit canapé : asseyez-vous
-我是 Muse，这里的秘书，带你走一圈。这两张卡片写着 Claude 和 Codex 的状态、剩余额度和重置时间。点一下卡片。|Je suis Muse et je tiens le secrétariat. Je vous fais visiter. Ces deux cartes montrent ce que font Claude et Codex, le quota restant et l'heure de remise à zéro. Cliquez sur une carte.
-我是 Muse，这里的秘书，带你走一圈。在用 Claude 或 Codex 的话，点「去设置打开」，卡片上就会写状态和额度。不用就按「下一步」。|Je suis Muse et je tiens le secrétariat. Je vous fais visiter. Si vous utilisez Claude ou Codex, cliquez sur Activer dans Réglages : les cartes montreront leur état et leur quota. Sinon, choisissez Suivant.
 点这张小沙发，坐进客厅。可以和大家说话，也能叫他们一起喝咖啡、拼图。|Cliquez sur ce petit canapé pour vous asseoir au salon. Vous pouvez parler avec tout le monde, ou proposer un café ou un puzzle.
-点「河湾生活」，给小屋换配色和摆设，也能看他们四个的关系。|Cliquez sur Vie pour changer les couleurs et les objets, et voir comment les quatre s'entendent.
-干活时点「小窗」，小屋会收成一条，放在屏幕角上。|Pendant le travail, cliquez sur Mini. Le cottage devient une barre dans un coin de l'écran.
-其他能玩的都在「更多」里。先看「小屋导览」，每样东西在哪、能干什么，都写在上面。|Tout le reste se trouve dans Plus. Commencez par le Guide : il indique où se trouve chaque chose et à quoi elle sert.
-哪边在等你，状态会变红，小人头上冒感叹号，任务栏也会闪。额度剩不到两成，横条变红。|Quand l'un d'eux vous attend, son état devient rouge, un point d'exclamation apparaît au-dessus du personnage et la barre des tâches clignote. La barre de quota devient rouge sous 20 %.
-以后想改，点「更多 → 语言 / Language · Setup」。|Pour changer cela plus tard, ouvrez Plus → Langue / Language · Setup.
+就是这样。真有人等你时，点一下就打开他的程序，要不要批准由你决定。任务栏图标上的数字，是有几个人在等。|C'est tout. Quand quelqu'un vous attend vraiment, un clic ouvre son application. C'est vous qui décidez d'approuver ou non. Le nombre sur l'icône de la barre des tâches indique combien attendent.
+就是这样。真有人等你时，点一下就打开他的程序。想用的话，先在「更多 → 语言 / Language · Setup」里打开状态读取和审批提醒。|C'est tout. Quand quelqu'un vous attend vraiment, un clic ouvre son application. Pour cela, activez d'abord l'activité et les alertes d'approbation dans Plus → Langue / Language · Setup.
 你坐下了。在刚打开的窗口里写一句，他们会回你。关掉窗口就是起身。|Vous voilà au salon. Écrivez une phrase dans la fenêtre qui vient de s'ouvrir, ils vous répondront. Fermez la fenêtre pour vous lever.
-点一种配色看效果，拖绿框能换摆设的位置。满意了点「保存并应用」。|Cliquez sur des couleurs pour les essayer, ou faites glisser un cadre vert pour déplacer un objet. Choisissez Appliquer pour garder.
 收好了。点一下这一条就展开，鼠标离开再收回。点「大窗」回来，我接着带你看。|C'est réduit. Cliquez sur la barre pour l'ouvrir, elle se replie quand la souris s'éloigne. Choisissez Grand pour revenir et je continue.
-图上的数字对着下面的清单，点一下就能打开。带路到这里，想再看就点「更多 → 重看引导」。|Les numéros du dessin sont ceux de la liste en dessous. Cliquez pour ouvrir. La visite s'arrête ici. Pour la revoir, ouvrez Plus → Revoir la visite.
 跳过引导|Passer la visite
 回大窗|Revenir à Grand
 打开导览|Ouvrir le Guide
@@ -255,7 +248,6 @@ Muse 贴了今天的早报|Muse a affiché les nouvelles du matin
 课间留点空，喝杯咖啡，陪猫玩一会儿。|Faites une pause, prenez un café, jouez avec le chat.
 天气每 15 分钟更新|Météo actualisée toutes les 15 minutes
 获取失败，5 分钟后重试|Échec, nouvel essai dans 5 minutes
-导入方法见《更新小屋日程》|pour importer, voir 更新小屋日程.md
 房间里的家具和墙上的东西都能点，右键小人有更多。工作和待确认优先。|Cliquez sur les meubles et les murs. Clic droit sur un résident pour plus. Le travail d'abord.
 打开小屋对话   ›|Ouvrir la discussion   ›
 选好人，点活动就开始。三人及以上还可以预约。|Choisissez qui, puis une activité. À trois ou plus, on peut aussi prévoir.
@@ -419,7 +411,7 @@ Gemini 和 Muse 按量收费，这里按 1 美元 = £0.80 估算。Gemini 有�
 陪读中，到点了再来|Étude en cours. Réessayez à la fin
 你正坐在客厅，起身后再来|Vous êtes au salon. Levez-vous d'abord
 等处理完待确认事项再来吧|Traitez d'abord la demande en attente
-回到当前奇遇|Retour à l'histoire en cours
+回到当前奇遇|Histoire en cours
 随机选个结局|Fin au hasard
 选个结局|Choisir une fin
 尚未遇见|Pas encore vue
@@ -514,6 +506,7 @@ Gemini 和 Muse 按量收费，这里按 1 美元 = £0.80 估算。Gemini 有�
 有程序在全屏|Un programme est en plein écran
 内存不够|Pas assez de mémoire
 显卡正忙|Le GPU est occupé
+这种语言要用 4B 模型|Cette langue demande le modèle 4B
 这句没写好|Cette phrase était ratée
 小屋最小化了|Le cottage est réduit
 本地模型没回应|Le modèle local n'a pas répondu
@@ -795,7 +788,7 @@ Codex 每周额度用完了，等重置后再聚。|Quota hebdo de Codex épuis�
 大家已约好啦，点「约定」就能查看或提前赴约。|C'est prévu. Ouvrez « Projet » pour voir ou lancer plus tôt.
 Claude 额度|Quota de Claude
 只存在这台电脑上|Reste sur ce PC
-Claude 不在电脑上留额度记录，要照官方页面填一次。打开 Claude 的「设置 → 用量」，或在 Claude Code 里输入 /usage。|Claude ne garde aucun quota sur votre PC, recopiez-le une fois. Ouvrez « Paramètres → Utilisation » dans Claude, ou tapez /usage dans Claude Code.
+装了 Claude 桌面版会自动核对，一般只缺每周重置时间。没装就照官方页面填：打开 Claude 的「设置 → 用量」，或在 Claude Code 里输入 /usage。|Avec l'appli de bureau Claude, tout est relevé sauf l'heure de remise à zéro hebdo. Sinon, recopiez « Paramètres → Utilisation » dans Claude, ou tapez /usage dans Claude Code.
 已用|Utilisé
 几点重置|Remise à
 周几重置|Remise le
@@ -913,6 +906,7 @@ RULES = {
     "until {d1}": "jusqu'au {d1}",
     "Out ~{r1}": "Fin ~{r1}",
     "Resets {r1}": "Reprise {r1}",
+    "Resets ~{r1}": "Reprise ~{r1}",
     "{n1:cost|costs} unclear": "{n1:coût|coûts} à préciser",
     "up to {1} more held": "jusqu'à {1} de plus réservé",
     "up to {1} held": "jusqu'à {1} réservé",
@@ -1122,7 +1116,7 @@ PHRASES = {
     "Quota": "Quota",
     "One bar for 5 hours, one for the week: what is left, when it resets, and whether it will last.": "Une barre pour 5 heures, une pour la semaine : ce qui reste, la remise à zéro, et si cela suffira.",
     "Alerts": "Alertes",
-    "The taskbar flashes when one is waiting for you. For a sound, look in More.": "La barre des tâches clignote quand l'un d'eux vous attend. Pour un son, voyez dans Plus.",
+    "When one is waiting, the taskbar icon shows a number. Click the resident to go to that app.": "Un nombre dans la barre des tâches signale qui attend. Cliquez sur le personnage pour ouvrir son appli.",
     "Writer": "Rédaction",
     "Careful and kind. While you use Claude, this one is busy in the study.": "Attentif et doux. Quand vous utilisez Claude, il travaille dans le bureau.",
     "Reviewer": "Relecture",
@@ -1130,7 +1124,7 @@ PHRASES = {
     "Secretary": "Secrétariat",
     "Looks after the calendar, the work plan and the reports. Draws, and hands out nicknames.": "S'occupe de l'agenda, de la répartition du travail et des rapports. Dessine et donne des surnoms.",
     "On request": "À la demande",
-    "Loves the stars and has the smallest room. Looks things up only when you ask.": "Aime les étoiles, a la plus petite chambre. Ne cherche des informations que si vous le demandez.",
+    "Curious, loves the stars. While you use Gemini, this one is thinking in the study.": "Curieux, aime les étoiles. Quand vous utilisez Gemini, il réfléchit dans le bureau.",
     "Sit in the lounge": "S'asseoir au salon",
     "Click the small sofa and say something. They answer. You can change your hair and clothes too.": "Cliquez sur le petit canapé et parlez : ils répondent. Vous pouvez aussi changer de coiffure et de tenue.",
     "Watch a series": "Regarder une série",
@@ -1157,12 +1151,14 @@ PHRASES = {
     "Saves are packed up every day, and you can back up any time.": "Vos données sont archivées chaque jour, et vous pouvez sauvegarder à tout moment.",
     "Things to do together": "À faire ensemble",
     "Help while you work": "De l'aide pendant le travail",
-    "See at a glance whether Claude and Codex are busy, waiting for you or free, and how much quota is left. Four pixel residents live here and keep you company.": "Voyez d'un coup d'œil si Claude et Codex travaillent, vous attendent ou sont libres, et combien de quota il reste. Quatre habitants en pixels vivent ici et vous tiennent compagnie.",
-    "Claude keeps no quota record on your PC. Copy the numbers from its usage page once and the cottage estimates from there.": "Claude ne garde pas le quota sur votre PC. Copiez une fois les chiffres de sa page d'usage, le cottage estime ensuite.",
+    "See at a glance whether Claude, Codex and Gemini are busy, waiting for you or free, and how much quota is left. Four pixel residents live here and keep you company.": "Voyez d'un coup d'œil si Claude, Codex et Gemini travaillent, vous attendent ou sont libres, et combien de quota il reste. Quatre habitants en pixels vivent ici et vous tiennent compagnie.",
+    "With the Claude desktop app, quota is checked for you. Without it, copy the numbers from its usage page once. The cottage estimates in between.": "Avec l'appli de bureau Claude, le quota est relevé tout seul. Sinon, recopiez une fois les chiffres de sa page d'usage. Entre-temps, le cottage estime.",
+    "Turn on its activity and quota in More": "Activez son activité et son quota dans Plus",
     "Example": "Exemple",
+    "Gold labels show the default roles for team tasks. Team mode is off by default. Each task needs your approval and may cost money.": "En doré, les rôles de l’équipe. La collaboration est désactivée par défaut. Chaque tâche requiert votre accord et peut être payante.",
     "Meet the four residents": "Les quatre habitants",
-    "They are made-up characters and normally speak built-in lines, in Chinese, at no cost. With an NVIDIA graphics card you can add a local model so they think up their own.": "Ce sont des personnages fictifs. Ils disent en général des répliques fournies, en chinois et sans frais. Avec une carte graphique NVIDIA, vous pouvez ajouter un modèle local pour qu'ils improvisent.",
-    "Coming later: a room of your own, friendship levels, gifts, and sleeping, eating and bathing.": "Bientôt : votre propre chambre, l'amitié, des cadeaux, et dormir, manger, prendre un bain.",
+    "They are made-up characters and normally speak built-in lines, at no cost. With an NVIDIA graphics card you can add a local model so they answer you in their own words.": "Ce sont des personnages fictifs. Ils disent en général des répliques fournies, sans frais. Avec une carte graphique NVIDIA, vous pouvez ajouter un modèle local pour qu'ils vous répondent avec leurs propres mots.",
+    "You live here too: a room of your own, friendship levels, gifts, and sleeping, eating and bathing.": "Vous habitez ici aussi : votre chambre, l'amitié, des cadeaux, et dormir, manger, prendre un bain.",
     "Team tasks use your own accounts and quota and may cost money. You see what is sent before you confirm. Everything else is free.": "Les tâches d'équipe utilisent vos comptes et votre quota, et peuvent coûter de l'argent. Vous voyez ce qui est envoyé avant de confirmer. Le reste est gratuit.",
     "Choose, then step inside": "Choisissez, puis entrez",
     "No account needed. You can leave all three off and change them later.": "Aucun compte requis. Vous pouvez tout laisser décoché et changer plus tard.",
@@ -1178,9 +1174,12 @@ PHRASES = {
     " and ": " et ",
     "These three start off. Tick what you want. Saves stay on this device. Team tasks send selected content only after you confirm each job.": "Ces trois options sont désactivées au départ. Cochez celles que vous voulez. Les données restent sur cet appareil. L'équipe n'envoie le contenu choisi qu'après votre accord à chaque tâche.",
     "Live weather: sends the fixed coordinates of your city to Open-Meteo": "Météo en direct : envoie à Open-Meteo les coordonnées fixes de votre ville",
-    "Activity and usage: reads Claude, Codex and Muse records on this PC. Team tasks need it": "Activité et usage : lit les données de Claude, Codex et Muse sur ce PC. Nécessaire pour l'équipe",
+    "Activity and usage: reads Claude, Codex and Muse records on this PC and checks if Gemini is open. Team tasks need it": "Activité et usage : lit les données de Claude, Codex et Muse sur ce PC et vérifie si Gemini est ouvert. Nécessaire pour l'équipe",
     "Approval alerts: reads desktop approval windows, never clicks": "Alertes d'approbation : lit les fenêtres d'approbation, ne clique jamais",
-    "Approval alerts: build the ApprovalWatch helper first": "Alertes d'approbation : compilez d'abord l'outil ApprovalWatch",
+    "Approval alerts: this source copy lacks the checker": "Alertes d'approbation : il manque l'outil de contrôle dans cette copie du code",
+    "Build it": "Créer",
+    "Building\u2026": "Création…",
+    "Build failed. Use the installer or the portable version.": "Échec. Utilisez l'installateur ou la version portable.",
     "City and time zone": "Ville et fuseau horaire",
     "Muse monthly budget £": "Budget mensuel de Muse £",
     "Ask Claude for 1 revision to fix {n} issue(s).": "Demander à Claude 1 révision pour corriger {n} problème(s).",
@@ -1198,7 +1197,7 @@ PHRASES = {
     "Low RAM": "RAM insuffisante",
     "Now   ": "Actuel   ",
     "Welcome to AI Cottage": "Bienvenue à AI Cottage",
-    "Start with built-in dialogue, no account required. Stories and dialogue are in Chinese.": "Commencez avec les dialogues fournis, sans compte. Les histoires et les dialogues sont en chinois.",
+    "Start with built-in dialogue, no account required. Stories and dialogue follow your language.": "Commencez avec les dialogues fournis, sans compte. Les histoires et les dialogues suivent votre langue.",
     "The view, clock and holidays follow your city. Change it any time.": "La vue, l'heure et les fêtes suivent votre ville. Vous pouvez la changer à tout moment.",
     "Enter the cottage": "Entrer dans le cottage",
     "Change these later in More → Language · Setup. Local dialogue and the Muse budget are there too.": "Modifiable plus tard dans Plus → Langue / Language · Setup. Le dialogue local et le budget de Muse y sont aussi.",

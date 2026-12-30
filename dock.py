@@ -1,4 +1,4 @@
-"""悬浮条：小窗平时缩成一条，点一下展开，鼠标离开后收回。
+"""悬浮条：小窗平时缩成两行，点一下展开，鼠标离开后收回。
 
 无边框，可以拖动、贴边和半透明。展开后的内容在 pocket.py。
 """
@@ -13,9 +13,10 @@ from house import View
 from pocket import ACCENT, DIM, EDGE, GOLD, MINT, NIGHT, TEXT
 from wharf import london
 
-WIDTH, BAR, STRIP, HEAD = 320, 44, 26, 24
-CAMERAS = {'claude': (7, 5, 34, 34), 'gpt': (121, 5, 34, 34), 'muse': (235, 9, 28, 30), 'gemini': (269, 17, 22, 22)}
-SIDE = 298  # 右边两个小按钮从这里开始
+WIDTH, BAR, STRIP, HEAD = 258, 86, 26, 24
+CAMERAS = {'claude': (7, 5, 34, 34), 'gpt': (121, 5, 34, 34), 'muse': (7, 47, 34, 34), 'gemini': (121, 47, 34, 34)}  # 和展开后的四张卡片同一个排法
+OLD_BAR = 342, 44  # 以前只有一行
+SIDE = 235  # 右边两个小按钮从这里开始
 FADES = (100, 85, 70, 55)
 AWAY = 1200  # 鼠标离开这么多毫秒后收回
 
@@ -24,6 +25,8 @@ HEADS = [  # 展开后顶上的按钮，从右往左
     ('shrink', '最小化', ("00000000", "00000000", "00000000", "11111111", "11111111", "00000000", "00000000", "00000000")),
     ('fold', '收成悬浮条', ("00011000", "00111100", "01100110", "11000011", "00011000", "00111100", "01100110", "11000011")),
     ('toggle_pin', '固定展开', ("00111100", "00111100", "00111100", "01111110", "11111111", "00011000", "00011000", "00011000"))]
+FIND = (190, 3, 116, 18)  # 顶栏中间的快捷入口：左、上、宽、高
+GLASS = ("00111000", "01000100", "10000010", "10000010", "01000100", "00111000", "00000100", "00000010")
 DOWN = ("00000000", "11000011", "11100111", "01111110", "00111100", "00011000", "00000000", "00000000")
 
 user32 = ctypes.WinDLL('user32')
@@ -111,8 +114,15 @@ def bits(cv, x, y, rows, color, px, tag):
 
 
 def waiting(a):
-    who = [k for k in ('muse', 'gpt', 'claude') if a.data and a.data[k]['state'] == 'waiting']
+    who = [k for k in pocket.ORDER if a.data and a.data[k]['state'] == 'waiting']
     return '、'.join(pocket.NAMES[k] for k in who) + ' 在等你' if who else ''
+
+
+def follow(top, root):
+    """无边框的窗口，Tk 不会告诉 Windows 它跟着谁：点一下主窗口，它就被盖住。这里补上，以后总在主窗口上面，也一起最小化。"""
+    hwnd, boss = int(top.wm_frame(), 16), int(root.wm_frame(), 16)
+    if user32.GetWindowLongPtrW(hwnd, -8) != boss:
+        user32.SetWindowLongPtrW(hwnd, -8, boss)
 
 
 class Dock:
@@ -135,7 +145,9 @@ class Dock:
         if self.bar_at is None:
             main = screen(0, 0)[1]
             self.bar_at = [main[2] - bar[0] - px(24), main[3] - bar[1] - px(24)]
-            for key, size in (('at_mini', (px(pocket.WIDTH), px(pocket.HEIGHT + 30))), ('at_bar', bar)):  # 旧版只记了小窗的位置
+            was = self.settings.get('bar_size')
+            was = was if isinstance(was, list) and len(was) == 2 and all(type(n) is int and 0 < n < 2000 for n in was) else OLD_BAR
+            for key, size in (('at_mini', (px(pocket.WIDTH), px(pocket.HEIGHT + 30))), ('at_bar', tuple(map(px, was)))):  # 旧版只记了小窗的位置，悬浮条也换过大小
                 old = self.settings.get(key)
                 if isinstance(old, list) and len(old) == 2 and all(isinstance(n, int) for n in old):
                     side = corner(*old, *size, screen(old[0] + 60, old[1] + 15)[1])
@@ -190,7 +202,10 @@ class Dock:
         self.settings['pin'] = not self.settings['pin']
         self.save_settings()
         if self.settings['mini']:
-            self.unfold() if self.settings['pin'] else self.draw_head()
+            if self.settings['pin']:
+                self.unfold()
+            self.draw_head()  # 图钉马上变色
+        self.toured('pin')
 
     def fade(self):
         """平时半透明，鼠标移上来、有事提醒或展开时完全显示。"""
@@ -215,7 +230,7 @@ class Dock:
         """在窗口里的小控件之间移动也会触发离开，所以过一会儿再看鼠标到底在哪。"""
         self.fold_timer = None
         menu = user32.FindWindowW('#32768', None)
-        if self.inside() or self.drag or self.person_card or self.quick or menu and user32.IsWindowVisible(menu):
+        if self.inside() or self.tour and self.tour.hold or self.drag or self.person_card or self.quick or menu and user32.IsWindowVisible(menu):
             self.fold_timer = self.root.after(400, self.look_away)
             return
         self.hovered = False
@@ -308,13 +323,14 @@ class Dock:
         for k, (x, y, w, h) in CAMERAS.items():
             state = self.state(k)[0]
             box(x - 2, y - 2, w + 4, h + 4, '#ff9886' if state == 'waiting' else ACCENT[k] if speaker == k else MINT if state == 'busy' else EDGE[k])
-        for k in ('claude', 'gpt'):
-            x = CAMERAS[k][0] + 43
+        for k in ('claude', 'gpt', 'gemini'):
+            x, top = CAMERAS[k][0] + 43, CAMERAS[k][1] - 5
             limits = (self.data[k].get('limits') or {}).get('windows', [])[:2]
             if not limits:
-                self.text(px(x), px(14), pocket.NAMES[k], 12, ACCENT[k], True, anchor='w')
-                self.text(px(x), px(31), '暂无额度', 11, DIM, anchor='w', width=px(66))
+                self.text(px(x), px(top + 14), pocket.NAMES[k], 12, ACCENT[k], True, anchor='w')
+                self.text(px(x), px(top + 31), '暂无额度' if k == 'gemini' or self.loading is None else f'{self.loading}%', 11, DIM, anchor='w', width=px(66))
             for one, y in zip(limits, (14, 31)):
+                y += top
                 rem, at = pocket.remaining(one, now), one.get('reset')
                 self.text(px(x), px(y), '周' if one['span'] > 86400 else f"{one['span'] // 3600}时", 11, DIM, anchor='w', width=px(24))
                 if rem or not at:
@@ -322,10 +338,19 @@ class Dock:
                 else:  # 用完了，什么时候恢复更有用
                     t = london(at)
                     self.text(px(x + 64), px(y), t.strftime('%H:%M' if t.date() == london(now).date() else '%m/%d') + '起', 11, GOLD, True, anchor='e')
-        for x in (115, 228, 295):
-            box(x, 9, 1, 26, '#34324a')
-        bits(ui, SIDE + 6, 8, DOWN, TEXT, px, 'live')
-        box(SIDE + 6, 32, 8, 2, DIM)
+            if len(limits) == 1 and limits[0].get('reset') and limits[0]['reset'] > now:  # 只有一档时，下面写哪天重置
+                self.text(px(x), px(top + 31), london(limits[0]['reset']).strftime('%m/%d 重置'), 11, DIM, anchor='w', width=px(66))
+        x, top = CAMERAS['muse'][0] + 43, CAMERAS['muse'][1] - 5  # Muse 按月预算，写这个月还剩多少
+        warn, rem = self.budget.warning(), self.budget.left()
+        self.text(px(x), px(top + 14), '当月', 11, DIM, anchor='w', width=px(33))
+        self.text(px(x + 64), px(top + 14), '异常' if rem is None else f'{rem}%', 13, '#ff8597' if warn else ACCENT['muse'], True, True, 'e')
+        self.text(px(x), px(top + 31), '今日', 11, DIM, anchor='w', width=px(27))
+        self.text(px(x + 64), px(top + 31), self.budget.today(), 11, DIM, anchor='e', width=px(36))
+        for x in (115, SIDE - 5):
+            box(x, 9, 1, BAR - 18, '#34324a')
+        box(9, BAR // 2, SIDE - 20, 1, '#34324a')
+        bits(ui, SIDE + 6, 18, DOWN, TEXT, px, 'live')
+        box(SIDE + 6, 63, 8, 2, DIM)
 
     def build_head(self, w):
         self.topbar = cv = tk.Canvas(self.root, width=w, height=self.px(HEAD), bg=NIGHT, bd=0, highlightthickness=0)
@@ -333,15 +358,22 @@ class Dock:
         self.over = None
 
         def which(e):
+            if self.px(FIND[0]) <= e.x < self.px(FIND[0] + FIND[2]):
+                return 'find'
             i = int((w - e.x) // self.px(28))
             return i if 0 <= i < len(HEADS) else None
+
+        def press(e):
+            i = which(e)
+            if i is not None:
+                self.quick_open() if i == 'find' else getattr(self, HEADS[i][0])()
 
         def hover(e):
             i = which(e) if e else None
             if i != self.over:
                 self.over = i
                 self.draw_head()
-        self.grip(cv, lambda e: which(e) is not None and getattr(self, HEADS[which(e)][0])())
+        self.grip(cv, press)
         cv.bind('<Motion>', hover)
         cv.bind('<Leave>', lambda e: hover(None))
         cv.bind('<Button-3>', self.dock_menu)
@@ -353,8 +385,18 @@ class Dock:
             return
         cv.delete('all')
         pinned, w = self.settings['pin'], int(cv['width']) / self.scale
-        hint = 'AI 小屋' if self.over is None else '已固定，点一下恢复自动收回' if self.over == 3 and pinned else HEADS[self.over][1]
-        cv.create_text(px(10), px(HEAD / 2), text=tr(self, hint), font=self.font(12, self.over is None), fill=GOLD if self.over is None else TEXT, anchor='w')
+        hint = 'AI 小屋' if self.over is None else '找窗口、找人、拨开关' if self.over == 'find' else '已固定，点一下恢复自动收回' if self.over == 3 and pinned else HEADS[self.over][1]
+        cv.create_text(px(10), px(HEAD / 2), text=self.fit(tr(self, hint), self.font(12, self.over is None), px(FIND[0] - 16)),
+                       font=self.font(12, self.over is None), fill=GOLD if self.over is None else TEXT, anchor='w')
+        x, y, wide, tall = FIND
+        ink, back = (NIGHT, MINT) if self.over == 'find' else (MINT, '#25413f')
+        for dx, dy in ((0, 2), (2, 0)):
+            cv.create_rectangle(px(x + dx), px(y + dy), px(x + wide - dx), px(y + tall - dy), fill=back, width=0)
+        bits(cv, x + 7, y + 5, GLASS, ink, px, 'find')
+        word, bold, thin = tr(self, '快捷入口'), self.font(11, True), self.font(10)
+        cv.create_text(px(x + 20), px(HEAD / 2), text=self.fit(word, bold, px(wide - 24)), font=bold, fill=ink, anchor='w')
+        if bold.measure(word) + thin.measure('Ctrl+K') < px(wide - 34):  # 外文长，放不下就只留名字
+            cv.create_text(px(x + wide - 6), px(HEAD / 2), text='Ctrl+K', font=thin, fill=ink, anchor='e')
         for i, (_, _, rows) in enumerate(HEADS):
             x = w - 28 * (i + 1)
             if i == self.over:
@@ -376,6 +418,7 @@ class Dock:
         self.menu_state = pin, talk, level = tk.BooleanVar(value=s['pin']), tk.BooleanVar(value=s['captions']), tk.IntVar(value=s['fade'])
         menu.add_command(label='展开小窗' if self.folded else '收成悬浮条', command=self.unfold if self.folded else self.fold)
         menu.add_command(label='打开大窗', command=self.toggle_mini)
+        menu.add_command(label='快捷入口', accelerator='Ctrl+K', command=self.quick_open)
         menu.add_separator()
         for label, fn in (('聊天', self.open_chat), ('手账', self.open_journal), ('团队', self.open_team)):
             menu.add_command(label=label, command=fn)
@@ -390,9 +433,4 @@ class Dock:
         menu.add_separator()
         menu.add_command(label='最小化', command=self.shrink)
         menu.add_command(label='关闭小屋', command=self.close)
-        try:
-            menu.tk_popup(event.x_root, event.y_root)
-        finally:
-            menu.grab_release()
-            menu.destroy()
-            self.pulse.rest()
+        self.pop(menu, event)

@@ -196,7 +196,7 @@ class Hut(Room):
     def test_monitor_art_and_steps(self):
         import art, house, team
         self.assertFalse(set(team.STEPS) - set(house.TEAM_SCREENS))
-        self.assertEqual(art.DISPLAYS["claude"], art.DISPLAYS["gpt"])
+        self.assertTrue(art.DISPLAYS["claude"] == art.DISPLAYS["gpt"] == art.DISPLAYS["gemini"])
         for who, size in art.DISPLAYS.items():
             for kind in set(house.SCREENS.values()) | {"idle", "active", "done", "cat"}:
                 frames = [art.monitor(kind, i, who) for i in range(12)]
@@ -379,7 +379,7 @@ class Hut(Room):
         hut.update()
         row = [b for b in hut.ui.winfo_children() if isinstance(b, tk.Button) and int(b.place_info()["y"]) == hut.px(24)]
         row.sort(key=lambda b: int(b.place_info()["x"]))
-        self.assertEqual([b["text"] for b in row], ["快捷入口", "中 / EN", "小屋对话", "码头手账", "团队", "河湾生活", "更多", "小窗"])
+        self.assertEqual([b["text"] for b in row], ["快捷入口", "小屋对话", "码头手账", "团队", "河湾生活", "切换语言", "更多", "小窗"])
         left = int(row[0].place_info()["x"]) - row[0].winfo_reqwidth()
         for i in hut.ui.find_withtag("live"):  # 标题再长也不能伸到按钮下面
             if hut.ui.type(i) == "text" and hut.ui.bbox(i)[1] < hut.px(60):
@@ -517,7 +517,7 @@ class Hut(Room):
         hut = self.open(mini=True)
         hut.update()
         at = lambda x, y: pocket.target(hut, SimpleNamespace(x=x * hut.scale, y=y * hut.scale))
-        self.assertEqual([at(30, 230), at(300, 280), at(30, 310), at(200, 330), at(200, 350)], ["claude", "gpt", "muse", "journal", "gemini"])
+        self.assertEqual([at(30, 230), at(300, 280), at(30, 310), at(200, 360), at(300, 360)], ["claude", "gpt", "muse", "journal", "gemini"])
         self.assertIsNone(at(213, 240))
         with mock.patch.object(hut, "open_life") as life, mock.patch.object(hut, "open_chat") as chat:
             hut.wharf_key = None
@@ -545,8 +545,8 @@ class Hut(Room):
             hut.fonts.clear()
             for windows in ([], [dict(name="5 小时", span=18000, used=0, reset=time.time() + 9e3, guess=True), dict(name="每周", span=604800, used=100, reset=time.time() + 2e5)]):
                 with self.subTest(code, windows=len(windows)):
-                    for k in ("claude", "gpt"):
-                        hut.data[k]["limits"] = dict(windows=windows)
+                    for k in ("claude", "gpt", "gemini"):
+                        hut.data[k]["limits"] = dict(windows=windows if k != "gemini" else windows[:1])
                     hut.ui.delete("live")
                     hut.bar_cards(time.time())
                     ends = [hut.px(x - 2) for x in (121, 235)]
@@ -554,6 +554,7 @@ class Hut(Room):
                         if hut.ui.type(i) == "text":
                             x0, _, x1, _ = hut.ui.bbox(i)
                             self.assertFalse([e for e in ends if x0 < e < x1], hut.ui.itemcget(i, "text"))
+                            self.assertFalse(hut.ui.itemcget(i, "text").endswith("…"), hut.ui.itemcget(i, "text"))
 
     def test_details_say_when_there_is_nothing(self):
         hut = self.open()
@@ -566,12 +567,44 @@ class Hut(Room):
             self.assertIn(said, " ".join(w.cget("text") for t in top.winfo_children() for w in (t, *t.winfo_children()) if isinstance(w, tk.Label)))
             top.destroy()
 
+    def test_gemini_is_equal_to_claude_and_codex(self):
+        """三间书房一样宽，小窗里的卡片和镜头一样大，互不压住。"""
+        import art
+        wide = {who: art.ROOMS[art.LOOK[who]["room"]]["w"] for who in art.LOOK}
+        self.assertTrue(wide["claude"] == wide["gpt"] == wide["gemini"])
+        for sizes in (pocket.CARDS, pocket.CAMERAS):
+            self.assertEqual(len({box[2:] for box in sizes.values()}), 1)
+        upper = sorted((r["x"], r["x"] + r["w"]) for r in art.ROOMS.values() if not r.get("lower"))
+        self.assertTrue(all(a[1] < b[0] for a, b in zip(upper, upper[1:])))
+        for who, k in art.LOOK.items():
+            r = art.ROOMS[k["room"]]
+            self.assertTrue(r["x"] < k["desk"] - 17 and k["desk"] + 17 < r["x"] + r["w"], who)
+
+    def test_antigravity_counts_as_gemini(self):
+        """反重力版和桌面版，开着哪个都算在线。切到前台就去工位，两个的状态分开写。"""
+        hut = self.open(mini=False)
+        hut.update()
+        front = [0]
+
+        def pid(_, out):
+            out._obj.value = front[0]
+        with mock.patch.object(app, "user32", SimpleNamespace(GetForegroundWindow=lambda: 1, GetWindowThreadProcessId=pid)):
+            for ids, top, state, apps in (({}, 5, "offline", ["未运行", "未运行"]), ({5: "反重力", 6: "反重力"}, 9, "idle", ["后台运行", "未运行"]),
+                                          ({5: "反重力", 7: "桌面版"}, 5, "busy", ["前台使用中", "后台运行"]), ({7: "桌面版"}, 7, "busy", ["未运行", "前台使用中"])):
+                hut.records.gemini_pids, front[0] = ids, top
+                d = hut.gemini_status()
+                self.assertEqual((d["state"], [w for _, w in d["apps"]]), (state, apps))
+                self.assertEqual(d["online"], bool(ids))
+                hut.data["gemini"] = d
+                hut.direct()
+                self.assertIn(hut.at_home(), ("在电脑前",) if state == "busy" else ("在休息",) if state == "offline" else ("在休息", *("去" + v for v in app.LEISURE.values()), *("在" + v for v in app.LEISURE.values())))
+
     def test_bar_opens_and_folds_back(self):
         hut = self.open(mini=True, pin=False)
         hut.update()
         self.assertTrue(hut.folded)
         self.assertEqual([v.follow for v in hut.views], ["claude", "gpt", "muse", "gemini"])
-        self.assertEqual(hut.views[0].size, hut.views[1].size)  # Claude 和 Codex 一样大
+        self.assertTrue(hut.views[0].size == hut.views[1].size == hut.views[3].size)  # Claude、Codex 和 Gemini 一样大
         bar, place = hut.shape(), list(hut.bar_at)
         self.assertLess(bar[0] * bar[1] * 8, hut.px(pocket.WIDTH) * hut.px(pocket.HEIGHT))
         hut.unfold()
@@ -615,7 +648,7 @@ class Hut(Room):
         self.assertIn("暂无额度", look())
         for used, guess in ((0, True), (95, True), (100, False), (100, True)):
             for reset in (now + 60, now + 6 * 86400):
-                for who in ("claude", "gpt"):
+                for who in ("claude", "gpt", "gemini"):
                     hut.data[who]["limits"] = {"at": now, "windows": [dict(span=n, used=used, reset=reset, guess=guess) for n in (18000, 604800)]}
                 self.assertIn("起" if used == 100 else f"{100 - used}%", look())
         self.assertFalse(hut.loud)
@@ -640,6 +673,23 @@ class Hut(Room):
         look()
         self.assertTrue(hut.loud)
         hut.house.scene = None
+
+    def test_two_rows_and_the_old_corner(self):
+        """两行、四个头像一样大。以前贴着右下角的，换成两行后还贴着那个角。"""
+        self.assertEqual({box[2:] for box in dock.CAMERAS.values()}, {(34, 34)})
+        self.assertEqual({box[1] for box in dock.CAMERAS.values()}, {5, 47})
+        first = self.open(mini=True, pin=False)
+        area, px = dock.screen(0, 0)[1], first.px
+        old = [px(n) for n in dock.OLD_BAR]
+        hut = self.open(mini=True, pin=False, at_bar=[area[2] - old[0], area[3] - old[1]])
+        hut.locate()
+        self.assertEqual(hut.bar_at, [area[2] - px(dock.WIDTH), area[3] - px(dock.BAR)])
+        hut.keep_place()
+        hut.save_settings()
+        saved = json.loads(Path(self.home, "settings.json").read_text(encoding="utf-8"))
+        again = self.open(**saved)
+        again.locate()
+        self.assertEqual(again.bar_at, hut.bar_at)
 
     def test_buttons_above_the_small_window(self):
         hut = self.open(mini=True)
@@ -815,6 +865,35 @@ class Hut(Room):
             begin(now + 9000, background=False)
             self.assertEqual(jobs[-1], ("智能", False))
         h.scene = None
+
+    def test_menu_choices_arrive_late(self):
+        """Windows 先收起菜单，过一会儿才送来选了哪项。菜单要是马上销毁，点什么都没反应。"""
+        def choose(label):
+            """弹出来后选这一项，照 Windows 的样子晚一步才执行。"""
+            def popup(menu, x, y, entry=""):
+                at = next(i for i in range(menu.index("end") + 1) if menu.type(i) != "separator" and menu.entrycget(i, "label").strip() == label)
+                menu.after(30, menu.invoke, at)
+            return mock.patch.object(tk.Menu, "tk_popup", popup)
+
+        def settle(hut):
+            until = time.time() + .3
+            while time.time() < until:
+                hut.root.update()
+                time.sleep(.01)
+        at = SimpleNamespace(x_root=9, y_root=9, x=9, y=9)
+        hut = self.open(mini=False, monitor=False)
+        hut.update()
+        for mini, label, name, show in ((False, "English", "speak", lambda h, e: h.pick_language()),
+                                        (False, "小屋生活日志", "open_life", lambda h, e: h.more()),
+                                        (False, "奇遇图鉴与频率", "open_album", lambda h, e: h.activity_menu(e, "claude")),
+                                        (False, "Claude 和 Codex 碰杯", "pair", lambda h, e: h.play_menu(e, "gpt")),
+                                        (True, "打开大窗", "toggle_mini", lambda h, e: h.dock_menu(e))):
+            if hut.settings["mini"] != mini:
+                hut.toggle_mini()
+            with self.subTest(label), choose(label), mock.patch.object(hut, name) as done:
+                show(hut, at)
+                settle(hut)
+                done.assert_called_once()
 
 
 if __name__ == "__main__":

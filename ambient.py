@@ -138,6 +138,6 @@ def scenery(now, sig, weather, still=False):
         out.append(("fall", ("fall", wet, f), lambda: fall(wet, f), LEFT, TOP))
     if "lounge" in lit and not still:
         for i in range(6):  # 两盏吊灯下面的微尘
-            base, at = (133, 298)[i % 2], (now / (13 + i) + i * .37) % 1
+            base, at = (133, 291)[i % 2], (now / (13 + i) + i * .37) % 1
             out.append((f"mote{i}", ("mote",), mote, base - 7 + i * 3 + 3 * math.sin(now / 3 + i), 44 - 26 * at))
     return out

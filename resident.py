@@ -12,7 +12,7 @@ from owner_life import Day, DATES
 from owner_friends import CAT_ACTIONS, PRESENTS
 
 STOPS = (("deck", 276, 149), ("lounge", 266, 102), ("study", 45, 103),
-         ("lounge", 177, 102), ("office", 358, 103), ("deck", 207, 148))
+         ("lounge", 177, 102), ("office", 351, 103), ("deck", 207, 148))
 REPLIES = {
     "claude": ("嗨，今天想聊点什么？", "好，击个掌！"),
     "gpt": ("嗨，我在。", "啪！配合得好。"),
@@ -369,7 +369,7 @@ class Resident(Part):
         if h.quiet:
             return "安静陪读"
         return {"deck": "临水露台", "lounge": "客厅", "study": "书房", "studio": "工作室",
-                "office": "办公室", "annex": "小房间", "bed": "西卧室", "east": "东卧室"}.get(g.room, "走廊")
+                "office": "秘书室", "annex": "Gemini 书房", "bed": "西卧室", "east": "东卧室"}.get(g.room, "走廊")
 
     def availability(self, w):
         return self.available(w), self.available(w, True), self.a.house.people[w].state

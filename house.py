@@ -1,5 +1,6 @@
 """小屋里谁在哪、怎么走动，以及怎样把它画到窗口上。"""
 import math
+import re
 import tkinter as tk
 import cottage
 import wharf
@@ -50,14 +51,14 @@ LEISURE = {"brew": "冲咖啡", "sip": "喝咖啡", "pet": "陪猫玩", "water":
            "watch": "看河景", "stars":"观星", "memo": "写便签", "sofa": "歇一会儿",
            "board": "看便条", "company": "陪你坐坐", "study": "看书", "wave": "打招呼"}
 STATIONS = {
-    "brew": ("lounge", 139, 65, 4), "water": ("lounge", 295, 63, 9),
-    "pet": ("lounge", 256, 104, 17), "vinyl": ("lounge", 275, 92, 16),
+    "brew": ("lounge", 139, 65, 4), "water": ("lounge", 292, 63, 9),
+    "pet": ("lounge", 256, 104, 17), "vinyl": ("lounge", 271, 92, 16),
     "stretch": ("deck", 157, 150, 11), "novel": ("study", 47, 88, 21),
-    "stars": ("deck", 226, 150, 21), "watch": ("deck", 194, 149, 14), "plan": ("office", 360, 92, 18),
-    "memo": ("office", 360, 92, 17), "board": ("office", 352, 92, 12)
+    "stars": ("deck", 226, 150, 21), "watch": ("deck", 194, 149, 14), "plan": ("office", 353, 92, 18),
+    "memo": ("office", 353, 92, 17), "board": ("office", 345, 92, 12)
 }
 # 陪读时各回各的书房。
-READING = {"claude": ("study", 46, 88), "gpt": ("studio", 103, 88), "muse": ("office", 360, 92), "gemini": ("annex", 411, 88)}
+READING = {"claude": ("study", 46, 88), "gpt": ("studio", 103, 88), "muse": ("office", 353, 92), "gemini": ("annex", 409, 88)}
 ROUTES = {
     "day": ("brew","pet","stretch","novel","water","vinyl","watch","plan"),
     "cold": ("brew","novel","pet","watch","stretch","brew","vinyl","water"),
@@ -390,6 +391,7 @@ class House:
         self.monitor_steps = {}
         self.still = still  # 系统关掉动画效果时，不走动也不闪
         self.saving = False  # 用电池时少画几帧
+        self.tell = str  # 台词换成界面语言，由界面装上
         self.people = {w: Person(w) for w in LOOK}
         self.helpers, self.cat, self.heart = [], Cat(), 0
         self.fresh = True
@@ -429,7 +431,7 @@ class House:
             return "company", ("lounge", self.beside(m.who), 62)
         if self.quiet and m.state == "idle":
             if m.who == "muse" and self.errand not in (None, "muse"):  # 有人来看便条板，往桌边挪一步
-                return "study", ("office", 334, 92)
+                return "study", ("office", 327, 92)
             return "study", READING[m.who]
         if (self.outing and self.outing[0] == m.who and m.state == "idle"
                 and not (self.scene or self.reserved or self.errand or m.order)):
@@ -679,7 +681,7 @@ class View:
             shown.append("screen-" + who)
         if house.people["muse"].state == "waiting":
             t = beat // 2 % 2
-            self.put("phone", ("phone", t), lambda: art.phone(t), 353, 31)
+            self.put("phone", ("phone", t), lambda: art.phone(t), 346, 31)
             shown.append("phone")
         if fest == "xmas":
             t = beat // 4 % 3
@@ -795,7 +797,7 @@ class View:
 
     def dialogue(self,scene):
         line=scene.speaking if scene and not self.words else None
-        marker=(id(scene),scene.index) if line else None
+        marker=(id(scene),scene.index,self.house.tell(line[1])) if line else None
         if marker==getattr(self,"line_id",None):
             if marker:self.cv.tag_raise("dialogue")
             return
@@ -803,13 +805,13 @@ class View:
         cv=self.cv
         cv.delete("dialogue")
         if not line:return
-        who,words=line
+        who,words=line[0],self.fold(marker[2],W*self.zoom*.62)
         m,z=self.house.people[who],self.zoom
         name=NAMES[who]
         pad=max(6,z*3)
         namew=self.font.measure(name)+pad*2
         w=namew+self.font.measure(words)+pad*2
-        h=self.font.metrics("linespace")+pad
+        h=self.font.metrics("linespace")*(1+words.count("\n"))+pad
         cx=m.x*z
         y=max(1,(m.y-46)*z-h-6)
         x=min(max(3,cx-w/2),W*z-w-3)
@@ -852,12 +854,21 @@ class View:
             if room:
                 self.cv.itemconfigure("in-" + room, state="normal")
 
+    def fold(self, text, width):
+        """外文一行太长，就从中间附近断成两行。中文台词短，用不着。"""
+        if self.font.measure(text) <= width or re.search("[一-鿿]", text) and not re.search("[ぁ-ヿ]", text):
+            return text
+        cuts = [i for i, c in enumerate(text) if c == " "] or [i + 1 for i, c in enumerate(text[:-2]) if c in "、。！？"] or [len(text) // 2]
+        at = min(cuts, key=lambda i: abs(self.font.measure(text[:i]) - self.font.measure(text[i:])))
+        return text[:at].rstrip() + "\n" + text[at:].lstrip()
+
     def say(self, who, text, until):
         """小人说一句话，过几秒自己消失。"""
         self.cv.delete("say")
         self.words = who, until
         z = self.zoom
-        w, h = self.font.measure(text) + 8 * z, self.font.metrics("linespace") + 4 * z
+        text = self.fold(text, min(W * z * .62, int(self.cv["width"]) - 12 * z))
+        w, h = self.font.measure(text) + 8 * z, self.font.metrics("linespace") * (1 + text.count("\n")) + 4 * z
         for box in ((z, 0, w - z, h), (0, z, w, h - z)):
             self.cv.create_rectangle(*box, fill="#f3e9e4", width=0, tags="say")
         self.cv.create_text(w / 2, h / 2, text=text, fill="#2b1d22", font=self.font, tags="say")
@@ -931,8 +942,8 @@ class View:
                     if item in ("fern","bloom"):return "water"
                 return "studio"
         for name,a,b,w,h in (("brew",123,23,33,34),("novel",26,12,29,17),("studio_book",83,12,29,17),
-                ("vinyl",279,72,30,20),("agenda",322,12,19,16),
+                ("vinyl",275,72,30,20),("agenda",315,12,19,16),
                 ("stretch",136,135,42,19),("sofa",162,29,103,36),("watch",112,152,202,23),
-                ("stars",229,122,36,29),("stars",382,12,32,16),("watch",137,1,152,25)):
+                ("stars",229,122,36,29),("stars",371,12,47,17),("watch",137,1,152,25)):
             if a <= x <= a+w and b <= y <= b+h:
                 return name

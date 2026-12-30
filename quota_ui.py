@@ -1,4 +1,4 @@
-"""照 Claude 官方用量页填一次数。Claude 不在电脑上留额度记录，小屋只能从这次往后估。
+"""照 Claude 官方用量页填一次数。装了 Claude 桌面版会自动核对（desktop_usage.py），这里补每周的重置时间。
 
 只写本机的 limits.json，不联网，不登录。"""
 import re
@@ -40,13 +40,15 @@ class Check(Sheet):
     title, W, H = "Claude 额度", 528, 396
 
     def __init__(self, part):
-        self.day, self.good, self.first = None, False, ""
+        self.day, self.good, self.first, self.known = None, False, "", ""
         for w in ((part.a.data or {}).get("claude", {}).get("limits") or {"windows": []})["windows"]:
             if w["span"] == 604800 and w["reset"]:  # 上次填过，周几几点不用再选
                 t = datetime.fromtimestamp(w["reset"])
                 self.day, self.first = t.weekday(), f"{t:%H:%M}"
+            elif w["span"] == 604800:  # 已用多少已经有了，只差重置时间
+                self.known = str(w["used"])
         super().__init__(part)
-        self.fields["week"].focus_set()
+        self.fields["at" if self.known else "week"].focus_set()
 
     def pick(self, day):
         self.day = day
@@ -89,12 +91,12 @@ class Check(Sheet):
 
     def paint(self):
         self.head("Claude 额度", "只存在这台电脑上")
-        y = self.wrap(17, 62, "Claude 不在电脑上留额度记录，要照官方页面填一次。打开 Claude 的「设置 → 用量」，或在 Claude Code 里输入 /usage。", self.W - 34, 13, limit=3)
+        y = self.wrap(17, 62, "装了 Claude 桌面版会自动核对，一般只缺每周重置时间。没装就照官方页面填：打开 Claude 的「设置 → 用量」，或在 Claude Code 里输入 /usage。", self.W - 34, 13, limit=3)
         y = max(y, 108)
         self.rect(17, y, self.W - 34, 116, CARD)
         self.text(32, y + 24, "每周", 15, GOLD, True)
         self.text(200, y + 24, "已用", 13, SOFT, anchor="e")
-        self.blank("week", 214, y + 9, 50, 5)
+        self.blank("week", 214, y + 9, 50, 5, self.known)
         self.text(274, y + 24, "%", 13, SOFT)
         self.text(386, y + 24, "几点重置", 13, SOFT, anchor="e", width=90)
         self.blank("at", 402, y + 9, 86, 9, self.first)

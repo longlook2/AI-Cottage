@@ -254,7 +254,7 @@ def plain(r, private=False, days=""):
 
 class Weekly(Part):
     key, label = "weekly", "小屋周报"
-    spots = (("weekly", 357, 35, 12, 41, "小屋周报"),)
+    spots = (("weekly", 350, 35, 12, 41, "小屋周报"),)
 
     def __init__(self, app):
         super().__init__(app)
@@ -318,7 +318,7 @@ class Weekly(Part):
             self.catch(now)
 
     def items(self, now):
-        return (("weekly", "new", pics.sheet, 358, 50, "office"),) if self.unread else ()
+        return (("weekly", "new", pics.sheet, 351, 50, "office"),) if self.unread else ()
 
     def news(self, now):
         a = self.a

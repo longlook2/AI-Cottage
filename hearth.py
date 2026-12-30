@@ -279,6 +279,8 @@ class Script(tuple):
     draft=()
     title=''   # 往事和奇遇照实说，标题也是现成的
     banned=()  # 主人不喜欢的原句
+    least=''   # 填 '4B' 时，只有小模型可用就不写
+    heat=.55   # 越低越老实
 
 def together(e):
     """记忆里那次做了什么，能接在“上回咱们”后面。说不顺口的返回空。"""
@@ -565,6 +567,7 @@ class Job:
         self.reader=reader or partial(parse,draft=getattr(script,'draft',()),ban=script[3],banned=getattr(script,'banned',()))
         self.limit=limit or (360 if len(cast)==4 else 290)
         self.root,self.cast=root,tuple(cast)
+        self.least,self.heat=getattr(script,'least',''),getattr(script,'heat',Script.heat)
         self.topic,self.prompt,self.grammar,self.ban=script
         self.done=self.stopped=False
         self.stop_event=threading.Event()
@@ -610,6 +613,9 @@ class Job:
                 return
             self.model=choose(self.mode,available(self.root),free,self.background)
             self.note='本地生成中'
+            if self.model and self.least and self.model!=self.least:
+                self.model,self.note='','要用 4B'
+                return
             if not self.model:
                 self.note='模型或资源不足'
                 return
@@ -619,7 +625,7 @@ class Job:
             # -b 要装得下整段提示：分批送时恰好断在结束符，模型会直接交白卷。
             args=[str(exe),'-m',str(self.root/FILES[self.model][0]),'--device','CUDA0','-ngl','99',
                   '-t','2' if self.background else '3','-b','1536','-ub','256','-c','1536','--offline','--no-warmup','--no-display-prompt',
-                  '--no-escape','--no-conversation','--simple-io','--temp','0.55','-n',str(self.limit)]
+                  '--no-escape','--no-conversation','--simple-io','--temp',str(self.heat),'-n',str(self.limit)]
             env=child_environment('model')
             env['NO_COLOR']='1'  # 否则输出开头会混入终端颜色码，对白检查通不过
             best=None

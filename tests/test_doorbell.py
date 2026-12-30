@@ -11,6 +11,7 @@ from doorbell import pick
 from person_card import Card
 from tests.hut import Room, words
 
+LAUNCH = doorbell.launch  # 测试时会换成假的，先留住真的
 PROCS = {4: (0, "explorer.exe"), 10: (4, "claude.exe"), 11: (10, "claude.exe"), 20: (4, "windowsterminal.exe"), 21: (20, "pwsh.exe"),
          22: (21, "claude.exe"), 30: (4, "chatgpt.exe"), 31: (30, "codex.exe"), 40: (4, "pwsh.exe"), 41: (40, "claude.exe"),
          50: (51, "claude.exe"), 51: (50, "node.exe")}
@@ -111,6 +112,26 @@ class Bell(Room):
             self.assertIsNone(names[1])  # 两张卡片中间的空
         self.assertIsNone(hut.card_at(SimpleNamespace(x=hut.usage_x + 9, y=y)))
         self.assertIsNone(hut.card_at(SimpleNamespace(x=hut.px(40), y=hut.cards_top() - 5)))
+
+    def test_gemini_opens_antigravity_first(self):
+        """窗口开着就切过去，哪个版本在最前就去哪个。都没开就开反重力版，没装再开桌面版。"""
+        procs = {10: (1, "antigravity.exe"), 20: (1, "gemini.exe"), 30: (1, "notepad.exe")}
+        self.assertEqual(doorbell.pick("gemini", procs, [(3, 30), (2, 20), (1, 10)]), 2)
+        self.assertEqual(doorbell.pick("gemini", procs, [(3, 30), (1, 10), (2, 20)]), 1)
+        opened = []
+
+        def start(path, missing):
+            opened.append(path.split("\\")[-1])
+            if opened[-1] in missing:
+                raise OSError
+        real = LAUNCH
+        for missing, want in (((), ["com.google.antigravity"]), (("com.google.antigravity",), ["com.google.antigravity", "com.google.gemini.windows"])):
+            opened.clear()
+            with mock.patch.object(doorbell.os, "startfile", lambda p: start(p, missing)):
+                real("gemini")
+            self.assertEqual(opened, want)
+        with mock.patch.object(doorbell.os, "startfile", side_effect=OSError), self.assertRaises(OSError):
+            real("muse")
 
     def test_program_closed_or_in_terminal(self):
         hut = self.ready(mini=False)
@@ -221,6 +242,7 @@ class Bell(Room):
         self.assertFalse(other.alive())
         self.assertIsNone(hut.person_card)
         third = self.card(hut, "muse")
+        third.born = time.time()  # 电脑忙时画卡片会慢，从画好算起
         hut.click_away()
         self.assertTrue(third.alive())  # 弹出它的那一下点击不算
         third.born -= 1

@@ -3,6 +3,7 @@ import time
 
 import theatre_art
 from banter import NAMES
+from translations import quoted, tr
 from chat_ui import CARD, GOLD, MINT, SOFT, TEXT
 from nook_ui import WARN, Sheet
 from plays import EPISODES, ORDER, PLAYS
@@ -107,11 +108,11 @@ class Playbill(Sheet):
         self.text(34, y + (15 if n <= at else 23), f"第 {n} 集", 13, TEXT if n <= at else SOFT, True)
         if n > at:
             return self.text(94, y + 23, "未放映", 13, SOFT)
-        self.text(94, y + 15, e.name, 13, GOLD, True, own=True)
+        self.text(94, y + 15, e.name, 13, GOLD, True)
         if row:
             t = london(row["at"])
             self.text(self.W - 124, y + 15, f"{t.month}/{t.day} 周{DAYS[t.weekday()]} · " + "、".join(NAMES[k] for k in row["cast"]), 12, SOFT, anchor="e")
-            self.text(34, y + 34, f"{NAMES[row['quote'][0]]}：{row['quote'][1]}", 12, TEXT, width=self.W - 170, own=True)
+            self.text(34, y + 34, quoted(self.a, row["quote"]), 12, TEXT, width=self.W - 170, own=True)
         else:
             self.text(34, y + 34, "看过，那天的记录没留下来。", 12, SOFT)
         self.button(self.W - 104, y + 9, 72, "重温", lambda: self.play((key, n)), off=busy)

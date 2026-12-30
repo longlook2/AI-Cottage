@@ -1,4 +1,5 @@
 """小屋的 Meta API 月预算。按 £0.80/USD 计算，账本单位为十亿分之一英镑。"""
+import math
 import re
 import time
 from pathlib import Path
@@ -116,6 +117,10 @@ class Budget:
 
     def warning(self):
         return self.failed or self.row()["total"] >= self.cap * 4 // 5
+
+    def left(self):
+        """本月预算还剩百分之几。账本坏了就不说。"""
+        return None if self.failed else max(0, 100 - -(-self.row()["total"] * 100 // self.cap))
 
     def today(self):
         return '账本异常' if self.failed else self.money(self.row()['day_cost'])

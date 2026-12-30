@@ -89,6 +89,7 @@ class Studio:
         self.rect(x+3,y,w-6,h,fill)
         self.rect(x,y+3,w,h-6,fill)
         self.text(x+(w+offset)//2,y+h//2,s,BG if active else color,14,True,'center',w-offset-8)
+        self.targets[s]=(x,y,w,h)
         self.actions.append((x,y,w,h,fn))
 
     def switch(self,i):
@@ -100,6 +101,7 @@ class Studio:
         self.cv.delete('all')
         self.images.clear()
         self.actions=[]
+        self.targets={}
         self.source=None
         self.rect(0,0,self.w,62,PANEL)
         for j,c in enumerate((PINK,JADE,LILAC,'#81cafa')):
@@ -115,12 +117,22 @@ class Studio:
         for i,(x,y) in enumerate(decor.SLOTS):
             if abs(self.left+x*self.z-e.x)<=8*self.z and abs(self.map_y+(y-8)*self.z-e.y)<=11*self.z:return i
 
+    def swap(self):
+        """引导里拿哪两件来换：同一排、样子不同的，离得远的优先。都一样就没得换。"""
+        return next((p for p in ((4,5),(0,1),(2,3)) if self.draft[p[0]+1]!=self.draft[p[1]+1]),None)
+
+    def middle(self,i):
+        """第 i 个绿框的中心，画布上的 (x, y)。"""
+        return self.left+decor.SLOTS[i][0]*self.z,self.map_y+(decor.SLOTS[i][1]-8)*self.z
+
     def press(self,e):
         self.source=self.slot(e)
         if self.source is not None:return
         for x,y,w,h,fn in self.actions:
             if x<=e.x<x+w and y<=e.y<y+h:
+                key=next((k for k,box in self.targets.items() if box==(x,y,w,h)),None)
                 fn()
+                if key:self.a.toured(key)
                 return
 
     def drag(self,e):
@@ -136,6 +148,9 @@ class Studio:
         v=list(self.draft)
         if src!=dst:
             v[src+1],v[dst+1]=v[dst+1],v[src+1]
+            if v!=list(self.draft):
+                self.change(tuple(v))
+                return self.a.toured('换摆件')
         elif self.piece:
             v[dst+1]=self.piece
         else:

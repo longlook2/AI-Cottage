@@ -12,17 +12,18 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "AI-Cottage-v0.5.0-beta"
+NAME = "AI-Cottage-v0.5.1-beta"
 START = b'@echo off\r\ncd /d "%~dp0"\r\nstart "" "%~dp0runtime\\pythonw.exe" -I -B -X utf8 "%~dp0open.pyw" %*\r\n'
 MARK = "This copy keeps saves in this folder. Keep this file.\r\n便携版的存档就在这个文件夹里。请保留此文件。\r\n".encode()
 PY = Path(sys.base_prefix)
 CSC = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
 RUNTIME = """pythonw.exe python314.dll python3.dll vcruntime140.dll vcruntime140_1.dll LICENSE.txt""".split()
+SKIP = ("launch.py",)
 DLLS = """_asyncio _bz2 _ctypes _decimal _elementtree _hashlib _lzma _multiprocessing
 _overlapped _queue _socket _sqlite3 _ssl _tkinter _uuid _wmi _zoneinfo _zstd
 pyexpat select unicodedata winsound""".split()
 DOCS = """icon.ico LICENSE README.md README.zh-CN.md 说明.md 更新小屋日程.md PRIVACY.md SECURITY.md CHANGELOG.md
-requirements-pdf.txt examples/agenda.example.json windows/README.md assets/logo.png""".split()
+requirements-pdf.txt examples/agenda.example.json windows/README.md assets/logo.png ApprovalWatch.cs""".split()
 LIBS = """libcrypto-3 libffi-8 libssl-3 libtommath sqlite3 tcl90 tcl9tk90 zlib1""".split()
 
 
@@ -52,6 +53,11 @@ def locked_runtime(source):
             raise ValueError("Runtime changed, review before building: " + name)
         files[name] = data
     return files
+
+
+def shipped(name):
+    """Top-level modules go into the packages. launch.py only starts source copies."""
+    return "/" not in name and name.endswith((".py", ".pyw")) and name not in SKIP
 
 
 def compiled(name, body):
@@ -95,7 +101,7 @@ def pack(tmp, source, names):
         z.write(std, "runtime/python314.zip")
         z.writestr("runtime/python314._pth", b"python314.zip\r\nDLLs\r\n.\r\n")
         for name in names:
-            if "/" not in name and name.endswith((".py", ".pyw")) and name not in ("launch.py", "build_helper.py"):
+            if shipped(name):
                 z.write(source/name, "app/"+name)
                 if name.endswith(".py"):  # opens faster and needs about 3 MB less memory
                     z.writestr("app/__pycache__/"+name[:-3]+".cpython-314.pyc", compiled(name, (source/name).read_bytes()))

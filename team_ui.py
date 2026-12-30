@@ -9,6 +9,7 @@ from translations import tr, face, language, phrase, LANGUAGES, snug
 from tkinter import messagebox,filedialog,ttk
 import webbrowser
 
+import audit_words
 import team_bridge as bridge
 import team_usage as usage
 import team_sources as sources
@@ -525,8 +526,10 @@ class Desk:
         self.label('●  本次已开启' if self.running else '○  协作已关闭',146,24,180,GOLD if self.running else SOFT,13,True)
         for i,s in enumerate(('新任务','资料与检索','协作记录','接口设置')):
             page=(0,3,1,2)[i]
-            self.button(s,lambda page=page:self.change(page=page),301+108*i,18,100,
+            go=lambda page=page:self.change(page=page)
+            tab=self.button(s,go,301+108*i,18,100,
                         (MINT,'#87cfff',GOLD,'#cdb6ff')[i],self.page==page,busy)
+            if not page:self.a.lesson(tab,s,go)
         view=self.ticket if self.page==1 and self.ticket else self.proposal(self.draft)
         self.role_labels={}
         for i,k in enumerate(('gpt','claude','muse','gemini')):
@@ -660,11 +663,14 @@ class Desk:
         self.editor=self.box(24,187,702,108,self.draft)
         self.label('协作模式',24,313,106,TEXT,14,True)
         self.button('智能省额度',lambda:self.change(saver=True),138,307,136,MINT,self.saver,busy)
-        self.button('标准',lambda:self.change(saver=False),282,307,83,TEXT,not self.saver,busy)
+        plain=lambda:self.change(saver=False)
+        self.a.lesson(self.button('标准',plain,282,307,83,TEXT,not self.saver,busy),'标准',plain)
         hint=self.label('',378,312,348,SOFT,13)
         self.label('选择主笔',24,360,106,TEXT,14,True)
         for i,k in enumerate(('auto','claude','gpt')):
-            self.button(LABEL.get(k,'自动'),lambda k=k:self.change(lead=k),138+118*i,356,110,ACCENT.get(k,MINT),self.lead==k,busy)
+            choose=lambda k=k:self.change(lead=k)
+            b=self.button(LABEL.get(k,'自动'),choose,138+118*i,356,110,ACCENT.get(k,MINT),self.lead==k,busy)
+            if k=='claude':self.a.lesson(b,'Claude',choose)
         self.button('文献流程不回派' if self.query else ('智能回派  ' if self.saver else '按需回派一次  ')+('开' if self.return_ok else '关'),
                     lambda:self.change(return_ok=not self.return_ok),506,356,220,GOLD,self.return_ok,busy or bool(self.query))
         if self.query:
@@ -841,12 +847,13 @@ class Desk:
                 self.label(tip+' · 本机验收免费'+(' · 返工需确认' if a.issues else ''),354,155,372,SOFT,13)
                 status=self.message if self.repairing else t.repair_status
                 say=lambda s:tr(self.a,s)
-                content=(say('返工')+' · '+say(status)+'\n\n' if status else '')+a.text()+team_repair.changes(t,say)
+                content=(say('返工')+' · '+say(status)+'\n\n' if status else '')+audit_words.tell(language(self.a),a.text())+team_repair.changes(t,say)
                 txt=self.box(24,194,702,305,content,True)
-                for title,c in [('需修改',PINK),('待核实',GOLD),('通过',MINT),('【成果验收',color)]:
+                for title,c in [('需修改 · ',PINK),('待核实 · ',GOLD),('通过 · ',MINT),('【',color)]:
+                    start=audit_words.sentence(language(self.a),title[:-3])+' · ' if title!='【' else title
                     txt.tag_configure(title,foreground=c,font=self.font(14,True))
                     for i,line in enumerate(content.splitlines(),1):
-                        if line.startswith(title):txt.tag_add(title,f'{i}.0',f'{i}.end')
+                        if line.startswith(start):txt.tag_add(title,f'{i}.0',f'{i}.end')
             else:
                 rows=([t.usage]+t.history)[index]
                 self.label('本单' if not index else f'前 {index} 单的用量',354,155,155,SOFT,13)
@@ -872,7 +879,7 @@ class Desk:
         self.button('复制验收' if auditing else '复制全部' if self.receipt_index is None else '复制用量',lambda:self.copy(content),24,516,110,TEXT,False,not t)
         word={'judge':'总结','quiz':'题目'}.get(t.final,'汇报') if t else '汇报'
         if auditing and t and a.status in ('需修改','待核实'):
-            self.button('复制修订要求',lambda:self.copy(a.suggestions()),145,516,110,MINT)
+            self.button('复制修订要求',lambda:self.copy(audit_words.tell(language(self.a),a.suggestions())),145,516,110,MINT)
         else:
             self.button('复制返工稿' if t and t.repairs else '复制本单'+word,lambda:self.copy(t.product() if t.repairs else t.replies[t.final]),145,516,110,MINT,False,not t or bool(t.next) or (not auditing and bool(self.receipt_index)))
         self.button('删除本机记录',self.erase,266,516,128,PINK,False,busy)

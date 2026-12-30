@@ -1,7 +1,7 @@
 """活动控制、大小窗字幕，以及仅包含小屋台词的对话回看。"""
 import re
 import tkinter as tk
-from translations import tr,snug
+from translations import tr,snug,flow,language
 import time
 from banter import NAMES,COLORS
 from social import Social, FREQ, FAMILY, BACKGROUND
@@ -12,6 +12,7 @@ from records import load_save
 from hearth import CHAR,MODES
 from tkinter import messagebox
 from wharf import london
+import abroad
 import art
 import promises
 
@@ -21,6 +22,8 @@ BG,CARD,TEXT,SOFT,MINT,GOLD="#201925","#312739","#fff1df","#c8b9ce","#9de5cc","#
 class ChatUI:
     def setup_chat(self):
         self.social=Social(self.home,time.time())
+        self.social.tell=lambda s:tr(self,s)
+        self.social.speech=lambda:language(self)
         self.social.echoes.parts=lambda:getattr(self,'nook',{})  # 连载、拼图这些部件稍后才装好
         self.studio=None
         self.house.layout=decor.layout(load_save(Path(self.home)/'decor.json'))
@@ -51,7 +54,21 @@ class ChatUI:
             self.studio.top.lift()
             self.studio.draw()
         else:self.studio=Studio(self)
-        if self.tour:self.tour.did("life")
+        self.toured("life")
+
+    def toured(self,name,cover=None):
+        """点了引导指着的东西。cover 是刚弹出来的菜单占的地方。"""
+        if self.tour:self.tour.did(name,cover)
+
+    def lesson(self,button,label,action):
+        """练习用同一颗按钮和同一个回调。窗口重画后，位置也跟着更新。"""
+        top=button.winfo_toplevel()
+        if not hasattr(top,'lessons'):top.lessons={}
+        top.lessons[label]=button
+        def click():
+            action()
+            if self.tour and self.tour.child is top:self.toured(label)
+        button.configure(command=click)
 
     def touring(self,now):
         """Muse 正在带路，小人先不自己开场。"""
@@ -112,6 +129,7 @@ class ChatUI:
             self.wharf_key=None
             self.draw_banner(now)
             if self.book_view!='life':self.draw_chat()
+            if before and not scene:self.toured('听他们聊')
 
     def play_chat(self,kind=None,invite=None):
         now=time.time()
@@ -173,7 +191,11 @@ class ChatUI:
             cv.create_image(x+px(27+i*24),h*.47,image=self.avatar(k),tags="info")
         left=x+px(48+24*(len(s.cast)-1))
         label(left,h*.22,("赴约 · " if s.plan else "")+promises.label(s.kind,s.cast)+"   /   "+s.title,13,GOLD,True,width=w-left-px(9))
-        label(left,h*.5,name+"   "+line,13,TEXT,True,width=w-left-px(9))
+        if language(self)=='zh':label(left,h*.5,name+"   "+line,13,TEXT,True,width=w-left-px(9))
+        else:  # 外文长，折成两行，别截掉
+            said=tr(self,name)+"   "+tr(self,line)
+            item=cv.create_text(left,h*.5,text=said,font=self.font(13,True),fill=TEXT,anchor='w',width=w-left-px(9),tags='info')
+            flow(self,cv,item,lambda n:self.font(n,True),13,h*.34)
         label(left,h*.78,"打开小屋对话   ›",12,color)
         self.banner_targets.append((x,0,w,h,self.open_chat))
 
@@ -187,7 +209,8 @@ class ChatUI:
         if self.chat_win and self.chat_win.winfo_exists():
             self.chat_win.deiconify()
             self.chat_win.lift()
-            return self.draw_chat()
+            self.draw_chat()
+            return self.toured("chat")
         top=self.chat_win=tk.Toplevel(self.root,bg=BG)
         top.title(tr(self,"小屋对话"))
         top.transient(self.root)
@@ -203,11 +226,23 @@ class ChatUI:
         y=min(self.root.winfo_rooty()+20,top.winfo_screenheight()-top.winfo_reqheight()-92)
         top.geometry("+{}+{}".format(*self.apart(top,max(0,x),max(0,y),top.winfo_reqwidth(),top.winfo_reqheight())))
         self.dark_title(top)
+        self.toured("chat")
+
+    def below(self,x,y,w,h):
+        """别盖住大窗顶上那排按钮，开着窗口也能接着点别的。往下挪会出屏幕，就还放原处。"""
+        if self.settings["mini"]:
+            return y
+        b,left=self.top_buttons["快捷入口"],self.root.winfo_rootx()
+        low=self.root.winfo_rooty()+int(b.place_info()["y"])+b.winfo_reqheight()+self.px(8)
+        meets=x+w>left+int(b.place_info()["x"])-b.winfo_reqwidth() and x<left+self.root.winfo_width()
+        return low if meets and y<low and low+h<=self.root.winfo_screenheight()-self.px(80) else y
 
     def apart(self,top,x,y,w,h):
         """新窗口别盖住开着的窗口的标题栏：先往下错开，下面没地方就往旁边挪。"""
+        guide=(self.tour.card,self.tour.shade.top) if self.tour else ()
+        y=self.below(x,y,w,h)
         others=[tuple(map(int,re.findall(r"\d+",t.geometry()))) for t in self.root.winfo_children()
-                if isinstance(t,tk.Toplevel) and t is not top and re.fullmatch(r"\d+x\d+\+\d+\+\d+",t.geometry())]
+                if isinstance(t,tk.Toplevel) and t is not top and t not in guide and re.fullmatch(r"\d+x\d+\+\d+\+\d+",t.geometry())]
         right,bottom=top.winfo_screenwidth()-w-20,top.winfo_screenheight()-h-92
         def hides(x,y):
             return any(v>y-30 and v<y+h and max(x-u,u+uw-x-w)<90 for uw,_,u,v in others)
@@ -224,19 +259,23 @@ class ChatUI:
         cv=tk.Canvas(top,width=px(528),height=px(606),bg=BG,bd=0,highlightthickness=0)
         cv.pack()
 
-        def text(x,y,msg,size=13,c=TEXT,b=False,anchor='w',width=None):
-            if x not in (103,108):
-                msg=tr(self,msg)
+        def text(x,y,msg,size=13,c=TEXT,b=False,anchor='w',width=None,high=0):
+            msg=tr(self,msg)
+            if high and language(self)!='zh':  # 外文台词长，一行放不下就折成两行
+                item=cv.create_text(px(x),px(y),text=msg,width=px(width),font=self.font(size,b),fill=c,anchor=anchor)
+                return flow(self,cv,item,lambda n:self.font(n,b),size,px(high))
             font=snug(self,msg,width and px(width),lambda n:self.font(n,b),size)
             cv.create_text(px(x),px(y),text=self.fit(msg,font,px(width)) if width else msg,font=font,fill=c,anchor=anchor)
         def rect(x,y,w,h,c):
             cv.create_rectangle(px(x),px(y),px(x+w),px(y+h),fill=c,width=0)
         def button(x,y,w,label,fn,on=False,off=False):
+            key=label
             label=tr(self,label)
             b=tk.Button(cv,text=label,font=snug(self,label,px(w-6),lambda n:self.font(n,True),12),bg=MINT if on else "#44364c",fg=BG if on else TEXT,
                         activebackground=GOLD,activeforeground=BG,command=fn,cursor='hand2',bd=0,relief='flat',
                         highlightthickness=0,disabledforeground="#51495f" if on else "#c3b6c9",state='disabled' if off else 'normal')
             b.place(x=px(x),y=px(y),width=px(w),height=px(28))
+            if key in ('四人一起','闲聊','角色记忆  ›'):self.lesson(b,key.removesuffix('  ›'),fn)
         def navigate(index):
             self.chat_idx=index
             self.chat_error=""
@@ -312,7 +351,7 @@ class ChatUI:
             rect(29,y,469,step-4,"#49384f" if live else CARD)
             rect(29,y,3,step-4,COLORS[k])
             text(42,y+step//2-2,NAMES[k],12,COLORS[k],True)
-            text(108,y+step//2-2,line,13,TEXT,bool(live),width=381)
+            text(108,y+step//2-2,line,13,TEXT,bool(live),width=386,high=step-5)
 
         if rate:
             hate=self.social.dislikes
@@ -428,7 +467,7 @@ class ChatUI:
                 rect(17,y,494,29,CARD)
                 rect(17,y,3,29,COLORS[k])
                 text(31,y+14,NAMES[k],12,COLORS[k],True)
-                text(103,y+14,line,13,TEXT,width=394)
+                text(103,y+14,line,13,TEXT,width=404,high=28)
             if e.get('due'):
                 act=promises.label(e.get('invite',e['kind']),e['cast'])
                 msg=act+'   ·   原定 '+london(e['due']).strftime('%m/%d  %H:%M')
@@ -469,7 +508,7 @@ class ChatUI:
                 text(30,y+37,cast(item),12,SOFT,width=280)
                 text(408,y+37,source(item),12,MINT,anchor='e')
                 line=item['said'][0][1] if item['said'] else item['title']
-                text(30,y+57,'「'+line+'」',12,TEXT,width=377)
+                text(30,y+57,'「'+line+'」',12,TEXT,width=384)
                 button(426,y+22,72,'展开  ›',lambda row=item:go(key,page,row))
             text(18,571,'新记录标明发起方式，旧记录只显示参与者。' if not diary.failed else '日志保存失败，请检查磁盘。',12,SOFT,width=262)
             button(285,557,73,'上一页',lambda:go(key,page-1),off=page==0)
@@ -493,6 +532,7 @@ class ChatUI:
                 ('最小化后','background_life',[(v,v) for v in BACKGROUND],policy,
                  '自动聚会已关，最小化后也不会自己开始。' if freq=='关闭' else
                  {'节能':'本地模型已关，后台使用原创台词。' if mode=='关闭' else
+                         '聚会和赴约照常，只用原创台词，不加载模型。' if language(self) not in ('zh',*abroad.WRITES) or language(self)!='zh' and mode=='1.7B' else
                          ('用 1.7B' if mode=='1.7B' else '条件够才用 4B')+'，每十分钟最多一次，其余用原创台词。',
                   '轻量':'聚会和赴约照常，只用原创台词，不加载模型。',
                   '暂停':'最小化后暂停活动，恢复窗口时优先补约。'}[policy]))

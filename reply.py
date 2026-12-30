@@ -4,10 +4,12 @@ import random
 import re
 import time
 
+import abroad
 import hearth
 from banter import NAMES
 from promises import VERBS
 from records import load_save, save_json
+from translations import english, language, tr
 from wharf import london
 
 LONG = 25  # 一句最多几个字
@@ -63,7 +65,7 @@ SELF = re.compile("(?:我|自己)[^，。！？]{0,6}(?:没用|废物|差劲|笨
 
 
 def hurt(text):
-    return bool(HURT.search(text))
+    return bool(HURT.search(text)) or abroad.hurt(text)
 
 
 def bare(text):
@@ -73,6 +75,8 @@ def bare(text):
 
 def mood(text):
     """这句话大概是什么意思。只用来挑写好的回答，不当作事实记下来。"""
+    if known := abroad.mood(text):
+        return known
     if WORK.search(text):
         return "work"
     if IDENTITY.search(text):
@@ -277,20 +281,21 @@ def canned(who, text, used=()):
     return min(lines, key=lambda s: used.count(s))
 
 
-def written(who, text, before=(), used=(), first=True, look=None):
+def written(who, text, before=(), used=(), first=True, look=None, code="zh"):
     """不用问模型、直接用写好的话回的那几种，没有就返回空。before 是这一段里主人前面说过的话。look(谁) 给出他此刻在做什么。"""
     used = list(used)
     if hurt(text):
         return CARE[who] if first and not any(s in used for s in CARE.values()) else min(STAY, key=used.count)
     if any(map(hurt, before)):  # 刚说过那样的话，后面几句也不交给小模型接
         return min(AFTER, key=used.count)
-    if SELF.search(text):
+    if SELF.search(text) or abroad.SELF.search(text):
         return min(WORTH[who], key=used.count)
-    if look and asks_now(text):
+    if look and (asks_now(text) or abroad.mood(text) == "doing"):
         named = called(text)
         return about(named[0], look(named[0])) if named and who not in named else tell(who, look(who), used)
     kind = mood(text)
-    return canned(who, text, used) if kind in DIRECT or kind in ("bare", "laugh") and not before else ""
+    gentle = kind in abroad.SOFT.get(code, ())
+    return canned(who, text, used) if gentle or kind in DIRECT or kind in ("bare", "laugh") and not before else ""
 
 
 # ---------- 检查 ----------
@@ -567,13 +572,26 @@ def script(who, text, now, weather="", talk=(), bring=(), state=None):
     return "回话", prompt, f"root ::= {one}" + f' "\\n" {one}' * 2 + f"\nline ::= [{chars}]{{2,30}} {ENDS[who]}\naside ::= \"（\" [{chars}]{{1,20}} \"）\"", ()
 
 
+def request(app, who, text, now, talk=(), bring=(), said=(), known="", recent=()):
+    """这一句怎么问模型：(提示和规则, 怎么读回来)。界面是别的语言，就请它用那种语言回。"""
+    code, state = language(app), doing(app, who, now)
+    if code == "zh":
+        return script(who, text, now, app.house.weather, talk, bring, state), reader(text, said, known, recent)
+    name, kind, here = NAMES[who], mood(text), lambda rows: [("" if w == "owner" else NAMES[w], tr(app, s) if w != "owner" else s) for w, s in rows]
+    prompt, rules = abroad.script(code, name, who, kind, text, here(talk), here(bring), english(state[1]) if state[0] in ("doing", "with") else "")
+    ask = hearth.Script(("回话", prompt, rules, ()))
+    if code != "en":
+        ask.least, ask.heat = "4B", .35  # 1.7B 说这几种语言常常答反
+    return ask, abroad.reader(code, name, who, text, [tr(app, s) for s in said], known, [tr(app, s) for s in recent])
+
+
 def reason(why):
     """模型没写成时给主人看的说法。"""
     if why.startswith("本地聊天已关闭"):
         return "本地聊天关着"
     if why.startswith("未找到模型"):
         return "没找到本地模型"
-    return {"电池模式": "电脑在用电池", "全屏或演示中": "有程序在全屏", "可用内存不足": "内存不够", "显卡正忙": "显卡正忙", "模型或资源不足": "显卡正忙",
+    return {"电池模式": "电脑在用电池", "全屏或演示中": "有程序在全屏", "可用内存不足": "内存不够", "显卡正忙": "显卡正忙", "模型或资源不足": "显卡正忙", "要用 4B": "这种语言要用 4B 模型",
             "对白未通过检查": "这句没写好", "后台已暂停": "小屋最小化了", "后台轻量": "小屋最小化了", "后台节能间隔": "小屋最小化了"}.get(why, "本地模型没回应")
 
 
@@ -586,8 +604,9 @@ class Voice:
         self.a, self.queue, self.free = app, [], 0
 
     def add(self, who, text, now):
-        for s in re.findall(r"[^。！？～?!]+[。！？～?!]*", text) or [text]:
-            at, hold = max(now, self.free), max(2.6, min(6, len(s) * .2 + 1.2))
+        text = text if who == "owner" else tr(self.a, text)
+        for s in re.findall(r"[^。！？～?!]+[。！？～?!]*", text) if re.search("[。！？]", text) else re.findall(r"\S.*?(?:[.!?…]+(?=\s|$)|$)", text) or [text]:
+            at, hold = max(now, self.free), max(2.6, min(6, len(s) * (.2 if re.search("[一-鿿ぁ-ヿ가-힣]", s) else .08) + 1.2))
             self.queue.append((at, who, s, hold))
             self.free = at + hold
         self.tick(now)
@@ -607,7 +626,7 @@ class Voice:
             view = a.views[0]
             if who != "owner" and a.house.scene and a.house.scene.speaking and not a.house.guest:
                 continue  # 聚会正说着话，别盖住
-            view.say(who, a.fit(text, view.font, int(view.cv["width"]) - 12 * view.zoom), now + hold)
+            view.say(who, text if language(a) != "zh" else a.fit(text, view.font, int(view.cv["width"]) - 12 * view.zoom), now + hold)
 
     def stop(self):
         self.queue, self.free = [], 0

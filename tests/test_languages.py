@@ -6,6 +6,7 @@ from collections import Counter
 from pathlib import Path
 from unittest import mock
 
+import audit_words
 import team
 import team_ui
 import team_usage
@@ -114,6 +115,55 @@ class Languages(unittest.TestCase):
         self.assertEqual(len({pack(code).speech for code in LANGUAGES}), len(LANGUAGES))
         self.assertRaises(team.Stopped, team.Ticket, "Compare tides", speech="xx")
 
+    def test_check_reports_are_translated(self):
+        """验收报告里会出现的每一句，六种语言都有。存档里的旧报告也照样翻。"""
+        slots = dict(S="S1、S3", p="3–5、8", n="7", m="9", w="至少", k="汇报", u="个英文词", b="条目", i="条", x="alpha、beta", d="正方、分歧")
+        for row in audit_words.ROWS.strip("\n").split("\n"):
+            cells = row.split("|")
+            self.assertEqual(len(cells), 7, row)
+            zh = audit_words.SLOT.sub(lambda m: slots[m[1]], cells[0])
+            self.assertEqual(audit_words.sentence("zh", zh), zh)
+            for code, said in zip(audit_words.CODES, cells[1:]):
+                self.assertEqual({*audit_words.SLOT.findall(said)}, {*audit_words.SLOT.findall(cells[0])} - {"i"}, said)
+                got = audit_words.sentence(code, zh)
+                self.assertNotIn("{", got)
+                self.assertTrue(got != zh or code == "ja", zh)
+                self.assertTrue(code == "ja" and not chinese(got) or not CJK.search(got), got)
+
+    def test_check_report_sentences_are_all_known(self):
+        """team_audit 里写给人看的句子，改了就要在 audit_words 里跟着改。"""
+        import ast, inspect
+        import team_audit
+        slots = dict(k="1", ps="2", p="2", n="3")
+        for node in ast.walk(ast.parse(inspect.getsource(team_audit))):
+            if not (isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "add" and len(node.args) == 3):
+                continue
+            item, detail = node.args[1:]
+            for part in (n for n in ast.walk(item) if isinstance(n, ast.Constant)):
+                self.assertNotEqual(audit_words.sentence("en", part.value), part.value)
+            if isinstance(detail, ast.Constant):
+                self.assertNotEqual(audit_words.sentence("en", detail.value), detail.value)
+        cases = [("保留页码和原始链接", "结论", dict(names=["课件"], sources={"gpt": "[S1 第 11 页] 内容"})),
+                 ("列出三条建议，用表格，必须包含：风险、收益。汇报 20 字内", "1. 甲\n2. 乙\nS1 第 40 页；S3 第 13 页；S1 条目 9 待核实 https://example.org/x", dict(names=["a"], sources={"claude": "[S1 第 11 页] 甲\n[S1 条目 3] 乙"})),
+                 ("写五条，举一个例子", "没有分条", {}), ("保留链接，逐页看第 2-4 页", "S1 第 2 页 " * 3, dict(names=["a"], sources={"claude": "[S1 第 2 页] 甲"}))]
+        for task, body, extra in cases:
+            t = team.Ticket(task, return_ok=False, **extra)
+            for step in t.route():
+                t.accept(step, {"draft": "S1 第 11 页 S9", "report": body, "review": "待核实"}.get(step, "分工"))
+            a = t.audit()
+            for level, item, detail in a.rows:
+                for s in (level, item, detail):
+                    self.assertNotEqual(audit_words.sentence("en", s), s)
+            for text in (a.text(), a.suggestions()):
+                left = re.sub("风险|收益|待核实", "", audit_words.tell("de", text)).replace("【", "").replace("】", "")
+                self.assertFalse(CJK.search(left), left)
+
+    def test_debate_in_another_language_is_not_always_doubted(self):
+        t = team.Ticket("Remote work is better", return_ok=False, kind="debate", speech="en")
+        while t.next:
+            t.accept(t.next, "The strongest point in favour: time. Against: isolation. Evidence is thin. They still disagree on output.")
+        self.assertIn(("通过", "辩论结构", "涵盖双方、证据和分歧。"), t.audit().rows)
+
     def test_length_limits(self):
         """七种语言写的字数要求都认得，不是要求的数字不乱认。"""
         from team_check import count, word_limit
@@ -150,7 +200,7 @@ class Windows(Room):
 
     def clean(self, code, root, *allowed):
         if code != "ja":
-            self.assertFalse([s for s in words(root) if CJK.search(s) and s not in (*allowed, "中 / EN")])
+            self.assertFalse([s for s in words(root) if CJK.search(s) and s not in allowed])
 
     def test_dashboard_and_chat(self):
         def look(code, hut):
@@ -203,7 +253,7 @@ class Windows(Room):
         self.each(look)
 
     def test_revision(self):
-        """返工从确认、状态到结果都用所选语言，发给 Claude 的指令也写明语言。验收报告正文仍是中文。"""
+        """返工从确认、状态到结果都用所选语言，发给 Claude 的指令也写明语言。"""
         def look(code, hut):
             hut.data["gpt"]["limits"], hut.zero = None, False
             hut.open_team()
@@ -214,6 +264,10 @@ class Windows(Room):
                 t.accept(t.next, "word " * 60 if t.next == t.final else "draft")
             desk.change(page=1, receipt_index="audit")
             self.check_fit(desk.body, f"{code} checks")
+            self.clean(code, desk.top)
+            report = audit_words.tell(code, t.audit().text())
+            self.assertNotEqual(report, t.audit().text())
+            self.assertTrue(code == "ja" or not CJK.search(report.replace("【", "").replace("】", "")), report)
             with mock.patch.object(team_ui.messagebox, "askyesno", return_value=True) as box, mock.patch.object(desk, "background") as run:
                 desk.repair()
                 ready = run.call_args.args[1]

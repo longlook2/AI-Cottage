@@ -1,6 +1,6 @@
 """码头奇遇。只在小屋内显示事件，图鉴由用户主动打开。"""
 import tkinter as tk
-from translations import tr,snug
+from translations import tr,snug,flow,language
 import time
 from moments import TALES, INTERVALS, MODES, Moments
 from moment_art import sprite
@@ -118,14 +118,15 @@ class Album(ChatUI):
         cv.create_rectangle(x,0,x+px(3),h,fill=GOLD if e.tale.rare else MINT,outline='',tags="info")
         cv.create_image(x+px(45),h*.5,image=self.stamp(e.key,e.branch,max(1,round(2*self.scale))),tags="info")
         l=x+px(85)
-        label(l,h*.22,name,15,GOLD,True)
         label(w-px(12),h*.22,'稀有  ·  图鉴  ›' if e.tale.rare else '奇遇图鉴  ›',11,MINT,anchor='e')
-        label(l,h*.48,line,12,INK,width=w-l-px(8))
+        label(l,h*.22,name,15,GOLD,True,width=cv.bbox('all')[2] and cv.bbox(cv.find_all()[-1])[0]-l-px(8))
+        if language(self)=='zh':label(l,h*.48,line,12,INK,width=w-l-px(8))
+        else:flow(self,cv,cv.create_text(l,h*.455,text=tr(self,line),font=self.font(12),fill=INK,anchor='w',width=w-l-px(8),tags='info'),self.font,12,h*.31)
         if prompt:
             for j,option in enumerate((e.tale.left,e.tale.right)):
                 dx=l+j*px(116)
                 cv.create_rectangle(dx,h*.63,dx+px(108),h*.93,fill=MINT if j==0 else '#56445b',outline='',tags='info')
-                label(dx+px(54),h*.78,option[0],12,PAPER if j==0 else INK,True,anchor='center')
+                label(dx+px(54),h*.78,option[0],12,PAPER if j==0 else INK,True,width=px(102),anchor='center')
                 self.banner_targets.append((dx,h*.63,dx+px(108),h*.93,lambda n=j:self.choose(n)))
         else:
             label(l,h*.78,'已收藏   ·   '+e.outcome[0] if e.outcome else "故事正在上演…",12,SOFT)
@@ -150,7 +151,8 @@ class Album(ChatUI):
         x=min(self.root.winfo_rootx()+(self.root.winfo_width()-top.winfo_reqwidth())//2,
               top.winfo_screenwidth()-top.winfo_reqwidth()-20)
         y=min(self.root.winfo_rooty()+35,top.winfo_screenheight()-top.winfo_reqheight()-85)
-        top.geometry(f"+{max(0,x)}+{max(0,y)}")
+        x,y=max(0,x),max(0,y)
+        top.geometry(f"+{x}+{self.below(x,y,top.winfo_reqwidth(),top.winfo_reqheight())}")
         self.dark_title(top)
 
     def draw_album(self):
@@ -162,8 +164,11 @@ class Album(ChatUI):
         cv=tk.Canvas(top,width=px(664),height=px(582),bg=PAPER,bd=0,highlightthickness=0)
         cv.pack()
 
-        def text(x,y,s,size=13,c=INK,b=False,anchor='w',tags=()):
-            return cv.create_text(px(x),px(y),text=tr(self,s),font=self.font(size,b),fill=c,anchor=anchor,tags=tags)
+        def text(x,y,s,size=13,c=INK,b=False,anchor='w',tags=(),width=0,high=0):
+            s,f=tr(self,s),lambda n:self.font(n,b)
+            if width and not high:return cv.create_text(px(x),px(y),text=s,font=snug(self,s,px(width),f,size),fill=c,anchor=anchor,tags=tags)
+            item=cv.create_text(px(x),px(y),text=s,font=f(size),fill=c,anchor=anchor,tags=tags,width=px(width))
+            return flow(self,cv,item,f,size,px(high)) if high else item
         def rect(x,y,w,h,c,tags=()):
             cv.create_rectangle(px(x),px(y),px(x+w),px(y+h),fill=c,width=0,tags=tags)
         def button(x,y,w,label,fn,active=False,disabled=False):
@@ -201,19 +206,19 @@ class Album(ChatUI):
             pic=self.stamp(k,e.branch if live else (1 if seen==2 else 0 if seen else None),
                            max(1,round(3*self.scale)),not live and not seen)
             cv.create_image(px(85),px(118),image=pic)
-            text(150,78,(story.name if live or seen else "尚未遇见")+("   ·   稀有" if story.rare else ""),16,GOLD,True)
+            text(150,78,(story.name if live or seen else "尚未遇见")+("   ·   稀有" if story.rare else ""),16,GOLD,True,width=484)
             if live:
-                text(150,108,story.intro,13)
+                text(150,108,story.intro,13,width=486,high=38)
                 if e.branch is None and e.interactive:
                     for j,item in enumerate((story.left,story.right)):
                         button(150+j*130,133,120,item[0],lambda n=j:self.choose(n),j==0)
                     text(420,147,"关上图鉴也会自动继续",12,SOFT)
                 else:
-                    text(150,144,e.outcome[1] if e.outcome else "静静看一会儿，故事会自己继续。",13,MINT)
+                    text(150,144,e.outcome[1] if e.outcome else "静静看一会儿，故事会自己继续。",13,MINT,width=486,high=38)
             else:
-                text(150,104,story.hint,12,SOFT)
+                text(150,104,story.hint,12,SOFT,width=486)
                 for j,option in enumerate((story.left,story.right)):
-                    text(150,131+23*j,option[0]+"   ·   "+option[1] if seen&(1<<j) else "结局未解锁",12,MINT if seen&(1<<j) else SOFT)
+                    text(150,131+23*j,option[0]+"   ·   "+option[1] if seen&(1<<j) else "结局未解锁",12,MINT if seen&(1<<j) else SOFT,width=486)
         else:
             cv.create_image(px(85),px(118),image=self.stamp('plane',None,max(1,round(3*self.scale))))
             text(150,85,"码头边的小故事",17,GOLD,True)
@@ -243,7 +248,7 @@ class Album(ChatUI):
                     for yy in range(10,59,9):
                         rect(x+off,y+yy,4,4,CARD,tag)
                 cv.create_image(px(x+49),px(y+33),image=self.stamp(code,None,max(1,round(2*self.scale)),not count),tags=tag)
-                text(x+49,y+74,tale.name if count else ("稀有奇遇" if tale.rare else "未遇见"),12,GOLD if tale.rare else INK if count else SOFT,True,"center",tag)
+                text(x+49,y+74,tale.name if count else ("稀有奇遇" if tale.rare else "未遇见"),12,GOLD if tale.rare else INK if count else SOFT,True,"center",tag,width=96,high=25)
                 for j in (0,1):
                     rect(x+36+14*j,y+86,11,3,MINT if e.seen.get(code,0)&(1<<j) else "#655369",tag)
                 cv.tag_bind(tag,"<Button-1>",lambda _,code=code:select(code))
@@ -255,8 +260,9 @@ class Album(ChatUI):
                 tale=TALES[code]
                 rect(20,y,624,31,CARD if i%2==0 else '#251e2c')
                 text(30,y+15,london(when).strftime("%m/%d  %H:%M"),12,SOFT)
-                text(131,y+15,tale.name,12,GOLD,True)
-                text(248,y+15,(tale.left,tale.right)[j][1],12,INK)
+                wide=0 if language(self)=='zh' else 34  # 外文的名字长一些
+                text(131,y+15,tale.name,12,GOLD,True,width=109+wide)
+                text(248+wide,y+15,(tale.left,tale.right)[j][1],12,INK,width=390-wide,high=29)
             if not e.log:text(30,272,"第一段故事结束后，会在这里留下纪念。",13,SOFT)
         text(20,463,"剧情",13,INK,True)
         for i,m in enumerate(MODES):
