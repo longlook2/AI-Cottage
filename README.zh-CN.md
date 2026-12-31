@@ -7,9 +7,9 @@
 
 Windows x64 · v0.5.3 Beta · [MIT](LICENSE) · [English](README.md)
 
-<img width="860" src="docs/media/cottage.png" alt="伦敦夜景下的小屋，四张专属书桌、公共客厅和伙伴的状态卡">
+<a href="docs/media/workbench.gif"><img width="860" src="docs/media/workbench.gif" alt="鼠标移到工作台上，放大查看 Claude 的双屏和 Codex 的像素编辑器"></a>
 
-*演示里的工作状态和用量均为模拟数据。* [工作台特写](docs/media/workbench.gif) · [电影夜](docs/media/movie.gif) · [版本说明](docs/release-v0.5.3-beta.md)
+*工作状态和用量均为模拟数据。* [查看静态大图](docs/media/cottage.png) · [版本说明](docs/release-v0.5.3-beta.md)
 </div>
 
 **只想先逛逛？** 无需账号或模型。第一次打开，保留三个开关关闭，点「进入小屋」。点小沙发和他们聊聊，或者看四个人串门、约定下一场电影。
@@ -27,6 +27,11 @@ Windows x64 · v0.5.3 Beta · [MIT](LICENSE) · [English](README.md)
 - 点空地，主人就会走过去。按住 Shift 再点，可以走到摆件旁边。
 - 点伙伴看人物卡。聚会中会打开聊天现场，有人等你时会尝试切到对应应用。审批仍由你完成。
 - 在「更多」里安排活动或预览动作。搜索和打开团队面板都不会派单。
+
+<p align="center">
+  <a href="docs/media/movie.gif"><img width="760" src="docs/media/movie.gif" alt="四位伙伴坐上沙发，投影亮起，大家边看边聊"></a><br>
+  <sub>电影夜 · 四位伙伴在客厅集合，一起看《慢船去火星》第一集。</sub>
+</p>
 
 ## 认认四位伙伴
 
