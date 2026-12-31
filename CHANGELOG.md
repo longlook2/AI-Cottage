@@ -6,6 +6,8 @@
 - The install guide says what to do when Windows does not recognise the unsigned installer, and when to stop.
 - The Chinese settings page and web page now say that stories and dialogue follow the interface language.
 - In Muse's tour, punctuation no longer wraps onto a line of its own.
+- The installer, launcher and approval checker now show the product name and version in their file properties.
+- A [code signing policy](CODE_SIGNING.md) says how releases will be signed. No release is signed yet.
 
 ## v0.5.2-beta
 

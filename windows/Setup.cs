@@ -11,6 +11,7 @@ using System.Text;
 using System.Windows.Forms;
 using Microsoft.Win32;
 [assembly: AssemblyTitle("AI Cottage")]
+[assembly: AssemblyProduct("AI Cottage")]
 [assembly: AssemblyCompany("AI Cottage Contributors")]
 [assembly: AssemblyVersion("0.5.3.0")]
 

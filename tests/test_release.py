@@ -38,6 +38,24 @@ class WindowsPackages(unittest.TestCase):
         self.assertIn('const string Folder = "AI-Cottage-'+cottage.VERSION+'";', compiler_source)
         self.assertIn('AssemblyVersion("'+cottage.VERSION.split("-")[0]+'.0")', compiler_source)
 
+    def test_programs_carry_our_name_and_version(self):
+        """签名要求每个自己编译的程序都写明产品名和同一个版本号。"""
+        import build_helper
+        import cottage
+        import tempfile
+        from windows import build, test_bundle as qa
+        for path in (build.ROOT/"windows/Setup.cs", cottage.ROOT/"ApprovalWatch.cs"):
+            code = path.read_text(encoding="utf-8")
+            for line in ('AssemblyProduct("AI Cottage")', 'AssemblyCompany("AI Cottage Contributors")',
+                         'AssemblyVersion("'+cottage.VERSION.split("-")[0]+'.0")'):
+                self.assertTrue("[assembly: "+line+"]" in code, path.name+" 缺 "+line)
+        if not build_helper.tools():
+            self.skipTest("这台电脑没有编译器")
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertTrue(build_helper.build(folder))
+            qa.verify_program(Path(folder, "ApprovalWatch.exe"), cottage.VERSION)
+            self.assertRaises(ValueError, qa.verify_program, Path(folder, "ApprovalWatch.exe"), "9.9.9-beta")
+
     def test_packages_include_every_module_they_import(self):
         """源码里能用、装好后却少一个文件，那个按钮就点了没反应。"""
         import ast

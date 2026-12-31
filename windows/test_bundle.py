@@ -48,6 +48,35 @@ with open(os.environ['COTTAGE_TEST_REPORT'],'w',encoding='utf-8',buffering=1) as
 
 
 
+def version_info(path):
+    """The details Windows shows in a program's Properties."""
+    import ctypes
+    api, handle = ctypes.WinDLL("version"), ctypes.c_ulong()
+    size = api.GetFileVersionInfoSizeW(str(path), ctypes.byref(handle))
+    data = ctypes.create_string_buffer(size or 1)
+    if not size or not api.GetFileVersionInfoW(str(path), 0, size, data):
+        return {}
+    at, length = ctypes.c_void_p(), ctypes.c_uint()
+
+    def read(key):
+        found = api.VerQueryValueW(data, ctypes.c_wchar_p(key), ctypes.byref(at), ctypes.byref(length))
+        return at.value if found and length.value else None
+    if not read("\\VarFileInfo\\Translation"):
+        return {}
+    page = "%04x%04x" % tuple((ctypes.c_ushort*2).from_address(at.value))
+    names = ("ProductName", "ProductVersion", "FileVersion", "CompanyName", "FileDescription")
+    return {n: ctypes.wstring_at(p).strip() if (p := read(f"\\StringFileInfo\\{page}\\{n}")) else "" for n in names}
+
+
+def verify_program(path, version):
+    """Code signing needs the same product name and version on every program we compile."""
+    info, number = version_info(path), version.split("-")[0]+".0"
+    want = dict(ProductName="AI Cottage", ProductVersion=number, FileVersion=number, CompanyName="AI Cottage Contributors")
+    wrong = [k for k, v in want.items() if info.get(k) != v]+([] if info.get("FileDescription") else ["FileDescription"])
+    if wrong:
+        raise ValueError("Missing or wrong program details: "+Path(path).name+" "+", ".join(wrong))
+
+
 def run(folder, env, name):
     """One test file in its own process with the bundled interpreter."""
     report = folder/(name+".txt")
@@ -164,6 +193,8 @@ def main():
             with zipfile.ZipFile(portable) as archive:
                 verify_portable(z, archive)
             z.extractall(folder)
+        for program in (exe, folder/"AI Cottage.exe", folder/"app/ApprovalWatch.exe"):
+            verify_program(program, build.NAME.removeprefix("AI-Cottage-v"))
         for path,body in files.items():
             if path.startswith("tests/") or path in ("scripts/check_release.py", ".github/workflows/test.yml",
                                                     "windows/test_bundle.py", "windows/build.py", "windows/Setup.cs"):

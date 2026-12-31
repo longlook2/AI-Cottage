@@ -3,9 +3,14 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Windows.Automation;
+[assembly: AssemblyTitle("AI Cottage approval checker")]
+[assembly: AssemblyProduct("AI Cottage")]
+[assembly: AssemblyCompany("AI Cottage Contributors")]
+[assembly: AssemblyVersion("0.5.3.0")]
 
 public static class ApprovalWatch {
     delegate bool Visitor(IntPtr hwnd, IntPtr arg);
