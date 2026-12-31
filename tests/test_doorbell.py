@@ -226,6 +226,22 @@ class Bell(Room):
             card.draw()
             self.assertNotIn("实验报告", list(words(card.cv)))
 
+    def test_same_card_stays_closed_after_slow_destroy(self):
+        hut = self.ready(mini=False)
+        card = self.card(hut, "claude")
+        destroy = card.top.destroy
+
+        def slow_destroy():
+            destroy()
+            # Simulate the debounce window expiring during Tk teardown.
+            who, until = hut.card_shut
+            hut.card_shut = who, until - 1
+
+        with mock.patch.object(card.top, "destroy", slow_destroy):
+            hut.show_person(SimpleNamespace(x_root=300, y_root=300), "claude")
+        self.assertFalse(card.alive())
+        self.assertIsNone(hut.person_card)
+
     def test_card_follows_state_and_closes(self):
         hut = self.ready(mini=False)
         card = self.card(hut, "gpt")

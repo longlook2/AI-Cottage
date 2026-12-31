@@ -2,7 +2,7 @@
 
 **Windows 10/11 x64 · [简体中文 ↓](#简体中文)**
 
-The first visit no longer freezes. In 0.5.2, opening Team or another window soon after the introduction could stop the cottage for more than 40 seconds. The install guide now explains the message Windows shows for unsigned downloads, and punctuation in Muse's tour stays with its sentence. Saves from earlier betas carry over.
+The first visit no longer freezes. In 0.5.2, opening Team or another window soon after the introduction could stop the cottage for more than 40 seconds. Clicking the same resident twice now keeps the card closed even when Windows is busy. The install guide now explains the message Windows shows for unsigned downloads, and punctuation in Muse's tour stays with its sentence. Saves from earlier betas carry over.
 
 | Download | What to do |
 | --- | --- |
@@ -18,6 +18,8 @@ The installer is unsigned, so Windows may say it does not recognise it. Check th
 **Windows 10/11 64 位 · [English ↑](#english)**
 
 第一次进屋不会再卡住。在 0.5.2 里，看完介绍马上打开「团队」等窗口，界面可能停四十多秒。安装说明写清了 Windows 不认识未签名的安装包时该怎么办，带路卡片里的标点也不会单独落到下一行。旧版存档会自动接上。
+
+电脑繁忙时，再点同一位伙伴也能正常收起卡片，不会刚关上又弹出来。
 
 | 下载文件 | 用法 |
 | --- | --- |

@@ -229,7 +229,10 @@ class WharfUI(Album):
         if not self.data:
             return
         if self.person_card:
+            same = self.person_card.who == who
             self.person_card.close()
+            if same:  # 同一次点击直接收起，不依赖窗口销毁耗时
+                return
         # 点窗口时卡片会先因为失去焦点收起，所以记下刚收的是谁，免得又弹出来。
         if self.card_shut[0]==who and time.time()<self.card_shut[1]:
             return
