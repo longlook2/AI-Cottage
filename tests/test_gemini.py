@@ -80,7 +80,7 @@ class Notes(unittest.TestCase):
         command = data[act.NAME]["PreToolUse"][0]["hooks"][0]["command"]
         self.assertTrue(act.installed() and act.mine())
         for raw in (json.dumps({"conversationId": "a", "toolCall": {"name": "write_file", "args": {"content": SECRET}}}).encode(), b"bad", b""):
-            r = subprocess.run(command, shell=True, input=raw, capture_output=True, timeout=30, cwd=self.home)
+            r = subprocess.run(command, shell=True, input=raw, capture_output=True, timeout=30, cwd=self.home, creationflags=subprocess.CREATE_NO_WINDOW)
             self.assertEqual((r.returncode, r.stdout.strip(), r.stderr), (0, b"{}", b""))
         self.assertEqual(act.sample(time.time())[:2], ("busy", "write"))
         Path(act.FOLDER, "主人的.txt").write_text("x")
@@ -97,7 +97,9 @@ class Notes(unittest.TestCase):
     def run_hook(self, *shell):
         command = json.loads(Path(self.config).read_text("utf-8"))[act.NAME]["PreToolUse"][0]["hooks"][0]["command"]
         raw = json.dumps({"conversationId": "a", "toolCall": {"name": "write_file"}}).encode()
-        return subprocess.run([*shell, command] if shell else command, input=raw, capture_output=True, timeout=30, cwd=self.home)
+        # 不开看得见的命令行窗口：电脑忙时，Windows 终端偶尔会把它提前关掉
+        return subprocess.run([*shell, command] if shell else command, input=raw, capture_output=True, timeout=30, cwd=self.home,
+                              creationflags=subprocess.CREATE_NO_WINDOW)
 
     def test_every_way_of_starting_the_hook(self):
         """安装版只有没有窗口的 pythonw。命令可能直接启动，也可能经过两种命令行。"""
