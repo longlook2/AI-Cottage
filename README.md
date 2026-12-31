@@ -59,6 +59,11 @@ The art reflects an activity category. **No screen capture, file contents, conve
 | Focus and study | Focus sessions, notes, a book shelf, practice cards and a calendar snapshot you import yourself. |
 | Give the team a task | Off by default. Preview the task and sources, choose who writes, then confirm each job. Finished work gets a free local check. If it finds errors, you can approve one revision by Claude. |
 
+<p align="center">
+  <a href="docs/media/team-en.gif"><img width="820" src="docs/media/team-en.gif" alt="Muse plans a study session, Gemini suggests a quiz, Claude drafts a schedule and Codex checks the timing before Muse reports back."></a><br>
+  <sub>A 30-minute study plan · Simulated conversation. Preview is free. Confirming a real task may use paid quota.</sub>
+</p>
+
 ## Install
 
 Find the Windows builds under **Assets** in the [v0.5.3 Beta release](https://github.com/longlook2/AI-Cottage/releases/tag/v0.5.3-beta).
@@ -207,6 +212,11 @@ Windows x64 · v0.5.3 Beta · [MIT](LICENSE) · [English ↑](#english)
 | 和他们一起玩 | 坐进客厅说话、看连载、拼图、浇薄荷、贴便条、碰上奇遇、布置房间。不需要账号。 |
 | 专注和学习 | 陪读、便条、书架、抽问卡，还可以手动导入日程。 |
 | 给团队派任务 | 默认关闭。先预览任务和资料，选好主笔，每单单独确认。成品在本机免费验收，有明确错误时可以单独确认一次 Claude 返工。 |
+
+<p align="center">
+  <a href="docs/media/team.gif"><img width="820" src="docs/media/team.gif" alt="Muse 分工，Gemini 建议闭卷自测，Claude 起草复习计划，Codex 核对用时，Muse 汇报。"></a><br>
+  <sub>四人协作制定 30 分钟复习计划 · 模拟演示。预览免费，确认真实任务后可能消耗付费额度。</sub>
+</p>
 
 ## 安装
 

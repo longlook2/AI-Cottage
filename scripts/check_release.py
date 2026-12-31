@@ -17,6 +17,8 @@ docs/index.html windows/Setup.cs windows/build.py windows/README.md
 """.split())
 # Only include exact, visually reviewed captures from a temporary profile. The banners come from make_banner.py.
 CAPTURES = {
+    "docs/media/team.gif": "ccbf74d10b6f2a9f71e8d79a7775996c432a27af350faa4ae35c31229490060e",
+    "docs/media/team-en.gif": "9f7fd6e82015bcce8d420d6d9cc7fc2fd5ca3d502c78bf0d9604f986b16400d0",
     "docs/media/quick-en.png": "116080883bb9175e7000b4b3a254dad6d94319ca865126fffcf71a84f364ce01",
     "docs/media/quick.png": "386b80d8cbb2a6e0a27b83f0d651296a41ed7ec2997e4cd46e4376b12bd22e2e",
     "docs/media/myroom-en.png": "f8a09cd57c8db63034151ee28b2b2be896162d897542c7fd17c8b3bcae306acb",

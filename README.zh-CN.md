@@ -57,6 +57,11 @@ Windows x64 · v0.5.3 Beta · [MIT](LICENSE) · [English](README.md)
 | 专注和学习 | 陪读、便条、书架、抽问卡，还可以手动导入日程。 |
 | 给团队派任务 | 默认关闭。先预览任务和资料，选好主笔，每单单独确认。成品在本机免费验收，有明确错误时可以单独确认一次 Claude 返工。 |
 
+<p align="center">
+  <a href="docs/media/team.gif"><img width="820" src="docs/media/team.gif" alt="Muse 分工，Gemini 建议闭卷自测，Claude 起草复习计划，Codex 核对用时，Muse 汇报。"></a><br>
+  <sub>四人协作制定 30 分钟复习计划 · 模拟演示。预览免费，确认真实任务后可能消耗付费额度。</sub>
+</p>
+
 ## 安装
 
 在 [v0.5.3 Beta 下载页](https://github.com/longlook2/AI-Cottage/releases/tag/v0.5.3-beta) 的 Assets 下选择文件。大多数人选安装版就行。测试版没有数字签名，Windows 可能会拦，[下面](#windows-拦住了怎么办)写了怎么办。
