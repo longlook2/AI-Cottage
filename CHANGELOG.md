@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.5.3-beta
+
+- The first visit no longer freezes. Opening Team or another window soon after the introduction could stop the cottage for more than 40 seconds, because the introduction's pictures were cleared in a background thread.
+- The install guide says what to do when Windows does not recognise the unsigned installer, and when to stop.
+- The Chinese settings page and web page now say that stories and dialogue follow the interface language.
+- In Muse's tour, punctuation no longer wraps onto a line of its own.
+
 ## v0.5.2-beta
 
 - Keep the pixel room clear of the controls on small screens and give localized quota labels and lounge buttons more space.

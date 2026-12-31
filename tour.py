@@ -111,16 +111,16 @@ TOOLS = {
 
 
 def table(a, parent, lines):
-    """左边是名字，右边是一句说明，一行深一行浅。"""
+    """左边是名字，右边是一句说明，一行深一行浅。自己折行，标点不落单。"""
     px = a.px
     box = tk.Frame(parent, bg=DARK)
     box.columnconfigure(1, weight=1)
     for i, (name, detail) in enumerate(lines):
         bg = DARK if i % 2 == 0 else "#212135"
-        tk.Label(box, text=tr(a, name), font=a.font(13, True), anchor="w", justify="left", wraplength=px(150), bg=bg, fg=MINT,
+        tk.Label(box, text="\n".join(rows(tr(a, name), a.font(13, True), px(150))), font=a.font(13, True), anchor="w", justify="left", bg=bg, fg=MINT,
                  padx=px(10), pady=px(5)).grid(row=i, column=0, sticky="nsew")
-        tk.Label(box, text=tr(a, detail), font=a.font(13), anchor="w", justify="left",
-                 wraplength=px(326), bg=bg, fg=INK, padx=px(9), pady=px(5)).grid(row=i, column=1, sticky="nsew")
+        tk.Label(box, text="\n".join(rows(tr(a, detail), a.font(13), px(326))), font=a.font(13), anchor="w", justify="left",
+                 bg=bg, fg=INK, padx=px(9), pady=px(5)).grid(row=i, column=1, sticky="nsew")
     return box
 
 

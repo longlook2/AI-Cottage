@@ -1,14 +1,17 @@
 """点「进入小屋」以后：旧记录再多，也要马上看见屋子。"""
+import gc
 import json
 import os
 import tempfile
 import time
 import tkinter as tk
 import unittest
+import weakref
 from pathlib import Path
 from unittest import mock
 
 import app
+import onboarding
 import records
 from tests.hut import Room, words
 
@@ -34,6 +37,23 @@ class Reading(unittest.TestCase):
                 self.assertEqual((len(r.files), r.got), (3, r.todo))
                 next(r.refresh(), None)
                 self.assertIsNone(r.progress())  # 以后每一轮都不再算「正在读取」
+
+
+class FirstVisit(unittest.TestCase):
+    def test_introduction_pictures_are_gone_before_the_cottage_opens(self):
+        """介绍的图片要在主线程里清完。留给后台备份线程去清，界面会停四十多秒。"""
+        made, start = [], tk.Image.__init__
+
+        def watch(image, *args, **options):
+            start(image, *args, **options)
+            made.append(weakref.ref(image))
+        self.addCleanup(gc.enable)
+        gc.disable()  # 不靠碰巧轮到的回收
+        with tempfile.TemporaryDirectory(prefix="first-visit-") as home, mock.patch.object(tk.Image, "__init__", watch), \
+                mock.patch.object(tk.Misc, "wait_window", lambda root, win: win.destroy()):
+            self.assertFalse(onboarding.welcome(home))
+        self.assertTrue(made)
+        self.assertEqual(sum(ref() is not None for ref in made), 0)
 
 
 class Opening(Room):

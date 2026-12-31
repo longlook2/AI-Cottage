@@ -3,6 +3,7 @@ import json
 import re
 import time
 import tkinter as tk
+import tkinter.font as tkfont
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -12,6 +13,7 @@ import app
 import dock
 import doorbell
 import tour
+from nook_ui import END
 from tests.hut import Room, words
 from translations import CJK, LANGUAGES, language, pack
 
@@ -93,6 +95,18 @@ class Tour(Room):
             self.assertIsNone(hints.timer)
             self.assertIsNone(hut.toolbar)
             team.assert_not_called()
+
+    def test_punctuation_stays_with_its_sentence(self):
+        """卡片里的句号不能单独掉到下一行。"""
+        hut = self.open(mini=False, monitor=False)
+        for items in (tour.TOOLS.items(), *tour.INSIDE.values()):
+            box = tour.table(hut, hut.ui, items)
+            for label in box.winfo_children():
+                room, face = hut.px(326 if label.grid_info()["column"] else 150), tkfont.Font(root=hut.root, font=label["font"])
+                for line in label["text"].split("\n"):
+                    self.assertNotIn(line[0], END, label["text"])
+                    self.assertLessEqual(face.measure(line.rstrip(END)), room, line)  # 只有行尾标点能略微出格
+            box.destroy()
 
     def test_toolbar_translations(self):
         for code in LANGUAGES:

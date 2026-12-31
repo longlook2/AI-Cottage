@@ -48,7 +48,7 @@ FIXED.update("""
 windows/runtime.sha256 windows/test_bundle.py desktop_usage.py tests/test_desktop_usage.py
 story.py abroad.py audit_words.py tale_en.py tale_ja.py tale_ko.py tale_es.py tale_fr.py tale_de.py tests/test_story.py
 gemini_act.py gemini_quota.py gemini_ui.py tests/test_gemini.py tests/test_opening.py
-home_words.py shortcuts.py tests/test_quick.py docs/release-v0.5.0-beta.md docs/release-v0.5.1-beta.md docs/release-v0.5.2-beta.md
+home_words.py shortcuts.py tests/test_quick.py docs/release-v0.5.0-beta.md docs/release-v0.5.1-beta.md docs/release-v0.5.2-beta.md docs/release-v0.5.3-beta.md
 doorbell.py gift_art.py owner_friends.py owner_life.py person_card.py resident.py resident_ui.py room_art.py tests/test_doorbell.py tests/test_myroom.py tests/test_owner_life.py tests/test_presents.py tests/test_resident.py
 album.py ambient.py app.py approval.py art.py banter.py cards.py chat_ui.py child_env.py codex_state.py
 cottage.py crafts.py crafts_art.py crafts_ui.py days.py decor.py dock.py echoes.py focus.py

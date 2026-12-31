@@ -22,7 +22,7 @@ try:
 except ImportError:
     from hashlib import sha256
 
-VERSION = "0.5.2-beta"
+VERSION = "0.5.3-beta"
 ROOT = Path(__file__).resolve().parent
 
 

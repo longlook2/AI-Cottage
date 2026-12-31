@@ -1,6 +1,7 @@
 """设置窗口：语言、城市、三个开关、本地模型和 Muse 预算。第一次打开时先看 intro.py 的介绍。
 
 这里不会派团队任务，也不碰任何密钥。"""
+import gc
 import os
 from pathlib import Path
 import queue
@@ -148,7 +149,7 @@ class Setup:
             for i, (code, title) in enumerate(LANGUAGES.items()):
                 if i%4==0:row=bar()
                 btn(row,title,lambda c=code:self.switch(c),self.lang.get()==code)
-            line(tr("四位伙伴使用内置对白，无需账号。界面可切换语言，故事和对白是中文。",
+            line(tr("四位伙伴使用内置对白，无需账号。故事和对白跟着界面语言换。",
                     "Start with built-in dialogue, no account required. Stories and dialogue follow your language."),15,GOLD)
             line(tr("下面三项默认关闭，想用再勾。存档保存在此设备。团队协作每单确认后才会发送所选内容。",
                     "These three start off. Tick what you want. Saves stay on this device. Team tasks send selected content only after you confirm each job."))
@@ -338,4 +339,7 @@ def welcome(home, force=False):
         dialog=Pages(root,home,settings)
     root.wait_window(dialog.win)
     root.destroy()
-    return dialog.saved
+    saved = dialog.saved
+    del dialog
+    gc.collect()  # 图片趁还在主线程就清掉。留给后台备份线程清，界面会停四十多秒
+    return saved
