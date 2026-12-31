@@ -55,6 +55,8 @@ class Live(Room):
     def live(self, states="idle", model=True, **settings):
         """开一间有数据的小屋。states 可以是一个词，也可以是 {谁: 状态}。"""
         hut = self.hut = self.open(**{"mini": True, "local_chat": "智能" if model else "关闭", **settings})
+        # Simulate walking regardless of the desktop animation preference.
+        hut.house.still = False
         hut.update()
         hut.social.delay = 1e9
         hut.notify = mock.Mock()

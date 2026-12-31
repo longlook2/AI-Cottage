@@ -9,15 +9,15 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 [assembly: AssemblyTitle("AI Cottage")]
 [assembly: AssemblyCompany("AI Cottage Contributors")]
-[assembly: AssemblyVersion("0.5.1.0")]
+[assembly: AssemblyVersion("0.5.2.0")]
 
 static class Cottage {
     const string App = "AI Cottage.exe";
-    const string Label = "AI Cottage 0.5.1 Beta";
-    const string Folder = "AI-Cottage-0.5.1-beta";
+    const string Label = "AI Cottage 0.5.2 Beta";
+    const string Folder = "AI-Cottage-0.5.2-beta";
     const string Settings = "AI Cottage 设置 · Settings.lnk";
     const string Quit = "Close AI Cottage first.\n请先退出小屋。";
-    const string Key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AI-Cottage-0.5.1-beta";
+    const string Key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AI-Cottage-0.5.2-beta";
     static string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     static string Home = Path.Combine(Local, "Programs", Folder);
     static string Desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
@@ -104,7 +104,7 @@ static class Cottage {
             if (!test) using(var key=Registry.CurrentUser.CreateSubKey(Key)) {
                 key.SetValue("DisplayName",Label);
                 key.SetValue("Publisher","AI Cottage Contributors");
-                key.SetValue("DisplayVersion","0.5.1-beta");
+                key.SetValue("DisplayVersion","0.5.2-beta");
                 key.SetValue("InstallLocation",Home);
                 key.SetValue("DisplayIcon",Exe);
                 key.SetValue("UninstallString","\""+Exe+"\" --uninstall");
@@ -121,7 +121,7 @@ static class Cottage {
         var mint=Color.FromArgb(140,230,200);
         Action<string,int,int,Color> line=(s,y,size,col)=> f.Controls.Add(new Label {
             Text=s,AutoSize=true,Location=new Point(28,y),Font=new Font(f.Font.FontFamily,size),ForeColor=col});
-        line("AI  COTTAGE     /     0.5.1  BETA",25,10,mint);
+        line("AI  COTTAGE     /     0.5.2  BETA",25,10,mint);
         line("欢迎入住 AI 小屋  ·  Welcome",58,20,Color.FromArgb(255,225,174));
         line("为当前用户安装，自带 Python。旧版不受影响，存档会接上。",108,10,Color.White);
         line("添加桌面和开始菜单快捷方式。卸载时保留存档。",132,10,Color.White);

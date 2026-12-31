@@ -129,10 +129,14 @@ def plain(path):
     return '"%s"' % path
 
 
+UTF8_HEADER = b"@chcp 65001 >nul\r\n"
+
+
 def script(python):
     """真正的命令写在 .cmd 里，程序文件夹带空格也不会断开。小屋被删掉了也照样回 {}。"""
     python = python.replace("%", "%%")
-    return f'@if exist "{python}" ("{python}" -I -S -B "%~dp0hook.py" %1) else echo {{}}\r\n'.encode("oem")
+    header = b'' if python.isascii() else UTF8_HEADER
+    return header + f'@if exist "{python}" ("{python}" -I -S -B "%~dp0hook.py" %1) else echo {{}}\r\n'.encode("utf-8")
 
 
 def installed():
@@ -155,8 +159,10 @@ def refresh():
     """程序换了位置或更新过，把装着的那份跟上。没装就什么都不做。"""
     if not installed():
         return
-    with open(os.path.join(FOLDER, "hook.cmd"), encoding="oem") as f:
-        python = (re.match('@if exist "([^"]+)"', f.read(2000)) or ["", ""])[1].replace("%%", "%")
+    with open(os.path.join(FOLDER, "hook.cmd"), "rb") as f:
+        raw = f.read(2000)
+        text = raw[len(UTF8_HEADER):].decode("utf-8") if raw.startswith(UTF8_HEADER) else raw.decode("oem")
+        python = (re.match('@if exist "([^"]+)"', text) or ["", ""])[1].replace("%%", "%")
     with open(__file__, "rb") as new, open(os.path.join(FOLDER, "hook.py"), "rb") as old:
         same = new.read() == old.read()
     if not os.path.isfile(python) or mine() and not same:

@@ -3,13 +3,13 @@
 
 # AI 小屋 · AI Cottage
 
-**不用切窗口，就能看到 Claude 和 Codex 在忙、在等你，还剩多少额度。屋里还住着四个像素小人，陪你干活。**
+**不用切窗口，就能看到 Claude、Codex 和 Gemini 在忙、在等你，还剩多少额度。屋里还住着四个像素小人，陪你干活。**
 
-Windows x64 · v0.5.1 Beta · [MIT](LICENSE) · [English](README.md)
+Windows x64 · v0.5.2 Beta · [MIT](LICENSE) · [English](README.md)
 
 <img width="860" src="docs/media/cottage.png" alt="伦敦夜景下的小屋，四张专属书桌、公共客厅和伙伴的状态卡">
 
-*演示里的工作状态和用量均为模拟数据。* [工作台特写](docs/media/workbench.gif) · [电影夜](docs/media/movie.gif) · [版本说明](docs/release-v0.5.1-beta.md)
+*演示里的工作状态和用量均为模拟数据。* [工作台特写](docs/media/workbench.gif) · [电影夜](docs/media/movie.gif) · [版本说明](docs/release-v0.5.2-beta.md)
 </div>
 
 **只想先逛逛？** 无需账号或模型。第一次打开，保留三个开关关闭，点「进入小屋」。点小沙发和他们聊聊，或者看四个人串门、约定下一场电影。
@@ -54,17 +54,17 @@ Windows x64 · v0.5.1 Beta · [MIT](LICENSE) · [English](README.md)
 
 ## 安装
 
-在 GitHub Releases 的 Assets 里选一个版本。大多数人选安装版就行。测试版没有数字签名，Windows 可能会拦，[下面](#windows-拦住了怎么办)写了怎么办。
+在 [v0.5.2 Beta 下载页](https://github.com/longlook2/AI-Cottage/releases/tag/v0.5.2-beta) 的 Assets 下选择文件。大多数人选安装版就行。测试版没有数字签名，Windows 可能会拦，[下面](#windows-拦住了怎么办)写了怎么办。
 
-- **安装版**：打开 `AI-Cottage-v0.5.1-beta-setup.exe`。装到当前用户，自带 Python，会添加桌面和开始菜单快捷方式。见 [Windows 指南](windows/README.md)。
-- **便携版**：把 `AI-Cottage-v0.5.1-beta-win-x64.zip` 解压到可写的新文件夹，双击 Start.cmd。存档就在这个文件夹里。
+- **安装版**：打开 `AI-Cottage-v0.5.2-beta-setup.exe`。装到当前用户，自带 Python，会添加桌面和开始菜单快捷方式。见 [Windows 指南](windows/README.md)。
+- **便携版**：把 `AI-Cottage-v0.5.2-beta-win-x64.zip` 解压到可写的新文件夹，双击 Start.cmd。存档就在这个文件夹里。
 - **源码**：准备 64 位 Python 3.14（带 Tcl/Tk），双击 Start.cmd 或运行 `python open.pyw`。
 
 ### Windows 拦住了怎么办
 
 第一次运行时，Windows 可能显示「Windows 已保护你的电脑」。
 
-1. 先核对文件。在下载文件夹里打开 PowerShell，运行 `Get-FileHash .\AI-Cottage-v0.5.1-beta-setup.exe`，和 SHA256SUMS.txt 里那一行比对。
+1. 先核对文件。在下载文件夹里打开 PowerShell，运行 `Get-FileHash .\AI-Cottage-v0.5.2-beta-setup.exe`，和 SHA256SUMS.txt 里那一行比对。
 2. 文件没有签名，校验值相同也不能证明发布者身份。来源不明、校验不符或系统拦截时请停止安装。不要关闭系统保护。
 
 ### 第一次打开
@@ -111,7 +111,7 @@ Windows x64 · v0.5.1 Beta · [MIT](LICENSE) · [English](README.md)
 | 现在用的 | 怎么升 |
 | --- | --- |
 | Beta 0.1.0、0.1.1、0.2.0 安装版 | 运行新安装包。第一次打开时会把旧存档和模型复制过来，旧文件夹不动。 |
-| Beta 0.3.0 到 0.5.0、Alpha 0.1.0、0.1.1 | 运行新安装包，直接用同一份存档。 |
+| Beta 0.3.0 到 0.5.1、Alpha 0.1.0、0.1.1 | 运行新安装包，直接用同一份存档。 |
 | 便携版 | 把新压缩包解压到原来的文件夹。压缩包里没有存档，不会盖掉你的记录。 |
 | 便携版换安装版 | 第一次打开前，把 .json 文件和 life_logs、team_private、engine 三个文件夹复制到 `%LOCALAPPDATA%\AI-Cottage\profile`。 |
 

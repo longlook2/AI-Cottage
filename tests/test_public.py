@@ -32,7 +32,8 @@ class PublicBuild(Room):
             self.assertEqual(len(seen), 1)
             self.assertNotIn("monitor", records.load_save(Path(self.home, "settings.json")))
         hut = self.open(monitor=False, mini=True)
-        dialog = onboarding.Setup(hut.root, hut.home, {"mini": True})
+        with patch.object(cottage, "guess_city", return_value="伦敦"):
+            dialog = onboarding.Setup(hut.root, hut.home, {"mini": True})
         self.assertEqual([v.get() for v in (dialog.weather, dialog.monitor, dialog.approval)], [False] * 3)
         dialog.finish()
         saved = records.load_save(Path(self.home, "settings.json"))

@@ -27,6 +27,24 @@ class Source(unittest.TestCase):
 
 
 class Hut(Room):
+    def test_compact_screen_layout(self):
+        with mock.patch.object(tk.Tk, "winfo_screenwidth", return_value=1024), mock.patch.object(tk.Tk, "winfo_screenheight", return_value=768):
+            hut = self.open(mini=True, language="de")
+            hut.update()
+            self.check_layout(hut, "compact", hut.ui)
+            hut.toggle_mini()
+            self.assertLessEqual(int(hut.ui["width"]), 1024)
+            hut.toggle_mini()
+            self.check_layout(hut, "compact again", hut.ui)
+
+    def test_system_motion_preference(self):
+        def disable(action, arg, out, flags):
+            if action == 0x1042:
+                out._obj.value = 0
+            return 1
+        with mock.patch.object(app.user32, "SystemParametersInfoW", disable):
+            self.assertTrue(self.open(mini=True).house.still)
+
     def test_desk_keepsakes_rest_on_battery(self):
         """四件摆件插电时会动。用电池或关掉系统动画就停在原样。"""
         hut = self.open(mini=False)

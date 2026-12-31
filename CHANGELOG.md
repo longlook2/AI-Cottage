@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.5.2-beta
+
+- Keep the pixel room clear of the controls on small screens and give localized quota labels and lounge buttons more space.
+- Support Unicode installation paths in the Gemini activity hook.
+- Test animation preferences and first-run city selection independently of the Windows runner settings.
+- Read the complete English guide first, followed by Simplified Chinese.
+
 ## v0.5.1-beta
 
 - Gemini is online while Antigravity or the Gemini desktop app is open, and has a room, card and portrait the same size as Claude and Codex.

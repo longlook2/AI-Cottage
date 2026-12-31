@@ -109,6 +109,15 @@ class Notes(unittest.TestCase):
             self.assertEqual(act.sample(time.time())[:2], ("busy", "write"), shell)
             os.remove(next(Path(act.FOLDER).glob("*.json")))
 
+    def test_unicode_hook_path(self):
+        executable = os.path.join(self.home, "小屋 🏡 100%", "pythonw.exe")
+        act.install(executable)
+        self.assertTrue(act.mine(executable))
+        self.assertIn(executable.replace("%", "%%").encode("utf-8"), Path(act.FOLDER, "hook.cmd").read_bytes())
+        self.assertEqual(self.run_hook().stdout.strip(), b"{}")
+        act.refresh()
+        self.assertTrue(act.mine())
+
     def test_a_moved_or_deleted_cottage(self):
         act.refresh()
         self.assertFalse(os.path.exists(self.config) or os.path.exists(act.FOLDER))  # 没开过就什么都不写

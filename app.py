@@ -187,7 +187,7 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
             self.settings["mini"]=True
         if self.settings["fade"] not in dock.FADES:self.settings["fade"]=85
         self.folded=not self.settings["pin"]
-        self.scale = min(max(1.0, root.winfo_fpixels("1i") / 96),
+        self.large_scale = self.scale = min(max(1.0, root.winfo_fpixels("1i") / 96),
                          (root.winfo_screenwidth() - 26) / 1326,
                          (root.winfo_screenheight() - 96 - H) / 416)
         self.fonts, self.ui, self.views, self.sheet = {}, None, [], Sheet()
@@ -295,6 +295,11 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
         self.toolbar_close()
         self.toolbar = None
         root, px, mini = self.root, self.px, self.settings["mini"]
+        # The pixel room cannot shrink below 426×176, even on narrow desktops.
+        scale = max(1.0, self.large_scale) if mini else self.large_scale
+        if self.scale != scale:
+            self.scale = scale
+            self.fonts.clear()
         if self.person_card:
             self.person_card.close()
         self.badge_due = 0
@@ -1206,9 +1211,9 @@ class App(dock.Dock, WharfUI, nook.Nook, doorbell.Doorbell):
             return self.welcome_card(who, x, y, w)
         for one in (lim or {"windows": []})["windows"][:2]:
             past = one["reset"] and now > one["reset"]
-            self.text(x, at + px(3), self.label(one), 13)
+            self.text(x, at + px(3), self.label(one), 13, width=px(65))
             self.text(x + w, at - px(3), f"{'约 ' if one.get('guess') else ''}{100 if past else max(0, 100 - round(one['used']))}%", 20, num=True, anchor="ne")
-            self.text(x + px(56), at + px(4), "剩余", 12, SOFT)
+            self.text(x + px(70), at + px(4), "剩余", 12, SOFT)
             self.meter(who, one, x, at + px(26), w, px(8), now)
             tail, urgent = quota_line(one, now)
             fill = one.get("unsure") and one["span"] == 604800
