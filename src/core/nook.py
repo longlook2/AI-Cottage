@@ -7,9 +7,20 @@ from src.i18n.translations import tr, Menu
 from src.core import hearth
 from src.usage.records import log
 
-# 模块、类名。顺序就是菜单里的顺序，也是同时有消息时谁先说。
-PARTS = (("src.ui.guide", "Guide"), ("src.activities.notes", "Notes"), ("src.activities.seat", "Seat"), ("src.residents.resident", "Resident"), ("src.activities.focus", "Focus"), ("src.activities.shelf", "Shelf"), ("src.activities.quiz", "Quiz"),
-         ("src.activities.theatre", "Theatre"), ("src.activities.crafts", "Crafts"), ("src.activities.weekly", "Weekly"), ("src.core.keep", "Keeper"))
+# Keep stable activity keys separate from import paths. Order determines menu and message priority.
+PARTS = (
+    ("guide", "src.ui.guide.Guide"),
+    ("notes", "src.activities.notes.Notes"),
+    ("seat", "src.activities.seat.Seat"),
+    ("resident", "src.residents.resident.Resident"),
+    ("focus", "src.activities.focus.Focus"),
+    ("shelf", "src.activities.shelf.Shelf"),
+    ("quiz", "src.activities.quiz.Quiz"),
+    ("theatre", "src.activities.theatre.Theatre"),
+    ("crafts", "src.activities.crafts.Crafts"),
+    ("weekly", "src.activities.weekly.Weekly"),
+    ("keep", "src.core.keep.Keeper"),
+)
 LATE = 90  # 排队超过这么多秒，问的那边早不等了，不再启动模型
 
 
@@ -68,8 +79,9 @@ class Nook:
 
     def setup_nook(self):
         self.nook, self.nook_bad, self.nook_seen, self.asks = {}, set(), None, []
-        for module, name in PARTS:
-            part = self.nook_try(module, lambda: getattr(importlib.import_module(module), name)(self))
+        for key, target in PARTS:
+            module, _, name = target.rpartition(".")
+            part = self.nook_try(key, lambda: getattr(importlib.import_module(module), name)(self))
             if part:
                 self.nook[part.key] = part
         self.house.spots = tuple(s for p in self.nook.values() for s in p.spots)

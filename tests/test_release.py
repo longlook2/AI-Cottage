@@ -89,8 +89,10 @@ class WindowsPackages(unittest.TestCase):
         for group in ("core", "ui", "residents", "team", "life", "activities", "usage", "i18n", "art"):
             self.assertIn(f"src/{group}/__init__.py", paths)
             self.assertFalse(ReleaseGuard.tool.allowed(f"src/{group}/private.py"))
-        for module, cls in nook.PARTS:
-            self.assertTrue(hasattr(importlib.import_module(module), cls))
+        for key, target in nook.PARTS:
+            module, _, cls = target.rpartition(".")
+            self.assertIn(module.replace(".", "/") + ".py", paths)
+            self.assertEqual(getattr(importlib.import_module(module), cls).key, key)
         for lang in LANGUAGES:
             if lang != "zh":
                 self.assertIn(f"src/i18n/tale_{lang}.py", paths)
