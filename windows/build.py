@@ -22,7 +22,7 @@ SKIP = ("launch.py",)
 DLLS = """_asyncio _bz2 _ctypes _decimal _elementtree _hashlib _lzma _multiprocessing
 _overlapped _queue _socket _sqlite3 _ssl _tkinter _uuid _wmi _zoneinfo _zstd
 pyexpat select unicodedata winsound""".split()
-DOCS = """icon.ico LICENSE README.md README.zh-CN.md 说明.md 更新小屋日程.md PRIVACY.md SECURITY.md CHANGELOG.md
+DOCS = """icon.ico LICENSE README.md README.zh-CN.md 说明.md 更新小屋日程.md PRIVACY.md SECURITY.md CODE_SIGNING.md CHANGELOG.md
 requirements-pdf.txt examples/agenda.example.json windows/README.md assets/logo.png ApprovalWatch.cs""".split()
 LIBS = """libcrypto-3 libffi-8 libssl-3 libtommath sqlite3 tcl90 tcl9tk90 zlib1""".split()
 

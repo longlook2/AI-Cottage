@@ -74,6 +74,8 @@ The first time you run it, Windows may say "Windows protected your PC" and show 
 
 Stop if Windows says it found a virus or a threat, or if there is no **Run anyway**. Never turn off Windows protection to install the cottage. A matching checksum shows the download is intact. It does not prove who made it.
 
+No release is signed yet. The [Code signing policy](CODE_SIGNING.md) says how signing will work.
+
 ### First launch
 
 Six short pages say what the cottage is for, how to read status and quota, who lives here, what there is to do and how it helps with work. You can skip them.
@@ -213,6 +215,8 @@ Windows x64 · v0.5.3 Beta · [MIT](LICENSE) · [English ↑](#english)
 3. 两样都对，你也信任这个项目，再点「更多信息」，然后点「仍要运行」。
 
 如果 Windows 说发现病毒或威胁，或者没有「仍要运行」，就不要安装。不要为了装小屋关掉系统保护。校验值相同只说明文件下载完整，不能证明是谁做的。
+
+目前没有任何版本签过名，以后怎么签写在[代码签名政策](CODE_SIGNING.md)里。
 
 ### 第一次打开
 

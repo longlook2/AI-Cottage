@@ -11,7 +11,7 @@ The first visit no longer freezes. In 0.5.2, opening Team or another window soon
 | `AI-Cottage-v0.5.3-beta-source.zip` | Reviewed source for this build. |
 | `SHA256SUMS.txt` | Compare the SHA-256 checksum of your download before opening it. |
 
-The installer is unsigned, so Windows may say it does not recognise it. Check the source and the checksum first, then choose **More info → Run anyway**. Stop if the checksum differs or Windows reports a virus or a threat. Leave Windows protection on.
+The installer is unsigned, so Windows may say it does not recognise it. Check the source and the checksum first, then choose **More info → Run anyway**. Stop if the checksum differs or Windows reports a virus or a threat. Leave Windows protection on. See the [Code signing policy](https://github.com/longlook2/AI-Cottage/blob/main/CODE_SIGNING.md).
 
 ## 简体中文
 
@@ -26,4 +26,4 @@ The installer is unsigned, so Windows may say it does not recognise it. Check th
 | `AI-Cottage-v0.5.3-beta-source.zip` | 本次构建使用的已核验源码。 |
 | `SHA256SUMS.txt` | 打开下载文件前，用它核对 SHA-256 校验值。 |
 
-安装包未签名，Windows 可能会说不认识它。先核对来源和校验值，都对了再点「更多信息 → 仍要运行」。校验值不符，或提示有病毒、威胁时，请停止安装。保持系统保护开启。
+安装包未签名，Windows 可能会说不认识它。先核对来源和校验值，都对了再点「更多信息 → 仍要运行」。校验值不符，或提示有病毒、威胁时，请停止安装。保持系统保护开启。另见[代码签名政策](https://github.com/longlook2/AI-Cottage/blob/main/CODE_SIGNING.md)。

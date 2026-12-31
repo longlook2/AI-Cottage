@@ -10,6 +10,7 @@
 !/.gitignore
 !/ApprovalWatch.cs
 !/CHANGELOG.md
+!/CODE_SIGNING.md
 !/CONTRIBUTING.md
 !/Configure.cmd
 !/LICENSE

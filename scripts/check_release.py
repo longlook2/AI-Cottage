@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXED = set("""
 .gitignore .gitattributes .github/workflows/test.yml .github/ISSUE_TEMPLATE/bug_report.md ApprovalWatch.cs icon.ico
 Start.cmd Configure.cmd requirements-pdf.txt LICENSE README.md README.zh-CN.md 说明.md 更新小屋日程.md
-SECURITY.md CONTRIBUTING.md CHANGELOG.md PRIVACY.md examples/agenda.example.json
+SECURITY.md CODE_SIGNING.md CONTRIBUTING.md CHANGELOG.md PRIVACY.md examples/agenda.example.json
 build_helper.py scripts/check_release.py scripts/make_banner.py docs/release-v0.3.6-beta.md docs/release-v0.4.0-beta.md docs/release-v0.4.1-beta.md
 docs/index.html windows/Setup.cs windows/build.py windows/README.md
 """.split())
