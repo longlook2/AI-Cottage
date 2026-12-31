@@ -13,15 +13,15 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("AI Cottage")]
 [assembly: AssemblyProduct("AI Cottage")]
 [assembly: AssemblyCompany("AI Cottage Contributors")]
-[assembly: AssemblyVersion("0.5.3.0")]
+[assembly: AssemblyVersion("0.5.4.0")]
 
 static class Cottage {
     const string App = "AI Cottage.exe";
-    const string Label = "AI Cottage 0.5.3 Beta";
-    const string Folder = "AI-Cottage-0.5.3-beta";
+    const string Label = "AI Cottage 0.5.4 Beta";
+    const string Folder = "AI-Cottage-0.5.4-beta";
     const string Settings = "AI Cottage 设置 · Settings.lnk";
     const string Quit = "Close AI Cottage first.\n请先退出小屋。";
-    const string Key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AI-Cottage-0.5.3-beta";
+    const string Key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AI-Cottage-0.5.4-beta";
     static string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     static string Home = Path.Combine(Local, "Programs", Folder);
     static string Desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
@@ -94,9 +94,9 @@ static class Cottage {
     }
     static void Unhook() {  // Take back the optional Antigravity hook, only if this copy added it.
         string python=Path.Combine(Home,@"runtime\pythonw.exe"), work=Path.Combine(Home,"app");
-        if (!File.Exists(python) || !File.Exists(Path.Combine(work,"gemini_act.py"))) return;
+        if (!File.Exists(python) || !File.Exists(Path.Combine(work,"src/usage/gemini_act.py"))) return;
         try {
-            using(var proc=Process.Start(new ProcessStartInfo(python,"-I -B -X utf8 gemini_act.py remove") {
+            using(var proc=Process.Start(new ProcessStartInfo(python,"-I -B -X utf8 src/usage/gemini_act.py remove") {
                 WorkingDirectory=work, UseShellExecute=false, CreateNoWindow=true })) proc.WaitForExit(10000);
         } catch(System.ComponentModel.Win32Exception) {}
     }
@@ -149,7 +149,7 @@ static class Cottage {
             if (!test) using(var key=Registry.CurrentUser.CreateSubKey(Key)) {
                 key.SetValue("DisplayName",Label);
                 key.SetValue("Publisher","AI Cottage Contributors");
-                key.SetValue("DisplayVersion","0.5.3-beta");
+                key.SetValue("DisplayVersion","0.5.4-beta");
                 key.SetValue("InstallLocation",Home);
                 key.SetValue("DisplayIcon",Exe);
                 key.SetValue("UninstallString","\""+Exe+"\" --uninstall");
@@ -166,7 +166,7 @@ static class Cottage {
         var mint=Color.FromArgb(140,230,200);
         Action<string,int,int,Color> line=(s,y,size,col)=> f.Controls.Add(new Label {
             Text=s,AutoSize=true,Location=new Point(28,y),Font=new Font(f.Font.FontFamily,size),ForeColor=col});
-        line("AI  COTTAGE     /     0.5.3  BETA",25,10,mint);
+        line("AI  COTTAGE     /     0.5.4  BETA",25,10,mint);
         line("欢迎入住 AI 小屋  ·  Welcome",58,20,Color.FromArgb(255,225,174));
         line("为当前用户安装，自带 Python。旧版不受影响，存档会接上。",108,10,Color.White);
         line("添加桌面和开始菜单快捷方式。卸载时保留存档。",132,10,Color.White);
@@ -240,7 +240,7 @@ static class Cottage {
         string work=Path.Combine(folder,"app");
         string options="-I -B -X utf8 open.pyw"+(arg=="--configure" ? " --configure" : "");
         bool test=arg=="--self-test";
-        if(test) options=@"-I -B -X utf8 -c ""import sys,os;assert 'COTTAGE_QA_SENTINEL' not in os.environ;sys.path.insert(0,os.getcwd());import app,tkinter as tk,cottage,tempfile,onboarding,intro,models,ssl,sqlite3;assert cottage.PROFILE.name=='profile' and not cottage.PROFILE.is_relative_to(cottage.ROOT);d=tempfile.TemporaryDirectory();tk.Tk.deiconify=lambda w:None;r=tk.Tk();r.withdraw();[onboarding.Setup(r,d.name,dict(language=c)).win.destroy() for c in onboarding.LANGUAGES];[intro.Pages(r,d.name,dict(language=c)).win.destroy() for c in onboarding.LANGUAGES];w=intro.Pages(r,d.name,{});w.finish();assert w.saved;r.destroy();a=app.App(d.name);a.root.update_idletasks();assert not a.monitor and not a.watch and not a.team;a.close();d.cleanup()""";
+        if(test) options=@"-I -B -X utf8 -c ""import sys,os;assert 'COTTAGE_QA_SENTINEL' not in os.environ;sys.path.insert(0,os.getcwd());from src.core import app,cottage,models;from src.ui import onboarding,intro;import tkinter as tk,tempfile,ssl,sqlite3;assert cottage.PROFILE.name=='profile' and not cottage.PROFILE.is_relative_to(cottage.ROOT);d=tempfile.TemporaryDirectory();tk.Tk.deiconify=lambda w:None;r=tk.Tk();r.withdraw();[onboarding.Setup(r,d.name,dict(language=c)).win.destroy() for c in onboarding.LANGUAGES];[intro.Pages(r,d.name,dict(language=c)).win.destroy() for c in onboarding.LANGUAGES];w=intro.Pages(r,d.name,{});w.finish();assert w.saved;r.destroy();a=app.App(d.name);a.root.update_idletasks();assert not a.monitor and not a.watch and not a.team;a.close();d.cleanup()""";
         var info=new ProcessStartInfo(Path.Combine(folder,@"runtime\pythonw.exe"),options) {
             WorkingDirectory=work, UseShellExecute=false, CreateNoWindow=true };
         info.EnvironmentVariables.Clear();

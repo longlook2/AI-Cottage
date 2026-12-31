@@ -5,10 +5,10 @@ import unittest
 from unittest import mock
 from tempfile import TemporaryDirectory
 
-import banter
-import hearth
-import reply
-import topics
+from src.residents import banter
+from src.core import hearth
+from src.residents import reply
+from src.residents import topics
 from tests.hut import words
 from tests.live import Live
 from tests.test_topics import ALL, NOON, NOBODY, raw
@@ -43,7 +43,7 @@ class Dislike(unittest.TestCase):
     def test_unsaved_is_tried_again(self):
         """磁盘满了没存上，隔半分钟再试。中间时钟往回调过也不会一直等。"""
         e, store = entry(), reply.Store(self.home, "x.json")
-        with mock.patch("topics.save_json", side_effect=OSError), mock.patch("reply.save_json", side_effect=OSError):
+        with mock.patch("src.residents.topics.save_json", side_effect=OSError), mock.patch("src.residents.reply.save_json", side_effect=OSError):
             self.no.add(e)
             store.save({})
         for thing, again in ((self.no, self.no.retry), (store, lambda now: store.due(now) and store.save({}))):

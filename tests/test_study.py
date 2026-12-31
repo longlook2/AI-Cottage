@@ -6,11 +6,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-import cards
-import shelf
-import shelf_ui
-import team_bridge as bridge
-from team import Ticket
+from src.life import cards
+from src.activities import shelf
+from src.activities import shelf_ui
+from src.team import team_bridge as bridge
+from src.team.team import Ticket
 from tests.hut import Room, words
 
 NOTES = """* **等待决策**：先等信息到位再定。见 S1 第 11–13 页。
@@ -53,7 +53,7 @@ class Study(Room):
 
 class Books(Study):
     def test_repair_button_rechecks_and_updates_same_book(self):
-        import team_ui
+        from src.team import team_ui
         hut,part,_=self.ready()
         hut.zero=False
         hut.open_team()
@@ -297,7 +297,7 @@ class Books(Study):
             part.lib.own("长", "字" * 300001, 1)
 
     def test_pdf_is_read_in_the_background(self):
-        import team_sources
+        from src.team import team_sources
         hut, part, _ = self.ready()
         part.open()
         s = part.win
@@ -500,7 +500,7 @@ class Practice(Study):
             self.assertIsNone(quiz.news(noon + 86400 - 11 * 3600))  # 凌晨一点不吵
             self.assertTrue(quiz.news(noon + 86400))
         for up in (True, False):
-            self.assertIn(b"PNG", __import__("quiz").box(up).png()[:8])
+            self.assertIn(b"PNG", __import__("src.activities.quiz", fromlist=["box"]).box(up).png()[:8])
 
     def test_broken_records_start_over_and_keep_the_old_file(self):
         folder = Path(self.home, "team_private", "books")
@@ -518,7 +518,7 @@ class Team(Study):
     """从房间一路走到书架，全用假回复。"""
 
     def run_order(self, hut, replies, start=None):
-        import team_ui
+        from src.team import team_ui
         callbacks = []
         hut.zero = False
         with mock.patch.object(bridge, "inspect", side_effect=lambda v, roles: ({k: "已登录" for k in roles}, {})), \
@@ -536,7 +536,7 @@ class Team(Study):
             return confirm
 
     def test_quiz_order_from_book_to_cards(self):
-        import team_ui
+        from src.team import team_ui
         hut, books, quiz = self.ready()
         source = books.books().shelve(done(order(), draft=NOTES, report="成品"), 1)
         quiz.open(book=source["id"])

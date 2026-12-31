@@ -9,15 +9,15 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import mock
 
-import banter
-import days
-import hearth
-import house
-import moments
-import promises
-import social
-import topics
-from wharf import moment
+from src.residents import banter
+from src.life import days
+from src.core import hearth
+from src.residents import house
+from src.life import moments
+from src.residents import promises
+from src.residents import social
+from src.residents import topics
+from src.ui.wharf import moment
 
 ALL = ("claude", "gpt", "muse", "gemini")
 CASTS = (ALL[:2], ALL[:3], ALL)
@@ -136,7 +136,7 @@ class Bones(unittest.TestCase):
                 random.seed(seed)
                 s, h = social.Social(d, NOON, random.Random(seed)), house.House()
                 s.mode = "4B"
-                with mock.patch("hearth.available", return_value=["4B"]), mock.patch("hearth.Job") as job:
+                with mock.patch("src.core.hearth.available", return_value=["4B"]), mock.patch("src.core.hearth.Job") as job:
                     self.assertFalse(s.begin(h, NOON, "chat", ALL[:3], recent_event="cup"))
                 if h.scene.topic == "奇遇·cup" and not job.called:
                     hits += 1
@@ -471,7 +471,7 @@ class Balance(unittest.TestCase):
             self.assertEqual(again.told[:2], ["第29壶", "第28壶"])
             self.assertEqual(len(again.told), 30)
             h = house.House()
-            with mock.patch("topics.choose", side_effect=topics.choose) as pick:
+            with mock.patch("src.residents.topics.choose", side_effect=topics.choose) as pick:
                 self.assertFalse(again.begin(h, NOON, "game", ALL[:2]))
             self.assertTrue(all("第0壶" in c.args[4] for c in pick.call_args_list))
             title = h.scene.title

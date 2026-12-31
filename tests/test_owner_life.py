@@ -1,7 +1,7 @@
 """日常动作和伙伴邀请只在临时小屋、假时钟下测试。"""
 from unittest.mock import patch
 
-from seat import Seat
+from src.activities.seat import Seat
 from tests.live import Live
 
 

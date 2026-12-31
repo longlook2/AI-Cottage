@@ -6,10 +6,10 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
-import quota_ui
-from quota_ui import clock, coming, percent
+from src.usage import quota_ui
+from src.usage.quota_ui import clock, coming, percent
 from tests.hut import Room, words
-from translations import CJK, LANGUAGES
+from src.i18n.translations import CJK, LANGUAGES
 
 
 class Reading(unittest.TestCase):

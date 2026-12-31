@@ -2,12 +2,12 @@
 import tkinter as tk
 from unittest import mock
 
-import art
-import owner_art
-import reply
-import seat
-from banter import NAMES
-from house import LOOK
+from src.art import art
+from src.art import owner_art
+from src.residents import reply
+from src.activities import seat
+from src.residents.banter import NAMES
+from src.residents.house import LOOK
 from tests.hut import words
 from tests.live import START, Live
 
@@ -107,7 +107,7 @@ class Sofa(Live):
             p.held = ""
 
     def test_every_real_state_has_words(self):
-        import house
+        from src.residents import house
         hut = self.live()
         s, h = hut.nook["seat"], hut.house
         look = lambda w="gemini": reply.doing(hut, w, self.clock)

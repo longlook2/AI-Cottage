@@ -1,6 +1,6 @@
 """礼物和猫咪互动只在临时小屋里验收。"""
 from tests.live import Live
-from seat import Seat
+from src.activities.seat import Seat
 
 
 class Presents(Live):
@@ -82,7 +82,7 @@ class Presents(Live):
 
     def test_selected_toy_reaches_the_canvas_then_disappears(self):
         from unittest.mock import patch
-        import gift_art
+        from src.art import gift_art
         a = self.live("busy")
         home, s, h = a.nook["resident"], a.nook["seat"], a.house
         h.still = True
@@ -112,7 +112,7 @@ class Presents(Live):
 
     def test_full_score_and_london_day(self):
         from datetime import datetime, timezone
-        from owner_friends import Friends, Kitty
+        from src.residents.owner_friends import Friends, Kitty
         f, cat = Friends({"gpt": {"score": 100}}), Kitty({})
         before = datetime(2026, 7, 2, 22, 59, tzinfo=timezone.utc).timestamp()
         self.assertTrue(f.add("gpt", "gift", before))

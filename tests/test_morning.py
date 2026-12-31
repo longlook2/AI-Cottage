@@ -3,12 +3,12 @@ import random
 from datetime import date, timedelta
 from unittest import mock
 
-import cards
-import morning
-import notes
-from plays import PLAYS
+from src.life import cards
+from src.life import morning
+from src.activities import notes
+from src.activities.plays import PLAYS
 from tests.live import Live
-from wharf import london, moment
+from src.ui.wharf import london, moment
 
 HIDDEN_TITLE = "不能露出来的标题"
 

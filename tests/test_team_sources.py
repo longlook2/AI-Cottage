@@ -8,9 +8,9 @@ from threading import Event
 import unittest
 from unittest.mock import Mock,patch
 
-import team
-import team_sources as src
-import team_bridge as bridge
+from src.team import team
+from src.team import team_sources as src
+from src.team import team_bridge as bridge
 
 
 def sample_pdf(objects):
@@ -28,7 +28,7 @@ def sample_pdf(objects):
 
 class Sources(unittest.TestCase):
     def test_local_pdf_text_and_ocr(self):
-        libs=Path(src.__file__).parent/'.hut_pdf'
+        libs=Path(src.__file__).resolve().parents[2]/'.hut_pdf'
         if not (libs/'pypdfium2').exists():self.skipTest('未安装可选 PDF 组件')
         def stream(raw,info=b''):
             return b'<< '+info+b' /Length %d >>\nstream\n'%len(raw)+raw+b'\nendstream'

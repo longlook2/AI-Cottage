@@ -1,15 +1,16 @@
 """小人动得顺不顺：走路、停步、呼吸眨眼、背景和省电。"""
 import colorsys
+from pathlib import Path
 import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-import ambient
-import art
-import hearth
-import motion
-import owner_art
-from house import Cat, House, Walker
+from src.life import ambient
+from src.art import art
+from src.core import hearth
+from src.residents import motion
+from src.art import owner_art
+from src.residents.house import Cat, House, Walker
 from tests.live import Live
 
 START = 1798300000.0
@@ -26,11 +27,11 @@ def hue(color):
 class Palette(unittest.TestCase):
     def test_rooms_cards_and_screens_match_the_clothes(self):
         """衣服换了色，房间、床、卡片、对白名字和电脑特写也得跟着换，别认错人。"""
-        import app
-        import banter
-        import intro
-        import lens
-        import pocket
+        from src.core import app
+        from src.residents import banter
+        from src.ui import intro
+        from src.art import lens
+        from src.ui import pocket
         shirts = {w: hue(k["shirt"]) for w, k in art.LOOK.items()}
         for who, look in art.LOOK.items():
             _, _, carpet, edge = look["walls"]
@@ -269,9 +270,9 @@ class Saving(Live):
     def test_rare_libraries_wait_until_needed(self):
         """平时用不到的标准库不加载，省内存。"""
         import subprocess, sys
-        code = ("import sys,os;sys.path.insert(0,os.getcwd());import app;"
-                "print(*[m for m in ('ssl','_hashlib','inspect','dataclasses','zipfile','subprocess','tempfile','shutil','urllib.request','calendar','zoneinfo','models','onboarding','intro','team_ui') if m in sys.modules])")
-        done = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c", code], capture_output=True, text=True, timeout=60, cwd=art.__file__.rpartition("art.py")[0])
+        code = ("import sys,os;sys.path.insert(0,os.getcwd());from src.core import app;"
+                "print(*[m for m in ('ssl','_hashlib','inspect','dataclasses','zipfile','subprocess','tempfile','shutil','urllib.request','calendar','zoneinfo','src.core.models','src.ui.onboarding','src.ui.intro','src.team.team_ui') if m in sys.modules])")
+        done = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c", code], capture_output=True, text=True, timeout=60, cwd=Path(art.__file__).resolve().parents[2])
         self.assertEqual((done.stdout.strip(), done.returncode), ("", 0), done.stderr[-500:])
 
     def test_still_house_keeps_the_same_picture(self):

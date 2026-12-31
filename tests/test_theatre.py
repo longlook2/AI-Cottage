@@ -4,12 +4,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
-import hearth
-import promises
-import theatre_art
-from plays import EPISODES, ORDER, PLAYS
-from social import Social
-from theatre import Show, evening, night
+from src.core import hearth
+from src.residents import promises
+from src.art import theatre_art
+from src.activities.plays import EPISODES, ORDER, PLAYS
+from src.residents.social import Social
+from src.activities.theatre import Show, evening, night
 from tests.live import Live
 
 ALL = ("claude", "gpt", "muse", "gemini")
@@ -104,7 +104,7 @@ class Nights(Live):
 
     def again(self):
         """关掉小屋再开一间，用同一份存档。"""
-        from app import App
+        from src.core.app import App
         self.hut.root.withdraw()
         hut = App(self.home)
         self.addCleanup(hut.root.destroy)
@@ -393,7 +393,7 @@ class Nights(Live):
         win.close()
 
     def test_wall_poster_opens_window(self):
-        from house import View
+        from src.residents.house import View
         hut = self.go(14, 18, mini=False, pin=False)
         view = next(v for v in hut.views if isinstance(v, View))
         self.assertEqual(view.hit(self.fake_event(123, 17, view)), "theatre")
@@ -408,7 +408,7 @@ class Nights(Live):
 
     def test_disk_full(self):
         self.go(14, 18)
-        with mock.patch("reply.save_json", side_effect=OSError):
+        with mock.patch("src.residents.reply.save_json", side_effect=OSError):
             self.play()
             self.assertTrue(self.part.store.failed)
             self.assertEqual(self.part.at["mars"], 1)

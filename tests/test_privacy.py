@@ -6,8 +6,8 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-import keep
-import team_bridge
+from src.core import keep
+from src.team import team_bridge
 
 
 class Privacy(unittest.TestCase):
@@ -21,7 +21,7 @@ class Privacy(unittest.TestCase):
             self.assertEqual(env["USERPROFILE"], "home")
             self.assertEqual(env["PATH"], "bin")
             self.assertNotIn("dummy",env.values())
-            from child_env import child_environment
+            from src.core.child_env import child_environment
             for name in ("model","pdf","approval","launcher","system","cli"):
                 extra=child_environment(name)
                 self.assertNotIn("dummy",extra.values())
@@ -29,7 +29,7 @@ class Privacy(unittest.TestCase):
             with self.assertRaises(ValueError):child_environment("unknown")
 
     def test_quiz_backup_uses_the_actual_deck_path(self):
-        import cards
+        from src.life import cards
         with tempfile.TemporaryDirectory() as temp:
             home = Path(temp)
             deck = cards.Deck(home / 'team_private' / 'books')

@@ -7,8 +7,8 @@ import unittest
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-import days
-import records
+from src.life import days
+from src.usage import records
 
 WEEK, FIVE = 604800, 18000
 BASE = records.RATE[WEEK]

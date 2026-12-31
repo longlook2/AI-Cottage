@@ -3,10 +3,10 @@ from unittest.mock import patch
 import tempfile
 import threading
 import json
-from team import Ticket
-from team_bridge import run_api,Stopped
-from muse_budget import Budget,choose,price,CAP,WARN
-from wharf import moment
+from src.team.team import Ticket
+from src.team.team_bridge import run_api,Stopped
+from src.usage.muse_budget import Budget,choose,price,CAP,WARN
+from src.ui.wharf import moment
 
 
 class Meter(TestCase):
@@ -78,7 +78,7 @@ class Meter(TestCase):
         self.assertTrue(self.b.guard())
 
     def test_truncated_plan_and_manual_resume(self):
-        import team_usage
+        from src.team import team_usage
         t=Ticket('薄荷',gemini=True,required=True,saver=True)
         with patch('http.client.HTTPSConnection') as cls:
             con=cls.return_value
@@ -114,12 +114,12 @@ class Meter(TestCase):
         self.assertEqual(self.b.reserve(t,'x')['limit'],1250)
 
     def test_midnight_and_pending(self):
-        with patch('muse_budget.time.time',return_value=moment('2026-06-30T22:59:00Z')):
+        with patch('src.usage.muse_budget.time.time',return_value=moment('2026-06-30T22:59:00Z')):
             b=self.b.reserve(Ticket('例会'),'x')
             b['sent']=True
             self.b.settle(b)
             self.assertEqual(Budget(self.home).row()['total'],b['hold'])
-        with patch('muse_budget.time.time',return_value=moment('2026-06-30T23:01:00Z')):
+        with patch('src.usage.muse_budget.time.time',return_value=moment('2026-06-30T23:01:00Z')):
             self.assertEqual(self.b.row()['total'],0)
 
     def test_corrupt_blocks(self):

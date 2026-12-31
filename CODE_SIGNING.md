@@ -4,7 +4,7 @@
 
 ## English
 
-**Status: no release is signed yet.** We plan to apply to SignPath Foundation, which decides whether to accept a project. The rules below take effect with the first signed release. Until then, follow [If Windows stops it](README.md#if-windows-stops-it).
+**Status: no release is signed yet.** We plan to apply to SignPath Foundation, which decides whether to accept a project. The rules below take effect with the first signed release. Until then, follow [If Windows stops it](docs/guide.md#if-windows-stops-it).
 
 Once the project is accepted, this statement applies:
 
@@ -20,7 +20,7 @@ Only programs compiled from this repository:
 | --- | --- |
 | `AI-Cottage-<version>-setup.exe` | [windows/Setup.cs](windows/Setup.cs) |
 | `AI Cottage.exe`, the launcher inside it | [windows/Setup.cs](windows/Setup.cs) |
-| `ApprovalWatch.exe`, the approval checker | [ApprovalWatch.cs](ApprovalWatch.cs) |
+| `ApprovalWatch.exe`, the approval checker | [ApprovalWatch.cs](windows/ApprovalWatch.cs) |
 
 Python, Tcl/Tk and other libraries come from their own projects. They keep whatever signature they arrive with and are never signed in our name. Their exact versions are pinned in [windows/runtime.sha256](windows/runtime.sha256). A ZIP file cannot carry this kind of signature, so check it against SHA256SUMS.txt.
 
@@ -56,7 +56,7 @@ If a signed file looks wrong, do not run it. Report it privately as described in
 
 ## 简体中文
 
-**现状：目前没有任何版本签过名。** 我们打算向 SignPath Foundation 申请，能不能通过由他们决定。下面的规则从第一个签名版本开始执行。在那之前，请看 [Windows 拦住了怎么办](README.zh-CN.md#windows-拦住了怎么办)。
+**现状：目前没有任何版本签过名。** 我们打算向 SignPath Foundation 申请，能不能通过由他们决定。下面的规则从第一个签名版本开始执行。在那之前，请看 [Windows 拦住了怎么办](docs/guide.zh-CN.md#windows-拦住了怎么办)。
 
 申请通过后，适用这句声明：
 
@@ -72,7 +72,7 @@ If a signed file looks wrong, do not run it. Report it privately as described in
 | --- | --- |
 | `AI-Cottage-<版本>-setup.exe` | [windows/Setup.cs](windows/Setup.cs) |
 | 安装包里的启动程序 `AI Cottage.exe` | [windows/Setup.cs](windows/Setup.cs) |
-| 审批检查程序 `ApprovalWatch.exe` | [ApprovalWatch.cs](ApprovalWatch.cs) |
+| 审批检查程序 `ApprovalWatch.exe` | [ApprovalWatch.cs](windows/ApprovalWatch.cs) |
 
 Python、Tcl/Tk 和其他库来自各自的项目，原来有没有签名都保持原样，不会用我们的名义去签。具体版本锁定在 [windows/runtime.sha256](windows/runtime.sha256)。ZIP 不能带这种签名，请用 SHA256SUMS.txt 核对。
 

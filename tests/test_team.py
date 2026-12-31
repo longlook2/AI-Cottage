@@ -9,11 +9,11 @@ import unittest
 from unittest.mock import patch,Mock
 from types import SimpleNamespace
 
-import team
-import team_check as check
-import team_ui as ui
-import team_bridge as bridge
-import team_usage as usage
+from src.team import team
+from src.team import team_check as check
+from src.team import team_ui as ui
+from src.team import team_bridge as bridge
+from src.team import team_usage as usage
 
 
 class Relay(unittest.TestCase):

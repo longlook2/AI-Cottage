@@ -2,10 +2,10 @@
 import unittest
 from unittest.mock import patch
 
-import shelf
-import team_repair
-from team_bridge import Stopped
-from team import Ticket
+from src.activities import shelf
+from src.team import team_repair
+from src.team.team_bridge import Stopped
+from src.team.team import Ticket
 
 
 def report(body, task='整理材料', draft='草稿', **kw):
@@ -92,7 +92,7 @@ class Acceptance(unittest.TestCase):
     def test_research_length_and_open_questions(self):
         t=Ticket('复习卡，Gemini 汇报控制在 300 字内，保留页码和原始链接',lead='claude',gemini=True,
                  required=True,query='example',return_ok=False,names=['课件'],sources={'claude':'[S1 第 11 页] 材料'})
-        with patch('team_bridge.send') as send:
+        with patch('src.team.team_bridge.send') as send:
             for k,v in dict(search='文献 https://example.org/a',draft='S1 第 11 页',review='卷号待核实',
                             summary='甲'*403+'\nhttps://example.org/a',record='已记录').items():
                 t.accept(k,v)

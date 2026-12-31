@@ -1,7 +1,7 @@
 """小人自己的活动：约着喝咖啡不能卡住，卡住时自动聚会和赴约都会停。"""
 import unittest
 
-from house import House
+from src.residents.house import House
 
 START = 1798300000.0
 

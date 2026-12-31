@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import app
-import pulse
+from src.core import app
+from src.life import pulse
 from tests.hut import Room
 
 BEAT = app.App.beat  # hut.py 会把它换成空的，先留一份

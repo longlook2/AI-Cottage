@@ -6,12 +6,12 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-import art
-import decor
-import hearth
-import house
-import living
-import social
+from src.art import art
+from src.life import decor
+from src.core import hearth
+from src.residents import house
+from src.life import living
+from src.residents import social
 
 START=1798300000
 

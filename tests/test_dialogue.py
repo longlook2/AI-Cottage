@@ -6,7 +6,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-import hearth
+from src.core import hearth
 
 DUO = ("claude", "gpt")
 LINES = ["外面起风了。", "那把窗关上吧。", "我顺手泡了茶。", "正好，手有点冷。", "要不要加蜂蜜？", "加一点就好。"]
@@ -51,7 +51,7 @@ class Parse(unittest.TestCase):
         self.assertFalse(hearth.gossip([("gpt", "我昨天看见一只猫。")], "看星星"))  # 聊别的不受影响
 
     def test_original_stories_pass_the_same_check(self):
-        import promises
+        from src.residents import promises
         for kind in promises.VERBS:
             for cast in (DUO, ("claude", "gpt", "muse"), ("claude", "gpt", "muse", "gemini")):
                 with self.subTest(kind=kind, people=len(cast)):

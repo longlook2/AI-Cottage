@@ -8,12 +8,12 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import social
-import wharf
-import wharf_ui
+from src.residents import social
+from src.ui import wharf
+from src.ui import wharf_ui
 from tests.hut import Room, words
-from translations import CJK, LANGUAGES
-from wharf import Agenda, moment
+from src.i18n.translations import CJK, LANGUAGES
+from src.ui.wharf import Agenda, moment
 
 
 class Schedule(unittest.TestCase):

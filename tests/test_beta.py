@@ -13,7 +13,7 @@ class Beta(Room):
         hut = self.open(language="en", mini=False)
         hut.update()
         self.assertIn("More", list(words(hut.root)))
-        from onboarding import Setup
+        from src.ui.onboarding import Setup
         dialog = Setup(hut.root, hut.home, hut.settings)
         self.assertIn("Save", list(words(dialog.win)))
         dialog.lang.set("zh")
@@ -22,7 +22,7 @@ class Beta(Room):
         dialog.win.destroy()
 
     def test_verified_import(self):
-        import models
+        from src.core import models
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "model.gguf")
             sha = hashlib.sha256(b"GGUF").hexdigest()
@@ -36,17 +36,17 @@ class Beta(Room):
                 models.copy_verified(io.BytesIO(b"GGUF"), path, 4, sha, threading.Event())
 
     def test_cancel_and_probe(self):
-        import models
+        from src.core import models
         flag = threading.Event()
         flag.set()
         with self.assertRaises(InterruptedError):
             models.copy_verified(io.BytesIO(b"data"), Path(self.home, "demo"), 4, "", flag)
-        with patch("hearth.gpu_guard", return_value=("显卡不可用", 0)):
+        with patch("src.core.hearth.gpu_guard", return_value=("显卡不可用", 0)):
             self.assertIn("GPU", models.probe(Path(self.home), "en"))
 
     def test_save_and_skip_welcome(self):
-        from onboarding import Setup, welcome
-        from records import load_save
+        from src.ui.onboarding import Setup, welcome
+        from src.usage.records import load_save
         hut = self.open(language="zh", mini=True)
         dialog = Setup(hut.root, hut.home, hut.settings, hut.build)
         dialog.switch("en")
@@ -57,15 +57,15 @@ class Beta(Room):
         self.assertEqual(saved["local_chat"], "智能")
         self.assertTrue(saved["mini"])
         self.assertFalse(saved["weather"])
-        with patch("onboarding.tk.Tk", side_effect=AssertionError):
+        with patch("src.ui.onboarding.tk.Tk", side_effect=AssertionError):
             self.assertTrue(welcome(self.home))
 
     def test_download_with_fake_response(self):
-        import hearth, models
+        from src.core import hearth, models
         root = Path(self.home, "engine")
         data = b"GGUF"
         spec = ("fake", len(data), hashlib.sha256(data).hexdigest(), "revision")
-        with patch.dict(models.SPECS, {"4B": spec}), patch("models.urllib.request.urlopen", return_value=io.BytesIO(data)) as request:
+        with patch.dict(models.SPECS, {"4B": spec}), patch("src.core.models.urllib.request.urlopen", return_value=io.BytesIO(data)) as request:
             models.install(root, "4B", None, threading.Event(), lambda pct: None)
             self.assertIn("/revision/", request.call_args.args[0])
             self.assertFalse(hearth.available(root))

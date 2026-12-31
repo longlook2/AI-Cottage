@@ -4,14 +4,14 @@ from pathlib import Path
 import tkinter as tk
 from unittest.mock import patch
 
-import app
-import cottage
-import wharf
-import records
-import muse_budget
-from team_ui import Desk
+from src.core import app
+from src.core import cottage
+from src.ui import wharf
+from src.usage import records
+from src.usage import muse_budget
+from src.team.team_ui import Desk
 from tests.hut import Room
-from translations import CJK, LANGUAGES, pack
+from src.i18n.translations import CJK, LANGUAGES, pack
 
 
 class PublicBuild(Room):
@@ -23,7 +23,7 @@ class PublicBuild(Room):
 
     def test_welcome_asks_once(self):
         """第一次打开时三项都没勾。从旧版升上来的也要问，问过就不再问。"""
-        import onboarding
+        from src.ui import onboarding
         for old in ({}, {"setup_complete": True, "weather": True, "language": "en", "mini": True}):
             Path(self.home, "settings.json").write_text(json.dumps(old), encoding="utf-8")
             seen = []
@@ -39,16 +39,16 @@ class PublicBuild(Room):
         saved = records.load_save(Path(self.home, "settings.json"))
         self.assertTrue(saved["mini"])
         self.assertEqual([saved[k] for k in ("weather", "monitor", "approval", "city", "monthly_gbp")], [False, False, False, "伦敦", 3])
-        with patch("onboarding.tk.Tk", side_effect=AssertionError):
+        with patch("src.ui.onboarding.tk.Tk", side_effect=AssertionError):
             self.assertTrue(onboarding.welcome(self.home))
 
     def test_setup_in_every_language(self):
         """城市名换着语言显示，存进去的还是同一个。改了什么都马上生效，不用重开，也不弹窗。"""
-        import onboarding
+        from src.ui import onboarding
         hut = self.open(monitor=False)
         for code in onboarding.LANGUAGES:
             dialog = onboarding.Setup(hut.root, hut.home, dict(hut.settings, language=code), lambda: None)
-            dialog.city_box.current(list(__import__("cottage").CITIES).index("上海"))
+            dialog.city_box.current(list(__import__("src.core.cottage", fromlist=["CITIES"]).CITIES).index("上海"))
             dialog.city_box.event_generate("<<ComboboxSelected>>")
             dialog.cap_box.current(6)
             dialog.cap_box.event_generate("<<ComboboxSelected>>")

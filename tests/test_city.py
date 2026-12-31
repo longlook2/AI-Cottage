@@ -6,17 +6,17 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import app
-import cottage
-import days
-import hearth
-import house
-import river
-import skyline
-import topics
-import wharf
+from src.core import app
+from src.core import cottage
+from src.life import days
+from src.core import hearth
+from src.residents import house
+from src.art import river
+from src.art import skyline
+from src.residents import topics
+from src.ui import wharf
 from tests.hut import Room, words
-from translations import LANGUAGES, pack, tr
+from src.i18n.translations import LANGUAGES, pack, tr
 
 
 def utc(*when):
@@ -124,7 +124,7 @@ class Moving(Room):
         self.addCleanup(wharf.set_city, wharf.CITY)
 
     def test_city_changes_at_once(self):
-        import onboarding
+        from src.ui import onboarding
         hut = self.open(monitor=False)
         hut.update()
         view = hut.views[0]
@@ -148,11 +148,11 @@ class Moving(Room):
         self.assertIn("TOKYO", " ".join(words(hut.root)))
 
     def test_new_cottage_wakes_up_soon(self):
-        from social import Social
+        from src.residents.social import Social
         self.assertLess(Social(self.home, 0).delay, 6)
 
     def test_new_user_gets_a_guess_and_old_one_keeps_theirs(self):
-        import onboarding
+        from src.ui import onboarding
         hut = self.open(monitor=False)
         with patch.object(cottage, "guess_city", return_value="柏林"):
             for old, city in (({}, "柏林"), ({"city": "伦敦"}, "伦敦"), ({"city": "金丝雀码头"}, "伦敦")):

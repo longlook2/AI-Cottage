@@ -9,15 +9,15 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import cottage
-import intro
-import moments
-import onboarding
-import records
-import theatre
-import wharf
+from src.core import cottage
+from src.ui import intro
+from src.life import moments
+from src.ui import onboarding
+from src.usage import records
+from src.activities import theatre
+from src.ui import wharf
 from tests.hut import Room, words
-from translations import CJK, LANGUAGES, pack, phrase
+from src.i18n.translations import CJK, LANGUAGES, pack, phrase
 
 
 class Language(unittest.TestCase):
@@ -196,7 +196,7 @@ class Intro(Window):
 
     def test_source_copy_builds_the_checker(self):
         """源码版没有审批检查程序：点「一键生成」就能勾。生成不了，说清楚用哪个版本。"""
-        import build_helper
+        from src.core import build_helper
         for works in (True, False):
             with patch.object(cottage, "ROOT", Path(self.home)), patch.object(build_helper, "build", return_value=works) as build:
                 dialog = self.fresh({"language": "zh"})
@@ -220,9 +220,9 @@ class Intro(Window):
             yield c
             yield from self.every(c)
 
-    @unittest.skipUnless(__import__("build_helper").tools(), "没有 .NET Framework 编译器")
+    @unittest.skipUnless(__import__("src.core.build_helper", fromlist=["tools"]).tools(), "没有 .NET Framework 编译器")
     def test_build_helper(self):
-        import build_helper
+        from src.core import build_helper
         self.assertTrue(build_helper.build(self.home))
         self.assertGreater(Path(self.home, "ApprovalWatch.exe").stat().st_size, 5000)
         with patch.object(build_helper.subprocess, "run", side_effect=OSError):
@@ -251,7 +251,7 @@ class Intro(Window):
         make = intro.Pages.__init__
         with patch.object(intro.Pages, "__init__", lambda s, *a: (seen.append(s), make(s, *a))[1]), patch.object(tk.Tk, "wait_window", look):
             self.assertTrue(onboarding.welcome(self.home))
-        import app
+        from src.core import app
         hut = app.App(self.home)
         self.addCleanup(hut.root.destroy)
         hut.update()
@@ -271,7 +271,7 @@ class Intro(Window):
 
     def test_a_model_already_in_place_is_used(self):
         """模型已经放好的，第一次进屋就开着。没有模型、只有空文件夹、主人自己关过的，都保持关闭。"""
-        import hearth
+        from src.core import hearth
         engine = Path(self.home, "engine")
         for ready, old, want in ((None, {}, "关闭"), ([], {}, "关闭"), (["4B"], {}, "智能"), (["4B"], {"local_chat": "关闭"}, "关闭")):
             if ready is not None:
@@ -361,7 +361,7 @@ class Intro(Window):
         pairs = [p for table in (intro.HOME, intro.CARDS, intro.PLAY, intro.WORK, intro.PEOPLE.values()) for row in table for p in row]
         self.assertGreater(len(pairs), 40)
         for name in ("intro.py", "onboarding.py"):
-            source = Path(cottage.ROOT, name).read_text(encoding="utf-8")
+            source = Path(cottage.ROOT, "src/ui", name).read_text(encoding="utf-8")
             pairs += re.findall(r'\btr\(\s*"([^"]*[\u4e00-\u9fff][^"]*)",\s*"([^"]+)"', source)
         for code in LANGUAGES:
             if code not in ("zh", "en"):
@@ -403,7 +403,7 @@ class Settings(Window):
 
     def test_choices_work_at_once(self):
         """用量读取和审批提醒改完就生效，不用重开，也不弹窗。"""
-        import app
+        from src.core import app
         hut = self.open(monitor=False)
         self.assertEqual((hut.monitor, hut.muse), (False, None))
         settings = lambda: next(w for w in hut.root.winfo_children() if "Setup" in getattr(w, "title", str)())

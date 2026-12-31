@@ -10,12 +10,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-import app
-import dock
-import gemini_act as act
-import gemini_quota as quota
+from src.core import app
+from src.ui import dock
+from src.usage import gemini_act as act
+from src.usage import gemini_quota as quota
 from tests.hut import Room, words
-from translations import CJK, LANGUAGES, tr
+from src.i18n.translations import CJK, LANGUAGES, tr
 
 SECRET = "不能留下的话"
 

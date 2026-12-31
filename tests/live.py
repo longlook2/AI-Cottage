@@ -6,7 +6,7 @@ from time import monotonic
 from types import SimpleNamespace
 from unittest import mock
 
-import hearth
+from src.core import hearth
 from tests.hut import Room
 
 START = 1_798_300_000  # 伦敦 2026 年 12 月的一个下午

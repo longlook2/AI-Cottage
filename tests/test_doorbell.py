@@ -5,10 +5,10 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-import doorbell
-import pocket
-from doorbell import pick
-from person_card import Card
+from src.ui import doorbell
+from src.ui import pocket
+from src.ui.doorbell import pick
+from src.ui.person_card import Card
 from tests.hut import Room, words
 
 LAUNCH = doorbell.launch  # 测试时会换成假的，先留住真的

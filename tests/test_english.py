@@ -7,20 +7,20 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
-import dock
-import living
-import pocket
-import records
-import team
-import team_check
-import team_ui
-import theatre
-import translations
-from house import LEISURE
-from promises import VERBS, label
-from social import Scene
+from src.ui import dock
+from src.life import living
+from src.ui import pocket
+from src.usage import records
+from src.team import team
+from src.team import team_check
+from src.team import team_ui
+from src.activities import theatre
+from src.i18n import translations
+from src.residents.house import LEISURE
+from src.residents.promises import VERBS, label
+from src.residents.social import Scene
 from tests.hut import Room, words
-from translations import CJK, english, tr
+from src.i18n.translations import CJK, english, tr
 
 NOW = time.time()
 

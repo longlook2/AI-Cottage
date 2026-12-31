@@ -2,10 +2,10 @@
 from pathlib import Path
 from unittest import mock
 
-import notes
-import reply
-from banter import NAMES
-from house import STATIONS
+from src.activities import notes
+from src.residents import reply
+from src.residents.banter import NAMES
+from src.residents.house import STATIONS
 from tests.live import START, Live
 
 

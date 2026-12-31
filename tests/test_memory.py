@@ -6,12 +6,12 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-import cards
-import hearth
-import promises
-import reply
-from records import load_json, save_json
-from wharf import london
+from src.life import cards
+from src.core import hearth
+from src.residents import promises
+from src.residents import reply
+from src.usage.records import load_json, save_json
+from src.ui.wharf import london
 
 TALK = ["晚风真舒服。", "我带了热茶来。", "河上有条小船。", "灯影晃得好看。", "这里能坐很久。", "那就再待会儿。"]
 

@@ -6,10 +6,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import cottage
-import keep
-import wharf
-from wharf import Agenda
+from src.core import cottage
+from src.core import keep
+from src.ui import wharf
+from src.ui.wharf import Agenda
 
 
 class PublicSetup(unittest.TestCase):

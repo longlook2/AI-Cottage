@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.5.4-beta
+
+- Grouped the Python modules into nine packages under src. Source, installed and portable builds share the same imports. Save locations and formats are unchanged.
+- Kept all six GIFs in the English and Chinese READMEs and moved detailed instructions into the [English](docs/guide.md) and [Chinese](docs/guide.zh-CN.md) guides.
+- Added checks for dynamic modules and legacy files left by a portable upgrade.
+
 ## v0.5.3-beta
 
 - The first visit no longer freezes. Opening Team or another window soon after the introduction could stop the cottage for more than 40 seconds, because the introduction's pictures were cleared in a background thread.

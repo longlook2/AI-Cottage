@@ -7,23 +7,23 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
-import cards
-import crafts
-import crafts_art
-import living
-import morning
-import quiz_ui
-import translations
-import weekly
-import windows_en
-import decor
-from moments import TALES
-from plays import ORDER, PLAYS
+from src.life import cards
+from src.activities import crafts
+from src.art import crafts_art
+from src.life import living
+from src.life import morning
+from src.activities import quiz_ui
+from src.i18n import translations
+from src.activities import weekly
+from src.i18n import windows_en
+from src.life import decor
+from src.life.moments import TALES
+from src.activities.plays import ORDER, PLAYS
 from tests.hut import words
 from tests.live import START, Live
 from tests.test_study import NOTES, QUIZ, done, order
-from translations import CJK, EN, english, pack, tr
-from wharf import moment
+from src.i18n.translations import CJK, EN, english, pack, tr
+from src.ui.wharf import moment
 
 RARE = lambda name: (f"{name}   ·   {pack(c).words['稀有']}" for c in translations.LANGUAGES if c != "zh")
 STORY = {s for t in TALES.values() for s in (t.name, t.intro, t.hint, *t.left, *t.right, "   ·   ".join(t.left[:2]), "   ·   ".join(t.right[:2]), *RARE(t.name))}

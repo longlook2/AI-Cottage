@@ -5,10 +5,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import app
-import hearth
-import life
-import records
+from src.core import app
+from src.core import hearth
+from src.residents import life
+from src.usage import records
 from tests.live import START, Live
 
 

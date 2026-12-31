@@ -8,11 +8,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-import app
-import doorbell
-import gemini_act
-import gemini_quota
-import muse
+from src.core import app
+from src.ui import doorbell
+from src.usage import gemini_act
+from src.usage import gemini_quota
+from src.team import muse
 
 IDLE = lambda self, once=False: None
 

@@ -6,7 +6,7 @@ import tkinter.font as tkfont
 from types import SimpleNamespace
 from unittest import mock
 
-import nook_ui
+from src.ui import nook_ui
 from tests.hut import Room, words
 from tests.test_nook import Fake
 
@@ -127,7 +127,7 @@ class Hidden(Room):
 
 class Fits(Room):
     def test_one_line_summary_of_an_order_is_not_cut(self):
-        import team
+        from src.team import team
         hut = self.open(mini=True)
         hut.open_team()
         d = hut.team

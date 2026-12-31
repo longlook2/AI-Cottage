@@ -9,8 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.dont_write_bytecode = True
-from art import Pixels, cat, person  # noqa: E402
-from river import ferry, harbour, train  # noqa: E402
+from src.art.art import Pixels, cat, person  # noqa: E402
+from src.art.river import ferry, harbour, train  # noqa: E402
 
 ZOOM = 4
 FONT = '"Segoe UI","Microsoft YaHei UI",sans-serif'

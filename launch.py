@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 import subprocess
-from child_env import child_environment
+from src.core.child_env import child_environment
 import sys
 
 
@@ -13,7 +13,7 @@ def main():
     args = parser.parse_args()
     if sys.platform != "win32" or sys.version_info[:2] != (3, 14):
         parser.error("AI Cottage requires Windows and Python 3.14")
-    import app
+    from src.core import app
     import tkinter
     exe = Path(sys.executable).with_name("pythonw.exe")
     entry = Path(__file__).with_name("open.pyw").resolve()

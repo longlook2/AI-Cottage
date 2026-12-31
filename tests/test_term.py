@@ -4,11 +4,11 @@ from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
-import art
-import days
+from src.art import art
+from src.life import days
 from tests.hut import words
 from tests.live import START, Live
-from wharf import london, moment
+from src.ui.wharf import london, moment
 
 DAY = 86400
 
@@ -84,7 +84,7 @@ class Term(Live):
             Path(self.home, "term.json").write_text(bad, encoding="utf-8")
             self.assertEqual(self.season("2027-01-12T12:00", ITEMS, "2026-12-25"), "开课周")
         Path(self.home, "term.json").unlink()
-        with mock.patch("days.save_json", side_effect=OSError):
+        with mock.patch("src.life.days.save_json", side_effect=OSError):
             self.assertEqual(self.season("2027-01-12T12:00", ITEMS, "2026-12-25"), "开课周")
 
     def test_room_looks_different_and_keeps_festive_things(self):

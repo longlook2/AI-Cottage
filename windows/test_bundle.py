@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts import check_release
 from windows import build
-from child_env import child_environment
+from src.core.child_env import child_environment
 from tests.__main__ import SLOW
 
 RESOURCE = """
@@ -36,8 +36,8 @@ with open(os.environ['COTTAGE_TEST_REPORT'],'w',encoding='utf-8',buffering=1) as
     sys.path.insert(0,os.getcwd())
     sys.path.append(str(d/'qa'))
     assert sys.flags.isolated and all(Path(p).resolve().is_relative_to(d) for p in sys.path)
-    import app
-    assert Path(app.__file__).resolve(strict=True).parent==d/'app'
+    from src.core import app
+    assert Path(app.__file__).resolve(strict=True).parent==d/'app/src/core'
     assert app.cottage.VERSION==os.environ['COTTAGE_VERSION'] and not app.cottage.PROFILE.resolve().is_relative_to(d/'app')
     tests=unittest.defaultTestLoader.loadTestsFromNames(os.environ['COTTAGE_TEST_NAMES'].split())
     result=unittest.TextTestRunner(stream=report).run(tests)
@@ -127,11 +127,14 @@ def smoke_portable(folder, archive, env):
     settings.write_bytes(sentinel)
     with zipfile.ZipFile(archive) as z:
         z.extractall(home)
+    # A portable upgrade can leave the previous flat modules on disk.
+    (home/"app.py").write_text("raise RuntimeError('stale module')", encoding="utf-8")
     code = """
 import os, sys
 from pathlib import Path
 sys.path.insert(0,os.getcwd())
-import app, art, lens
+from src.core import app
+from src.art import art, lens
 # A Windows runner can spell the same directory with its 8.3 alias.
 assert app.cottage.ROOT == app.cottage.PROFILE == Path.cwd().resolve(strict=True)
 assert app.cottage.VERSION == os.environ['COTTAGE_VERSION']
@@ -183,8 +186,8 @@ def main():
                 if ":" in path or "\\" in path or ".." in path.split("/") or not (
                         path.startswith(("app/", "runtime/")) or path=="AI Cottage.exe"):
                     raise ValueError("Unexpected installer entry")
-                if path.startswith("app/__pycache__/"):
-                    name, blob = path[16:].removesuffix(".cpython-314.pyc")+".py", z.read(path)
+                if path.endswith(".pyc") and path.startswith("app/"):
+                    name, blob = importlib.util.source_from_cache(path[4:]).replace(chr(92), "/"), z.read(path)
                     if blob[8:16]!=importlib.util.source_hash(files[name]) or marshal.loads(blob[16:])!=compile(files[name],name,"exec",dont_inherit=True):
                         raise ValueError("Compiled file does not match its source: "+path)
                 elif path.startswith("app/") and path!="app/ApprovalWatch.exe":

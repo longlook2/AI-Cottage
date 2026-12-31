@@ -8,12 +8,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-import moment_art
-from album import EACH
-from house import LEISURE, sky
-from moments import TALES, Moments
+from src.art import moment_art
+from src.life.album import EACH
+from src.residents.house import LEISURE, sky
+from src.life.moments import TALES, Moments
 from tests.live import Live
-from wharf import london
+from src.ui.wharf import london
 
 OLD = ("wool", "plane", "cup", "train", "duck", "bloom", "ticket", "parcel", "fox", "rain", "star", "whale")
 WEATHER = ("clear", "cloud", "rain", "storm", "snow", "fog", "unknown")

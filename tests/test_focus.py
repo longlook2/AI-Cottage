@@ -3,9 +3,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
-import focus
-import reply
-from house import READING
+from src.activities import focus
+from src.residents import reply
+from src.residents.house import READING
 from tests.live import START, Live
 
 

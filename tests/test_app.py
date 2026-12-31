@@ -8,20 +8,20 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-import app
-import dock
-import hearth
-import pocket
-import promises
+from src.core import app
+from src.ui import dock
+from src.core import hearth
+from src.ui import pocket
+from src.residents import promises
 from tests.hut import Room, words
-from translations import LANGUAGES
+from src.i18n.translations import LANGUAGES
 
-ROOT = Path(app.__file__).parent
+ROOT = Path(app.__file__).resolve().parents[2]
 
 
 class Source(unittest.TestCase):
     def test_every_file_compiles(self):
-        for p in [*ROOT.glob("*.py"), *ROOT.glob("*.pyw")]:
+        for p in [*(ROOT/"src").rglob("*.py"), *ROOT.glob("*.py"), *ROOT.glob("*.pyw")]:
             with self.subTest(p.name):
                 compile(p.read_text(encoding="utf-8-sig"), p.name, "exec")
 
@@ -65,7 +65,7 @@ class Hut(Room):
             self.assertEqual(frames(), {(w, 0) for w in hut.house.people}, name)
 
     def test_workbench_hover_and_cancel(self):
-        import lens
+        from src.art import lens
         hut = self.open(mini=False)
         hut.update()
         h, view = hut.house, hut.views[0]
@@ -106,7 +106,8 @@ class Hut(Room):
             self.assertIsNone(glass.timer)
 
     def test_workbench_animation_and_static_frames(self):
-        import lens, art, house
+        from src.art import lens, art
+        from src.residents import house
         for who in art.LOOK:
             for kind in set(house.SCREENS.values()) | set(house.TEAM_SCREENS.values()) | {"done","idle","cat","off"}:
                 with self.subTest(who=who, kind=kind):
@@ -131,7 +132,8 @@ class Hut(Room):
             self.assertFalse(view.cv.find_withtag("lens"))
 
     def test_mixed_scale_cache(self):
-        import art, house
+        from src.art import art
+        from src.residents import house
         hut = self.open(mini=True)
         cache = house.Sheet()
         make = lambda: art.badge("muse", "idle")
@@ -145,7 +147,7 @@ class Hut(Room):
         self.assertEqual(cache.bytes, sum(map(len, cache.drawn.values())))
 
     def test_identity_badges(self):
-        import art
+        from src.art import art
         hut = self.open(mini=False)
         hut.update()
         h = hut.house
@@ -212,7 +214,9 @@ class Hut(Room):
         self.assertEqual(kind("gpt"), "idle")
 
     def test_monitor_art_and_steps(self):
-        import art, house, team
+        from src.art import art
+        from src.residents import house
+        from src.team import team
         self.assertFalse(set(team.STEPS) - set(house.TEAM_SCREENS))
         self.assertTrue(art.DISPLAYS["claude"] == art.DISPLAYS["gpt"] == art.DISPLAYS["gemini"])
         for who, size in art.DISPLAYS.items():
@@ -234,7 +238,7 @@ class Hut(Room):
             v.draw(time.time())
 
     def test_studio_edits_persist_only_on_save(self):
-        import decor
+        from src.life import decor
         hut = self.open(mini=True)
         hut.update()
         hut.open_studio()
@@ -270,8 +274,8 @@ class Hut(Room):
         self.assertEqual(hut.house.layout[1], 'tank')
 
     def test_team_window_does_not_start_on_open_and_remembers_handoff(self):
-        import team_bridge
-        import team_ui
+        from src.team import team_bridge
+        from src.team import team_ui
         hut = self.open(mini=True)
         hut.update()
         self.assertIsNone(hut.team)
@@ -315,7 +319,7 @@ class Hut(Room):
             self.assertFalse(Path(self.home,"error.log").exists())
 
     def test_reference_desk_is_local_and_resets_on_close(self):
-        import team_bridge
+        from src.team import team_bridge
         hut=self.open(mini=True)
         hut.update()
         with mock.patch.object(team_bridge,'send') as send:
@@ -340,8 +344,8 @@ class Hut(Room):
             send.assert_not_called()
 
     def test_four_member_flow_and_receipt_in_team_window(self):
-        import team_bridge
-        import team_ui
+        from src.team import team_bridge
+        from src.team import team_ui
         hut=self.open(mini=True)
         hut.update()
         hut.zero=False
@@ -587,7 +591,7 @@ class Hut(Room):
 
     def test_gemini_is_equal_to_claude_and_codex(self):
         """三间书房一样宽，小窗里的卡片和镜头一样大，互不压住。"""
-        import art
+        from src.art import art
         wide = {who: art.ROOMS[art.LOOK[who]["room"]]["w"] for who in art.LOOK}
         self.assertTrue(wide["claude"] == wide["gpt"] == wide["gemini"])
         for sizes in (pocket.CARDS, pocket.CAMERAS):
@@ -825,13 +829,13 @@ class Hut(Room):
 
     def test_runs_out_tomorrow_reads_naturally(self):
         now = time.mktime((2026, 11, 17, 12, 0, 0, 0, 0, -1))
-        with mock.patch("app.brief", lambda at, hour=True: "明天"):
+        with mock.patch("src.core.app.brief", lambda at, hour=True: "明天"):
             line = app.pace(dict(reset=now + 3 * 86400, used=80, span=7 * 86400), now)
         self.assertEqual(line, "约明天用完")
         hut = self.open()
         hut.settings["language"] = "en"
         self.assertEqual(app.tr(hut, line), "Out ~tmrw")
-        with mock.patch("app.brief", lambda at, hour=True: "11/19"):
+        with mock.patch("src.core.app.brief", lambda at, hour=True: "11/19"):
             self.assertEqual(app.pace(dict(reset=now + 3 * 86400, used=80, span=7 * 86400), now), "约 11/19 用完")
 
     def test_quota_line_fits_the_card(self):

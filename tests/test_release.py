@@ -31,7 +31,7 @@ class WindowsPackages(unittest.TestCase):
     setUpClass = classmethod(lambda cls: ReleaseGuard.setUpClass())
 
     def test_windows_package_has_current_version(self):
-        import cottage
+        from src.core import cottage
         from windows import build
         self.assertEqual(build.NAME, "AI-Cottage-v"+cottage.VERSION)
         compiler_source = (build.ROOT/"windows"/"Setup.cs").read_text(encoding="utf-8")
@@ -40,11 +40,11 @@ class WindowsPackages(unittest.TestCase):
 
     def test_programs_carry_our_name_and_version(self):
         """签名要求每个自己编译的程序都写明产品名和同一个版本号。"""
-        import build_helper
-        import cottage
+        from src.core import build_helper
+        from src.core import cottage
         import tempfile
         from windows import build, test_bundle as qa
-        for path in (build.ROOT/"windows/Setup.cs", cottage.ROOT/"ApprovalWatch.cs"):
+        for path in (build.ROOT/"windows/Setup.cs", cottage.ROOT/"windows/ApprovalWatch.cs"):
             code = path.read_text(encoding="utf-8")
             for line in ('AssemblyProduct("AI Cottage")', 'AssemblyCompany("AI Cottage Contributors")',
                          'AssemblyVersion("'+cottage.VERSION.split("-")[0]+'.0")'):
@@ -59,15 +59,43 @@ class WindowsPackages(unittest.TestCase):
     def test_packages_include_every_module_they_import(self):
         """源码里能用、装好后却少一个文件，那个按钮就点了没反应。"""
         import ast
-        import cottage
+        from src.core import cottage
         from windows import build
-        ours = {n for n in ReleaseGuard.tool.FIXED if "/" not in n and n.endswith((".py", ".pyw"))}
-        shipped = {n for n in ours if build.shipped(n)}
+        shipped = {n for n in ReleaseGuard.tool.FIXED if build.shipped(n)}
+        self.assertIn("open.pyw", shipped)
+        self.assertIn("src/core/app.py", shipped)
+        self.assertFalse(build.shipped("tests/test_app.py"))
         for name in sorted(shipped):
             for node in ast.walk(ast.parse((cottage.ROOT/name).read_text(encoding="utf-8"))):
-                names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""] if isinstance(node, ast.ImportFrom) else []
-                self.assertLessEqual({n+".py" for n in names} & ours, shipped, name)
-        self.assertIn("ApprovalWatch.cs", build.DOCS)  # build_helper 要用它生成检查程序
+                if isinstance(node, ast.ImportFrom) and node.module:
+                    modules = [node.module + "." + a.name for a in node.names]
+                elif isinstance(node, ast.Import):
+                    modules = [a.name for a in node.names]
+                else:
+                    continue
+                for module in modules:
+                    if module.startswith("src."):
+                        path = module.replace(".", "/")
+                        self.assertTrue(path+".py" in shipped or path.rpartition("/")[0]+".py" in shipped,
+                                        f"{name} imports missing {module}")
+        self.assertIn("windows/ApprovalWatch.cs", build.DOCS)  # build_helper 要用它生成检查程序
+
+    def test_feature_packages_and_dynamic_modules_ship(self):
+        import importlib
+        from windows import build
+        from src.core import nook
+        from src.i18n.translations import LANGUAGES
+        paths = {p for p in ReleaseGuard.tool.FIXED if build.shipped(p)}
+        for group in ("core", "ui", "residents", "team", "life", "activities", "usage", "i18n", "art"):
+            self.assertIn(f"src/{group}/__init__.py", paths)
+            self.assertFalse(ReleaseGuard.tool.allowed(f"src/{group}/private.py"))
+        for module, cls in nook.PARTS:
+            self.assertTrue(hasattr(importlib.import_module(module), cls))
+        for lang in LANGUAGES:
+            if lang != "zh":
+                self.assertIn(f"src/i18n/tale_{lang}.py", paths)
+            if lang not in ("zh", "en"):
+                self.assertIn(f"src/i18n/lang_{lang}.py", paths)
 
     def test_ci_checks_the_folder_it_built(self):
         workflow = Path(__file__).resolve().parents[1]/".github/workflows/test.yml"

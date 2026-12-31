@@ -5,9 +5,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch, Mock
 
-import dock
-import doorbell
-from banter import NAMES
+from src.ui import dock
+from src.ui import doorbell
+from src.residents.banter import NAMES
 from tests.hut import Room, words
 
 
@@ -161,7 +161,7 @@ class Interface(Room):
 
     def test_everything_found_is_translated(self):
         """每种语言里，入口、分类和小窗顶栏都不冒中文，也放得下。"""
-        from translations import CJK, LANGUAGES
+        from src.i18n.translations import CJK, LANGUAGES
         for code in LANGUAGES:
             self.doCleanups()
             self.setUp()
@@ -183,7 +183,7 @@ class Interface(Room):
                 self.assertFalse(CJK.search(a.ui_word("额度和用量在下面这排卡片上")), code)
 
     def test_quick_and_owner_in_english(self):
-        from translations import CJK
+        from src.i18n.translations import CJK
         a = self.open(mini=False, language="en", setup_complete=True)
         a.update()
         a.quick_open()

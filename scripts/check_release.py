@@ -8,13 +8,6 @@ import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXED = set("""
-.gitignore .gitattributes .github/workflows/test.yml .github/ISSUE_TEMPLATE/bug_report.md ApprovalWatch.cs icon.ico
-Start.cmd Configure.cmd requirements-pdf.txt LICENSE README.md README.zh-CN.md 说明.md 更新小屋日程.md
-SECURITY.md CODE_SIGNING.md CONTRIBUTING.md CHANGELOG.md PRIVACY.md examples/agenda.example.json
-build_helper.py scripts/check_release.py scripts/make_banner.py docs/release-v0.3.6-beta.md docs/release-v0.4.0-beta.md docs/release-v0.4.1-beta.md
-docs/index.html windows/Setup.cs windows/build.py windows/README.md
-""".split())
 # Only include exact, visually reviewed captures from a temporary profile. The banners come from make_banner.py.
 CAPTURES = {
     "docs/media/team.gif": "ccbf74d10b6f2a9f71e8d79a7775996c432a27af350faa4ae35c31229490060e",
@@ -44,34 +37,66 @@ CAPTURES = {
     "docs/media/movie-en.gif": "12a9cbf24fd087851ac8182cb15d77bd9280279e12402326e3eb2878b57635dc",
     "docs/media/studio-en.png": "b285047b83ccab08280c4913685bf8dd352f12b58591927b0f0c16e062358a44",
 }
-FIXED.update(CAPTURES)
-# A new file requires review in both .gitignore and this list.
-FIXED.update("""
-windows/runtime.sha256 windows/test_bundle.py desktop_usage.py tests/test_desktop_usage.py
-story.py abroad.py audit_words.py tale_en.py tale_ja.py tale_ko.py tale_es.py tale_fr.py tale_de.py tests/test_story.py
-gemini_act.py gemini_quota.py gemini_ui.py tests/test_gemini.py tests/test_opening.py
-home_words.py shortcuts.py tests/test_quick.py docs/release-v0.5.0-beta.md docs/release-v0.5.1-beta.md docs/release-v0.5.2-beta.md docs/release-v0.5.3-beta.md
-doorbell.py gift_art.py owner_friends.py owner_life.py person_card.py resident.py resident_ui.py room_art.py tests/test_doorbell.py tests/test_myroom.py tests/test_owner_life.py tests/test_presents.py tests/test_resident.py
-album.py ambient.py app.py approval.py art.py banter.py cards.py chat_ui.py child_env.py codex_state.py
-cottage.py crafts.py crafts_art.py crafts_ui.py days.py decor.py dock.py echoes.py focus.py
-focus_ui.py guide.py guide_ui.py hearth.py house.py keep.py keep_ui.py launch.py lens.py life.py living.py
-lang_de.py lang_es.py lang_fr.py lang_ja.py lang_ko.py intro.py models.py onboarding.py quota_ui.py translations.py
-tests/test_beta.py tests/test_city.py tests/test_english.py tests/test_english_windows.py tests/test_french_windows.py tests/test_german_windows.py tests/test_korean_windows.py tests/test_spanish_windows.py tests/test_japanese_windows.py tests/test_languages.py tests/test_intro.py tests/test_public_setup.py tests/test_quota_ui.py tests/test_tour.py
-moment_art.py moments.py morning.py motion.py muse.py muse_budget.py nook.py nook_ui.py notes.py notes_ui.py
-open.pyw owner_art.py plays.py pocket.py promises.py pulse.py quiz.py quiz_ui.py records.py
-reply.py river.py seat.py seat_ui.py shelf.py shelf_ui.py skyline.py social.py social_art.py studio.py
-team.py team_audit.py team_bridge.py team_check.py team_pdf.py team_repair.py team_sources.py
-team_ui.py team_usage.py tests/__init__.py tests/__main__.py tests/hut.py tests/live.py
-tests/test_app.py tests/test_crafts.py tests/test_days.py tests/test_dialogue.py
-tests/test_dislikes.py tests/test_echoes.py tests/test_focus.py tests/test_guide.py
-tests/test_house.py tests/test_keep.py tests/test_living.py tests/test_memory.py
-tests/test_moments.py tests/test_morning.py tests/test_motion.py tests/test_muse_budget.py tests/test_nook.py
-tests/test_notes.py tests/test_owner_view.py tests/test_privacy.py tests/test_public.py
-tests/test_pulse.py tests/test_quota.py tests/test_release.py tests/test_reply.py
-tests/test_seat.py tests/test_study.py tests/test_team.py tests/test_team_audit.py
-tests/test_team_sources.py tests/test_term.py tests/test_theatre.py tests/test_topics.py
-tests/test_weekly.py tests/test_wharf.py theatre.py theatre_art.py theatre_ui.py topics.py tour.py
-weekly.py weekly_ui.py wharf.py wharf_ui.py windows_en.py
+# Exact paths only. Review each addition here and in .gitignore.
+FIXED = set(CAPTURES) | set("""
+.gitattributes .gitignore CHANGELOG.md CODE_SIGNING.md CONTRIBUTING.md Configure.cmd LICENSE PRIVACY.md
+README.md README.zh-CN.md SECURITY.md Start.cmd launch.py open.pyw requirements-pdf.txt
+.github/ISSUE_TEMPLATE/bug_report.md
+.github/workflows/test.yml
+docs/guide.md docs/guide.zh-CN.md docs/index.html docs/release-v0.3.6-beta.md docs/release-v0.4.0-beta.md
+docs/release-v0.4.1-beta.md docs/release-v0.5.0-beta.md docs/release-v0.5.1-beta.md
+docs/release-v0.5.2-beta.md docs/release-v0.5.3-beta.md docs/release-v0.5.4-beta.md docs/更新小屋日程.md
+docs/说明.md
+examples/agenda.example.json
+scripts/check_release.py scripts/make_banner.py
+src/__init__.py
+src/activities/__init__.py src/activities/crafts.py src/activities/crafts_ui.py src/activities/focus.py
+src/activities/focus_ui.py src/activities/notes.py src/activities/notes_ui.py src/activities/plays.py
+src/activities/quiz.py src/activities/quiz_ui.py src/activities/seat.py src/activities/seat_ui.py
+src/activities/shelf.py src/activities/shelf_ui.py src/activities/theatre.py src/activities/theatre_ui.py
+src/activities/weekly.py src/activities/weekly_ui.py
+src/art/__init__.py src/art/art.py src/art/crafts_art.py src/art/gift_art.py src/art/lens.py
+src/art/moment_art.py src/art/owner_art.py src/art/river.py src/art/room_art.py src/art/skyline.py
+src/art/social_art.py src/art/theatre_art.py
+src/core/__init__.py src/core/app.py src/core/build_helper.py src/core/child_env.py src/core/cottage.py
+src/core/hearth.py src/core/keep.py src/core/models.py src/core/nook.py
+src/i18n/__init__.py src/i18n/abroad.py src/i18n/audit_words.py src/i18n/home_words.py
+src/i18n/lang_de.py src/i18n/lang_es.py src/i18n/lang_fr.py src/i18n/lang_ja.py src/i18n/lang_ko.py
+src/i18n/tale_de.py src/i18n/tale_en.py src/i18n/tale_es.py src/i18n/tale_fr.py src/i18n/tale_ja.py
+src/i18n/tale_ko.py src/i18n/translations.py src/i18n/windows_en.py
+src/life/__init__.py src/life/album.py src/life/ambient.py src/life/cards.py src/life/days.py
+src/life/decor.py src/life/living.py src/life/moments.py src/life/morning.py src/life/pulse.py
+src/life/story.py src/life/studio.py
+src/residents/__init__.py src/residents/banter.py src/residents/echoes.py src/residents/house.py
+src/residents/life.py src/residents/motion.py src/residents/owner_friends.py src/residents/owner_life.py
+src/residents/promises.py src/residents/reply.py src/residents/resident.py src/residents/resident_ui.py
+src/residents/social.py src/residents/topics.py
+src/team/__init__.py src/team/muse.py src/team/team.py src/team/team_audit.py src/team/team_bridge.py
+src/team/team_check.py src/team/team_pdf.py src/team/team_repair.py src/team/team_sources.py
+src/team/team_ui.py src/team/team_usage.py
+src/ui/__init__.py src/ui/chat_ui.py src/ui/dock.py src/ui/doorbell.py src/ui/guide.py src/ui/guide_ui.py
+src/ui/intro.py src/ui/keep_ui.py src/ui/nook_ui.py src/ui/onboarding.py src/ui/person_card.py
+src/ui/pocket.py src/ui/shortcuts.py src/ui/tour.py src/ui/wharf.py src/ui/wharf_ui.py
+src/usage/__init__.py src/usage/approval.py src/usage/codex_state.py src/usage/desktop_usage.py
+src/usage/gemini_act.py src/usage/gemini_quota.py src/usage/gemini_ui.py src/usage/muse_budget.py
+src/usage/quota_ui.py src/usage/records.py
+tests/__init__.py tests/__main__.py tests/hut.py tests/live.py tests/test_app.py tests/test_beta.py
+tests/test_city.py tests/test_crafts.py tests/test_days.py tests/test_desktop_usage.py
+tests/test_dialogue.py tests/test_dislikes.py tests/test_doorbell.py tests/test_echoes.py
+tests/test_english.py tests/test_english_windows.py tests/test_focus.py tests/test_french_windows.py
+tests/test_gemini.py tests/test_german_windows.py tests/test_guide.py tests/test_house.py
+tests/test_intro.py tests/test_japanese_windows.py tests/test_keep.py tests/test_korean_windows.py
+tests/test_languages.py tests/test_living.py tests/test_memory.py tests/test_moments.py
+tests/test_morning.py tests/test_motion.py tests/test_muse_budget.py tests/test_myroom.py
+tests/test_nook.py tests/test_notes.py tests/test_opening.py tests/test_owner_life.py
+tests/test_owner_view.py tests/test_presents.py tests/test_privacy.py tests/test_public.py
+tests/test_public_setup.py tests/test_pulse.py tests/test_quick.py tests/test_quota.py
+tests/test_quota_ui.py tests/test_release.py tests/test_reply.py tests/test_resident.py
+tests/test_seat.py tests/test_spanish_windows.py tests/test_story.py tests/test_study.py
+tests/test_team.py tests/test_team_audit.py tests/test_team_sources.py tests/test_term.py
+tests/test_theatre.py tests/test_topics.py tests/test_tour.py tests/test_weekly.py tests/test_wharf.py
+windows/ApprovalWatch.cs windows/README.md windows/Setup.cs windows/build.py windows/runtime.sha256
+windows/test_bundle.py
 """.split())
 
 
@@ -151,7 +176,7 @@ def check(files):
         for category, pattern in RULES.items():
             if re.search(pattern, text):
                 errors.append(f"{name} - {category}")
-    missing = FIXED.union({"open.pyw", "app.py", "cottage.py", "tests/test_public.py"}) - seen
+    missing = FIXED.union({"open.pyw", "src/core/app.py", "src/core/cottage.py", "tests/test_public.py"}) - seen
     errors.extend("Missing " + name for name in sorted(missing))
     if errors:
         raise SystemExit("\n".join(errors))

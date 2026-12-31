@@ -70,7 +70,7 @@ class MyRoom(Live):
         self.until(lambda: not a.house.scene, 180)
         for w in a.house.people:
             self.assertEqual(s.friends.score(w), 2 * (w in group) + 3 * (w == "muse"))
-        from seat import Seat
+        from src.activities.seat import Seat
         restored = Seat(a)
         self.assertEqual(restored.friends.score("muse"), s.friends.score("muse"))
         self.assertTrue(restored.talks)
@@ -109,7 +109,7 @@ class MyRoom(Live):
         self.assertFalse(h.visit_owner)
 
     def test_missing_and_bad_fields_and_daily_limit(self):
-        from owner_friends import Friends
+        from src.residents.owner_friends import Friends
         from datetime import datetime, timezone
         f = Friends({"gpt": {"score": [], "last": "x", "day": None, "done": 4},
                      "muse": {"score": 99}, "gemini": None})
@@ -130,7 +130,7 @@ class MyRoom(Live):
         win = self.sheet(home)
         win.page("room")
         win.fields["memo"].insert(0, "桌上草稿")
-        with patch("reply.save_json", side_effect=OSError):
+        with patch("src.residents.reply.save_json", side_effect=OSError):
             win.close()
             self.assertTrue(win.alive())
             a.close()

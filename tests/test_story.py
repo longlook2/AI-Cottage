@@ -4,19 +4,19 @@ import re
 import time
 from unittest import TestCase
 
-import abroad
-import echoes
-import hearth
-import house
-import moments
-import plays
-import reply
-import story
-import theatre
-import topics
-from banter import NAMES
+from src.i18n import abroad
+from src.residents import echoes
+from src.core import hearth
+from src.residents import house
+from src.life import moments
+from src.activities import plays
+from src.residents import reply
+from src.life import story
+from src.activities import theatre
+from src.residents import topics
+from src.residents.banter import NAMES
 from tests.live import Live
-from translations import pack
+from src.i18n.translations import pack
 
 CODES = "en", "ja", "ko", "es", "fr", "de"
 STAMP = 3948954233  # 改了中文台词，先把六个 tale_*.py 对应那行也改好，再换成 story.stamp() 的新值
@@ -75,7 +75,7 @@ class Story(TestCase):
         rows = story.sources()
         self.assertEqual(story.stamp(), STAMP, "中文台词改了，六种译文也要改")
         for code in CODES:
-            tale = story.read(__import__("tale_" + code).TEXT)
+            tale = story.read(__import__("src.i18n.tale_" + code, fromlist=["*"]).TEXT)
             self.assertEqual(list(tale), list(rows), code)
             for part, some in rows.items():
                 self.assertEqual([len(r) for r in tale[part]], [len(r) for r in some], (code, part))

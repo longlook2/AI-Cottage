@@ -4,10 +4,10 @@ from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
 
-import crafts
-import crafts_art as pics
+from src.activities import crafts
+from src.art import crafts_art as pics
 from tests.live import START, Live
-from wharf import london
+from src.ui.wharf import london
 
 TODAY = london(START).date()
 
@@ -244,7 +244,7 @@ class Saving(Live):
     def test_no_room_to_save_keeps_going_and_retries(self):
         hut = self.live()
         c = hut.nook["crafts"]
-        with mock.patch("reply.save_json", side_effect=OSError("满了")):
+        with mock.patch("src.residents.reply.save_json", side_effect=OSError("满了")):
             c.done(entry(), False)
             self.sheet(c)
             self.assertIn("没存上", self.words_on(c))

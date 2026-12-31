@@ -6,10 +6,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-import art
-import hearth
-import nook
-import nook_ui
+from src.art import art
+from src.core import hearth
+from src.core import nook
+from src.ui import nook_ui
 from tests.hut import Room, words
 
 

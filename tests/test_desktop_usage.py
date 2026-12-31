@@ -4,10 +4,10 @@ import os
 import time
 from unittest.mock import patch
 
-import desktop_usage
-import records
+from src.usage import desktop_usage
+from src.usage import records
 from tests.hut import Room, words
-from translations import LANGUAGES
+from src.i18n.translations import LANGUAGES
 from tests.test_quota import FIVE, WEEK, Hut, iso
 
 SLOT = records.SLOT
@@ -148,8 +148,8 @@ class Card(Room):
             self.assertIn(text, said)
         self.assertNotIn("去填写 →", said)
         self.assertEqual([hut.ui.itemcget(i, "text") for i in hut.ui.find_withtag("quota")], ["填一次重置时间 →"])
-        import app
-        import translations
+        from src.core import app
+        from src.i18n import translations
         late = {"span": FIVE, "used": 5, "reset": now + FIVE - 60, "about": True}
         self.assertRegex(app.quota_line(late, now)[0], r"^约 .+ 重置")
         self.assertNotIn("约", app.quota_line({**late, "about": False}, now)[0])

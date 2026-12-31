@@ -10,9 +10,9 @@ import weakref
 from pathlib import Path
 from unittest import mock
 
-import app
-import onboarding
-import records
+from src.core import app
+from src.ui import onboarding
+from src.usage import records
 from tests.hut import Room, words
 
 POLL = app.App.poll  # 测试用的小屋会换掉它，先留一份真的

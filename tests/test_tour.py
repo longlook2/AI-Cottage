@@ -9,13 +9,13 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import app
-import dock
-import doorbell
-import tour
-from nook_ui import END
+from src.core import app
+from src.ui import dock
+from src.ui import doorbell
+from src.ui import tour
+from src.ui.nook_ui import END
 from tests.hut import Room, words
-from translations import CJK, LANGUAGES, language, pack
+from src.i18n.translations import CJK, LANGUAGES, language, pack
 
 
 def flat(text):
@@ -703,7 +703,7 @@ class Tour(Room):
 
     def test_replay_from_the_menu(self):
         """错过了也能重看：「更多 → 重看引导」先看介绍，再走一圈。"""
-        import intro
+        from src.ui import intro
         hut = self.open(monitor=False)
         self.assertIsNone(hut.tour)
         with patch.object(app.Menu, "tk_popup"), patch.object(app.Menu, "add_command", autospec=True, side_effect=app.Menu.add_command) as add:

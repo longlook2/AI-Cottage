@@ -1,9 +1,9 @@
 """小人回主人话时的检查：坏话要拦住，好话不能误伤，写好的回答自己也要合格。"""
 import unittest
 
-import hearth
-import reply
-from banter import NAMES
+from src.core import hearth
+from src.residents import reply
+from src.residents.banter import NAMES
 
 # (主人说的, 模型可能写出来的坏话)
 BAD = {

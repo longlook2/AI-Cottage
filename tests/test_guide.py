@@ -1,8 +1,8 @@
 """小屋导览：清单从各部件现取，点得开，没看过的记得住，横幅不抢要紧的话。"""
-import art
-import guide
-import guide_ui
-import nook
+from src.art import art
+from src.ui import guide
+from src.ui import guide_ui
+from src.core import nook
 from tests.live import Live
 
 

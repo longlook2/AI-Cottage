@@ -6,14 +6,14 @@ from collections import Counter
 from pathlib import Path
 from unittest import mock
 
-import audit_words
-import team
-import team_ui
-import team_usage
-import translations
-import windows_en
+from src.i18n import audit_words
+from src.team import team
+from src.team import team_ui
+from src.team import team_usage
+from src.i18n import translations
+from src.i18n import windows_en
 from tests.hut import Room, chinese, words
-from translations import ACTS, CJK, EN, LANGUAGES, RULES, SLOT, pack, tr
+from src.i18n.translations import ACTS, CJK, EN, LANGUAGES, RULES, SLOT, pack, tr
 
 ADDED = [code for code in LANGUAGES if code not in ("zh", "en")]
 NAMES = re.compile(r"\b(?:Claude|Codex|ChatGPT|Muse|Gemini|Notion|GPT|AI Cottage|Hugging Face|GGUF|llama\.cpp)\b")
@@ -32,7 +32,7 @@ NOTES = [n for line in Path(team_ui.__file__).with_name("team_repair.py").read_t
 class Languages(unittest.TestCase):
     def test_every_pack_is_complete(self):
         for code in ADDED:
-            own = __import__("lang_" + code)
+            own = __import__("src.i18n.lang_" + code, fromlist=["*"])
             with self.subTest(code):
                 self.assertFalse(set(EN) - set(own.WORDS))
                 self.assertFalse(set(own.WORDS) - set(EN))
@@ -133,7 +133,7 @@ class Languages(unittest.TestCase):
     def test_check_report_sentences_are_all_known(self):
         """team_audit 里写给人看的句子，改了就要在 audit_words 里跟着改。"""
         import ast, inspect
-        import team_audit
+        from src.team import team_audit
         slots = dict(k="1", ps="2", p="2", n="3")
         for node in ast.walk(ast.parse(inspect.getsource(team_audit))):
             if not (isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "add" and len(node.args) == 3):
@@ -166,7 +166,7 @@ class Languages(unittest.TestCase):
 
     def test_length_limits(self):
         """七种语言写的字数要求都认得，不是要求的数字不乱认。"""
-        from team_check import count, word_limit
+        from src.team.team_check import count, word_limit
         for text, limit in (("写 300 字以内的报告", (0, 300, "字")), ("Write a 300-word report", (0, 300, "词")), ("潮汐について300字以内で", (0, 300, "字")),
                             ("보고서 300자 이내", (0, 300, "字")), ("200단어 이내로 요약", (0, 200, "词")), ("Escribe un informe de 300 palabras", (0, 300, "词")),
                             ("Rédige un rapport de 300 mots maximum", (0, 300, "词")), ("Bericht mit höchstens 250 Wörtern", (0, 250, "词")),

@@ -6,13 +6,13 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import mock
 
-import crafts_art
-import echoes
-import hearth
-import promises
-from plays import EPISODES, PLAYS
+from src.art import crafts_art
+from src.residents import echoes
+from src.core import hearth
+from src.residents import promises
+from src.activities.plays import EPISODES, PLAYS
 from tests.live import Live
-from wharf import moment
+from src.ui.wharf import moment
 
 ALL = ("claude", "gpt", "muse", "gemini")
 CASTS = (ALL[:2], ALL[:3], ALL, ("gemini", "gpt"), ("muse", "gemini", "claude"))

@@ -6,9 +6,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-import weekly
+from src.activities import weekly
 from tests.live import Live
-from wharf import london, moment
+from src.ui.wharf import london, moment
 
 WEEK = date(2026, 12, 21)
 SUNDAY = moment("2026-12-27T18:00")
@@ -60,12 +60,12 @@ class Writing(Weeks):
         self.assertEqual(self.part.next, SUNDAY)
         first = json.loads(json.dumps(self.at("2026-12-27T18:00")[-1]))
         self.assertEqual((first["week"], first["count"], first["final"]), ("2026-12-21", 5, False))
-        with mock.patch("weekly.compose", side_effect=AssertionError("写过了")):
+        with mock.patch("src.activities.weekly.compose", side_effect=AssertionError("写过了")):
             self.at("2026-12-27T23:59")
         last = self.at("2026-12-28T00:00")[-1]
         self.assertTrue(last["final"])
         self.assertEqual((last["quotes"], last["made"]), (first["quotes"], first["made"]))
-        with mock.patch("weekly.compose", side_effect=AssertionError("定稿了")):
+        with mock.patch("src.activities.weekly.compose", side_effect=AssertionError("定稿了")):
             self.at("2026-12-28T09:00")
         self.assertEqual(self.saved("weekly.json")["reports"], self.part.reports)
 
@@ -150,7 +150,7 @@ class Writing(Weeks):
         self.at("2026-12-28T01:00")
         self.assertEqual(len(self.part.reports), weekly.KEEP)
         self.assertEqual(self.part.reports[-1]["week"], "2026-12-21")
-        with mock.patch("weekly.compose", side_effect=AssertionError("不该每十分钟翻一遍")), mock.patch.object(self.part, "save", side_effect=AssertionError("不该每十分钟重写一遍")):
+        with mock.patch("src.activities.weekly.compose", side_effect=AssertionError("不该每十分钟翻一遍")), mock.patch.object(self.part, "save", side_effect=AssertionError("不该每十分钟重写一遍")):
             self.at("2026-12-28T01:20")
 
 
@@ -302,7 +302,7 @@ class Reading(Weeks):
     def test_disk_full(self):
         self.usual()
         self.start()
-        with mock.patch("reply.save_json", side_effect=OSError("满了")):
+        with mock.patch("src.residents.reply.save_json", side_effect=OSError("满了")):
             self.at("2026-12-27T18:00")
             self.sheet(self.part)
             self.assertIn("没存上", self.words_on(self.part))
