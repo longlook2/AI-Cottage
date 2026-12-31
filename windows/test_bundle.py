@@ -30,15 +30,15 @@ try {$inStream.CopyTo($out)} finally {$out.Dispose();$inStream.Dispose()}
 RUN = """
 import os,sys,unittest
 from pathlib import Path
-d=Path(os.environ['COTTAGE_TEST_ROOT'])
+d=Path(os.environ['COTTAGE_TEST_ROOT']).resolve(strict=True)
 with open(os.environ['COTTAGE_TEST_REPORT'],'w',encoding='utf-8',buffering=1) as report:
     sys.stderr=sys.stdout=report
     sys.path.insert(0,os.getcwd())
     sys.path.append(str(d/'qa'))
     assert sys.flags.isolated and all(Path(p).resolve().is_relative_to(d) for p in sys.path)
     import app
-    assert Path(app.__file__).parent==d/'app'
-    assert app.cottage.VERSION==os.environ['COTTAGE_VERSION'] and not app.cottage.PROFILE.is_relative_to(d/'app')
+    assert Path(app.__file__).resolve(strict=True).parent==d/'app'
+    assert app.cottage.VERSION==os.environ['COTTAGE_VERSION'] and not app.cottage.PROFILE.resolve().is_relative_to(d/'app')
     tests=unittest.defaultTestLoader.loadTestsFromNames(os.environ['COTTAGE_TEST_NAMES'].split())
     result=unittest.TextTestRunner(stream=report).run(tests)
     for test,reason in result.skipped:print("SKIP",test,reason)
@@ -85,6 +85,12 @@ def verify_portable(installed, portable):
 
 
 def smoke_portable(folder, archive, env):
+    # Exercise the runner's short TEMP spelling on desktops that support 8.3 names.
+    import ctypes
+    buf = ctypes.create_unicode_buffer(2048)
+    size = ctypes.WinDLL("kernel32").GetShortPathNameW(str(folder), buf, len(buf))
+    if 0 < size < len(buf) and Path(buf.value).samefile(folder):
+        folder = Path(buf.value)
     home = folder/"Portable 小屋"
     home.mkdir()
     sentinel = b'{"monitor":false,"language":"en"}'
@@ -97,14 +103,21 @@ import os, sys
 from pathlib import Path
 sys.path.insert(0,os.getcwd())
 import app, art, lens
-assert app.cottage.ROOT == app.cottage.PROFILE == Path.cwd()
+# A Windows runner can spell the same directory with its 8.3 alias.
+assert app.cottage.ROOT == app.cottage.PROFILE == Path.cwd().resolve(strict=True)
 assert app.cottage.VERSION == os.environ['COTTAGE_VERSION']
 assert not any(app.cottage.preferences({})[k] for k in ('monitor','weather','approval'))
 for who in art.LOOK:
     assert lens.panel(who, 'read', 3).png()
 """
-    subprocess.run([home/"runtime/pythonw.exe", "-I", "-B", "-X", "utf8", "-c", code],
-                   cwd=home, env=env, check=True, timeout=60, creationflags=subprocess.CREATE_NO_WINDOW)
+    # pythonw normally discards tracebacks. Capture only this synthetic smoke test.
+    report = folder/"portable-test.txt"
+    probe = "import sys\nsys.stderr = open(sys.argv[1], 'w', encoding='utf-8')\n" + code
+    done = subprocess.run([home/"runtime/pythonw.exe", "-I", "-B", "-X", "utf8", "-c", probe, str(report)],
+                          cwd=home, env=env, timeout=60, creationflags=subprocess.CREATE_NO_WINDOW)
+    if done.returncode:
+        detail = report.read_text(encoding="utf-8")[-1500:] if report.exists() else "No traceback"
+        raise RuntimeError(f"Portable test failed ({done.returncode})\n{detail}")
     if settings.read_bytes() != sentinel:
         raise ValueError("Portable upgrade changed settings")
 
@@ -129,7 +142,7 @@ def main():
     if dict(archived) != expected:
         raise ValueError("Source ZIP does not match the reviewed index")
     with tempfile.TemporaryDirectory(prefix="AI 小屋 QA ") as name:
-        folder = Path(name)
+        folder = Path(name).resolve(strict=True)
         payload = folder/"payload.zip"
         env = child_environment("system")
         shell = Path(os.environ["SystemRoot"])/"System32/WindowsPowerShell/v1.0/powershell.exe"
