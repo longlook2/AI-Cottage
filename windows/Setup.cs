@@ -5,6 +5,9 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+using System.Text;
 using System.Windows.Forms;
 using Microsoft.Win32;
 [assembly: AssemblyTitle("AI Cottage")]
@@ -44,6 +47,46 @@ static class Cottage {
         mutex.Dispose();
         return true;
     }
+    // WScript.Shell can reject a .lnk path outside the system ANSI code page.
+    // Preserve the native IShellLinkW vtable order, including unused slots.
+    [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+    class ShellLink {}
+    [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IShellLinkW {
+        void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int count, IntPtr findData, uint flags);
+        void GetIDList();
+        void SetIDList();
+        void GetDescription();
+        void SetDescription();
+        void GetWorkingDirectory();
+        void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string folder);
+        void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder args, int count);
+        void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string args);
+        void GetHotkey();
+        void SetHotkey();
+        void GetShowCmd();
+        void SetShowCmd();
+        void GetIconLocation();
+        void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string file, int index);
+        void SetRelativePath();
+        void Resolve();
+        void SetPath([MarshalAs(UnmanagedType.LPWStr)] string file);
+    }
+    static bool PointsHere(string name, string args = null) {
+        var link = (IShellLinkW)new ShellLink();
+        try {
+            ((IPersistFile)link).Load(name, 0);
+            var target = new StringBuilder(32768);
+            link.GetPath(target, target.Capacity, IntPtr.Zero, 4); // SLGP_RAWPATH
+            if (!String.Equals(target.ToString(),Exe,StringComparison.OrdinalIgnoreCase)) return false;
+            if (args == null) return true;
+            var actual = new StringBuilder(1024);
+            link.GetArguments(actual, actual.Capacity);
+            return actual.ToString() == args;
+        } catch (COMException) {
+            return false; // Never remove a shortcut we cannot identify.
+        } finally { Marshal.FinalReleaseComObject(link); }
+    }
     static string[] Links() {
         return new[]{Path.Combine(Desktop,Label+".lnk"),Path.Combine(Menu,Label+".lnk"),
                      Path.Combine(Menu,Settings)};
@@ -66,9 +109,7 @@ static class Cottage {
         }
         foreach(var link in Links()) {
             if (!File.Exists(link)) continue;
-            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
-            if (String.Equals((string)shell.CreateShortcut(link).TargetPath,Exe,StringComparison.OrdinalIgnoreCase))
-                File.Delete(link);
+            if (PointsHere(link)) File.Delete(link);
         }
         if(Directory.Exists(Menu) && !Directory.EnumerateFileSystemEntries(Menu).Any()) Directory.Delete(Menu);
         if (!test) Registry.CurrentUser.DeleteSubKey(Key,false);
@@ -91,15 +132,18 @@ static class Cottage {
                 }
             }
             Directory.CreateDirectory(Menu);
-            dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
             var names=Links();
             for(int i=0;i<names.Length;i++) {
-                dynamic link=shell.CreateShortcut(names[i]);
-                link.TargetPath=Exe;
-                link.Arguments=(i==2 ? "--configure" : "");
-                link.WorkingDirectory=Home;
-                link.IconLocation=Exe+",0";
-                link.Save();
+                var link = (IShellLinkW)new ShellLink();
+                string args = i==2 ? "--configure" : "";
+                try {
+                    link.SetPath(Exe);
+                    link.SetArguments(args);
+                    link.SetWorkingDirectory(Home);
+                    link.SetIconLocation(Exe,0);
+                    ((IPersistFile)link).Save(names[i],true);
+                } finally { Marshal.FinalReleaseComObject(link); }
+                if (!PointsHere(names[i],args)) throw new IOException("Shortcut verification failed.");
             }
             if (!test) using(var key=Registry.CurrentUser.CreateSubKey(Key)) {
                 key.SetValue("DisplayName",Label);

@@ -3,7 +3,7 @@
 ## v0.5.2-beta
 
 - Keep the pixel room clear of the controls on small screens and give localized quota labels and lounge buttons more space.
-- Support Unicode installation paths in the Gemini activity hook.
+- Support Unicode installation paths in Windows shortcuts and the Gemini activity hook.
 - Test animation preferences and first-run city selection independently of the Windows runner settings.
 - Read the complete English guide first, followed by Simplified Chinese.
 

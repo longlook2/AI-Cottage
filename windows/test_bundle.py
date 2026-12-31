@@ -179,8 +179,16 @@ def main():
         env["COTTAGE_VERSION"]=build.NAME.removeprefix("AI-Cottage-v")
         smoke_portable(folder, portable, env)
         print("Checksums, source, portable files and isolated portable upgrade OK", flush=True)
-        subprocess.run([exe,"--verify"], env=env, cwd=folder, timeout=120, check=True,
-                       creationflags=subprocess.CREATE_NO_WINDOW)
+        # Force paths that cannot be represented by legacy Windows ANSI code pages.
+        install_temp = folder/"TEMP"/"安装 🏡"
+        install_temp.mkdir()
+        verify = subprocess.run([exe,"--verify"], env=dict(env, TEMP=str(install_temp), TMP=str(install_temp)),
+                                cwd=folder, timeout=120, creationflags=subprocess.CREATE_NO_WINDOW)
+        if verify.returncode:
+            failure = next(install_temp.glob("Cottage QA */test-error.txt"), None)
+            detail = failure.read_text(encoding="utf-8")[:1200].replace(str(folder), "<QA>") if failure else ""
+            raise RuntimeError(f"Installer verification failed ({verify.returncode}) {detail}")
+        print("Unicode install, launch, uninstall and save retention OK", flush=True)
         slow = ["tests.test_"+n for n in SLOW]  # start these first so nothing waits for them at the end
         names = sorted(("tests."+Path(n).stem for n in files if n.startswith("tests/test_")), key=lambda n: (n not in slow, n))
         jobs = max(2, min(8, (os.cpu_count() or 4)//2))

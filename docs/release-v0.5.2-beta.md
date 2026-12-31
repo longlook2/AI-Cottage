@@ -2,7 +2,7 @@
 
 **Windows 10/11 x64 · [简体中文 ↓](#简体中文)**
 
-The small window now keeps the entire pixel room above the controls on narrow screens. Longer French quota labels and German lounge buttons have more space. Gemini activity hooks now support Windows paths containing Chinese characters even when the system code page cannot represent them.
+The small window now keeps the entire pixel room above the controls on narrow screens. Longer French quota labels and German lounge buttons have more space. Windows shortcuts and Gemini activity hooks now support Windows paths containing Chinese characters even when the system code page cannot represent them.
 
 | Download | What to do |
 | --- | --- |
@@ -17,7 +17,7 @@ The installer is unsigned. Stop if Windows blocks it or if the checksum differs.
 
 **Windows 10/11 64 位 · [English ↑](#english)**
 
-窄屏上，小窗里的像素房间不再挡住下方控件。法语额度标签和德语客厅按钮留出了更多空间。即使 Windows 默认编码不支持中文，Gemini 动作钩子也能处理带中文的安装路径。
+窄屏上，小窗里的像素房间不再挡住下方控件。法语额度标签和德语客厅按钮留出了更多空间。即使 Windows 默认编码不支持中文，安装快捷方式和 Gemini 动作钩子也能处理带中文的安装路径。
 
 | 下载文件 | 用法 |
 | --- | --- |
