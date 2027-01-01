@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 小屋 · AI Cottage — 一眼看到 Claude 和 Codex 在忙什么</title>
+<title>AI Cottage · AI 小屋 | Claude, Codex &amp; Gemini for Windows</title>
+<meta name="description" content="A pixel-art desktop companion for Windows. Follow Claude, Codex and Gemini activity, check usage and join four residents for movie night.">
+<link rel="canonical" href="https://longlook2.github.io/AI-Cottage/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI Cottage · AI 小屋">
+<meta property="og:description" content="See your AI team at work in a tiny pixel-art home for Windows.">
+<meta property="og:url" content="https://longlook2.github.io/AI-Cottage/">
+<meta property="og:image" content="https://longlook2.github.io/AI-Cottage/media/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{color-scheme:dark;--bg:#101222;--paper:#fff1d4;--ink:#f3f2fc;--faint:#b5b8d3;--mint:#8ce6c8;--peach:#ffaf88;--line:#343950;--mono:Consolas,"Courier New",monospace}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--peach);outline-offset:5px}
@@ -19,21 +29,26 @@ section{padding:76px 0}#tour{display:grid;grid-template-columns:1fr 1.25fr;gap:6
 @media(max-width:950px){.hero,#tour{grid-template-columns:1fr;gap:38px}.hero{padding:48px 0 80px}.intro{max-width:none}.window,.hero>div{width:min(100%,730px);margin:auto}.grid{grid-template-columns:1fr 1fr}.gallery{min-height:0}.steps{grid-template-columns:1fr;gap:24px}}
 @media(max-width:600px){.wrap{width:90%}header{height:68px}.brand{font-size:17px;gap:8px}.brand svg{width:28px}nav a:not(.pill){display:none}nav .pill{font-size:13px;padding:4px 11px}h1{font-size:62px}.intro{font-size:15px}.btn{padding:9px 15px;font-size:14px}.small{font-size:11px}.controls{padding:6px 9px;font-size:11px}.bar{font-size:11px;height:31px;padding:0 10px}.bar .tag{font-size:10px}.lights{gap:3px}.lights i{width:6px;height:6px}section{padding:46px 0}.gallery{padding:9px}.tabs button{padding:10px;grid-template-columns:24px 1fr}.grid{gap:12px 20px}.grid h3{font-size:20px}.grid p{font-size:14px}.sky{height:62px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover{transform:none}}
+html:lang(en) h1{font-size:clamp(42px,5.5vw,80px);letter-spacing:-.04em}
+html:lang(en) .headline{font-size:clamp(20px,2vw,30px)}
+.buttons,footer{flex-wrap:wrap;gap:14px}.step, .hero>*{min-width:0}code{overflow-wrap:anywhere}
+nav{gap:clamp(10px,2vw,28px)}.tip a{color:var(--mint);text-decoration:underline}
+@media(max-width:600px){nav a.lang{display:block}.brand{font-size:15px}nav .pill{padding:4px 7px}footer{height:auto;padding:26px 0}}
 </style>
 </head>
 <body id="top">
 <div class="night">
 <header class="wrap">
 <a class="brand" href="#top"><svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffc797" d="M2 9H16V17H2Z"/><path fill="#8ce6c8" d="M0 8H2V6H4V4H6V2H8V1H10V2H12V4H14V6H16V8H18V10H0Z"/><path fill="#24243c" d="M4 11H7V14H4ZM10 11H14V17H10Z"/><path fill="#fff2ca" d="M8 5H10V7H8Z"/></svg>AI Cottage</a>
-<nav><a href="#tour">实机导览</a><a href="#team">四位伙伴</a><a class="pill" href="#start">安装指南 ↗</a></nav>
+<nav><a class="lang" href="?lang=en">English</a><a href="#tour">实机导览</a><a href="#team">四位伙伴</a><a class="pill" href="#start">安装指南 ↓</a></nav>
 </header>
 <main class="hero wrap">
 <div>
 <p class="eyebrow">A VIEW OF YOUR CITY &nbsp; / &nbsp; 17 个城市</p>
 <h1><span>AI</span> 小屋</h1>
 <p class="headline">AI 在忙什么，一眼看到。</p>
-<p class="intro">不用切窗口，就能看到 Claude 和 Codex 在忙、在等你，还剩多少额度。屋里住着四个像素小人，真的 Claude 在写代码，小屋里的 Claude 就在打字。闲下来，他们串门、煮咖啡、看电影。</p>
-<div class="buttons"><a class="btn" href="#tour">逛逛小屋 <span>↓</span></a><a href="#start" class="btn alt">如何安装</a></div>
+<p class="intro">不用切换窗口，看看 Claude、Codex 和 Gemini 在忙什么。悬停在工作台上看特写，或展开卡片查看可用额度。休息时，和四位像素伙伴一起煮咖啡、看电影。</p>
+<div class="buttons"><a class="btn" href="https://github.com/longlook2/AI-Cottage/releases/tag/v0.5.4-beta">下载 Windows 版 ↓</a><a href="https://github.com/longlook2/AI-Cottage" class="btn alt">GitHub ↗</a></div>
 <div class="small">v0.5.4 BETA &nbsp; / &nbsp; WINDOWS x64 &nbsp; / &nbsp; MIT</div>
 </div>
 <figure class="window">
@@ -65,6 +80,7 @@ section{padding:76px 0}#tour{display:grid;grid-template-columns:1fr 1.25fr;gap:6
 <p class="tip">真实协作默认关闭。每单需主动确认，可能产生套餐或 API 费用。日常聚会不会自动派单。</p>
 </div></section>
 <section id="start" class="wrap"><div class="eyebrow">03 &nbsp; / &nbsp; WINDOWS x64</div><h2>第一次入住</h2>
+<p class="tip"><a href="https://github.com/longlook2/AI-Cottage/releases/tag/v0.5.4-beta">安装包与便携版</a> · <a href="https://github.com/longlook2/AI-Cottage/releases/download/v0.5.4-beta/SHA256SUMS.txt">SHA-256</a> · <a id="guide" href="https://github.com/longlook2/AI-Cottage/blob/main/docs/guide.zh-CN.md">使用指南</a></p>
 <div class="steps">
 <div class="step"><b><span>01</span>打开安装包</b><p>双击 <code>AI-Cottage-v0.5.4-beta-setup.exe</code>。内含 Python 和 Tk，选择“安装并打开”。用过旧版的话，存档会自动接上。</p></div>
 <div class="step"><b><span>02</span>看完介绍就进屋</b><p>六页介绍，可以跳过。最后一页选城市和开关，无需账号即可进屋。鼠标停在电脑上半秒看特写。进屋后 Muse 带你把顶上的按钮都点一遍，再试试小窗。想再看，点“更多 → 重看引导”。</p></div>
@@ -73,13 +89,45 @@ section{padding:76px 0}#tour{display:grid;grid-template-columns:1fr 1.25fr;gap:6
 <footer class="wrap"><span>AI Cottage Contributors · MIT</span><a href="https://github.com/longlook2/AI-Cottage/blob/main/CODE_SIGNING.md">代码签名政策 · Code signing policy</a><a href="#top">回到屋顶 ↑</a></footer>
 <dialog><button id="close">关闭 ✕</button><img alt=""></dialog>
 <script>
+const en = new URLSearchParams(location.search).get('lang') === 'en';
+const suffix = en ? '-en' : '';
+if (en) {
+ document.documentElement.lang='en';
+ const set=(selector,...texts)=>document.querySelectorAll(selector).forEach((el,i)=>el.textContent=texts[i]);
+ set('nav a','简体中文','Tour','Residents','Install ↓');
+ document.querySelector('.lang').href='?lang=zh';
+ set('.hero .eyebrow','WINDOW VIEWS   /   17 CITIES');
+ document.querySelector('h1').innerHTML='<span>AI</span> Cottage';
+ set('.headline','See your AI team at work.');
+ set('.intro','Follow Claude, Codex and Gemini without switching windows. Hover over a desk for a closer look or open a card to check usage. When work wraps up, join four pixel residents for coffee and movie night.');
+ set('.buttons a','Get for Windows ↓','GitHub ↗');
+ set('.bar > span:nth-child(2)','Desk view · 20:10');
+ set('.controls span','Simulated activity and usage');
+ set('h2','Explore the cottage','Meet the residents','Move in');
+ set('.tabs strong','Decorate the lounge','Join a conversation','Make a room your own','Find it with Ctrl+K','Keep a small window');
+ set('.tabs small','Choose a palette and move the vase or aquarium.','Pick a gathering and see what the residents remember. Local Qwen3 is optional.','Leave a note, switch on the lamp or watch the river.','Search for focus sessions, gifts or backups. Searches are not saved.','Check activity in a compact view. Animation pauses when minimized.');
+ set('.grid p','Drafts and revises work. Literature searches and follow-up corrections require separate approval.','Reviews drafts and suggests changes. Can swap roles with Claude.','Plans tasks and reports back. The default monthly budget is £3.','Offers a second opinion or summarizes research. You can request all four participants.');
+ set('#team .tip','Team tasks are off by default. Each job needs confirmation and can use paid quota. Casual chats never dispatch work.');
+ set('#start .tip a','Installer and portable ZIP','SHA-256','User guide');
+ document.querySelector('#guide').href='https://github.com/longlook2/AI-Cottage/blob/main/docs/guide.md';
+ document.querySelectorAll('.step b').forEach((b,i)=>b.lastChild.textContent=['Open the installer','Enter the cottage','Connect services if you like'][i]);
+ set('.step p','Check the SHA-256 first. Open the setup.exe from Assets and choose Install. Python is included.','Choose a city and leave optional switches off to explore without an account. Muse can show you around.','Open More → Language · Setup. Optional models, clients and service credentials are configured separately.');
+ set('#start .tip:last-child','The interface and stories support seven languages. The installer is unsigned. Stop if the checksum differs or Windows reports a threat. Keep Windows protection on.');
+ set('footer a','Code signing policy','Back to top ↑');
+ set('#close','Close ✕');
+ document.querySelectorAll('.zoom').forEach(b=>b.setAttribute('aria-label','Enlarge preview'));
+ document.querySelector('#film').alt='Four desks overlooking London';
+ document.querySelector('#view').alt='Decorate the lounge';
+ document.querySelector('#view').src='media/studio-en.png';
+}
+
 const film=document.querySelector('#film'),motion=document.querySelector('#motion'),view=document.querySelector('#view'),dialog=document.querySelector('dialog');
-function play(on){film.src=on?'media/workbench.gif':'media/cottage.png';motion.textContent=on?'查看静帧':'播放演示';motion.setAttribute('aria-pressed',on)}
+function play(on){film.src='media/'+(on?'workbench':'cottage')+suffix+(on?'.gif':'.png');motion.textContent=en?(on?'Show still':'Play demo'):(on?'查看静帧':'播放演示');motion.setAttribute('aria-pressed',on)}
 play(false);
 motion.onclick=()=>play(motion.getAttribute('aria-pressed')!=='true');
 document.querySelectorAll('.tabs button').forEach(tab=>tab.onclick=()=>{
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b===tab));
- view.src='media/'+tab.dataset.view+'.png';view.alt=tab.querySelector('strong').textContent;
+ view.src='media/'+tab.dataset.view+suffix+'.png';view.alt=tab.querySelector('strong').textContent;
  if(innerWidth<951)view.scrollIntoView({block:'nearest'});
 });
 document.querySelectorAll('.zoom').forEach(button=>button.onclick=()=>{
